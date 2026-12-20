@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Fixed: with `weapons.wheel`, a baseball bat given to a player fell to the ground, where anyone could take it, instead of
+  going into the weapon wheel, and the player read "That isn't in your pockets any more." about a weapon they never had.
+  In this game a weapon held in the hands (`melee` in `config/weapons.luau`: bat, golf club, sledgehammer, machete,
+  crowbar) falls as soon as another comes to the hand, and XEL emptied the hand by handing over a spare one. Now a melee
+  weapon isn't put in the wheel: it comes to the hand when its item is used, and back to the pockets when used again or
+  before another weapon comes, and the hand is never emptied with a spare one over it. With a FasterMP after p11.201
+  (`select_weapon`, and a player's game whose `weapon_ways` has `give` and `select`), weapons go into the wheel without
+  coming to the hand, and the hand is emptied by choosing bare hands.
 - `xel_core` stops FasterMP's `save`, `car`, `peds`, and `chat` beside `xel_chat`, when it starts and whenever one starts
   later, and says so in the console (`stockOff`, on by default). On a hosting panel, where `preparer.cmd` never ran, `save`
   sent new players straight into the world without making a character. It doesn't change their files, so it happens at
