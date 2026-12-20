@@ -30,7 +30,7 @@ for (const [head, cases, resource, only, settings, extra = ''] of [
   ['PART = 2', 'part_cases.luau', 'xel_loading', ['part/client.luau']],
   ['', 'landmarks_cases.luau', 'xel_landmarks'], ['NEWER = true', 'landmarks_cases.luau', 'xel_landmarks'],
   ['', 'screen_cases.luau', 'xel_core', undefined, '', example],
-  ['', 'farm_cases.luau', 'xel_farm'],
+  ['', 'farm_cases.luau', 'xel_farm'], ['', 'seats_cases.luau', 'xel_jobs'],
   ['TARGET = true', 'interaction_cases.luau', 'xel_core'], ['TARGET = true MENUS = true', 'interaction_cases.luau', 'xel_core'],
   ['', 'interaction_cases.luau', 'xel_core'],
 ]) {

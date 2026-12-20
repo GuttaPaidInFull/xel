@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Fixed: `/putin` (and the job menu's line) could put someone on the roof of a two-seat car. It tried a back seat first,
+  as `Config.seatOrder` says, and their game seated them in one the car has no room for. Only seats the vehicle has are
+  tried now, and in one of fewer than three passenger seats the seat next to the driver comes first. The server's
+  console says which seat was used, of how many.
 - The `search` icon, a magnifier, exists: the line "Open it" of a bag on the ground and "Look into" of `xel_dev` named it and had
   none. `node tools/check-docs.mjs` now fails when an `icon = "..."` in a script names a picture that doesn't exist.
 - `xel_core` stops FasterMP's `save`, `car`, `peds`, and `chat` beside `xel_chat`, when it starts and whenever one starts
