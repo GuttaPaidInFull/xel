@@ -285,6 +285,34 @@ case("blips of the staff: on the map wherever they are, never a prompt or a mark
 	HOST.wait(2.5)
 end)
 
+case("a place with a picture of somebody's own: drawn by the resource that has it, else the game's icon of its type", function()
+	local settings = table.clone(INIT)
+	settings.blips = { enabled = true, max = 9, style = "icon", listed = true }
+	HOST.server("xel:client:init", settings)
+	HOST.pos = { x = 100, y = 50, z = 10 }
+	HOST.server("xel:client:places", {
+		{ id = 1, type = "shop", label = "Pets", prompt = "Buy", x = 110, y = 50, z = 10, radius = 2, blip = true, icon = "blip_store_food", pin = true, colour = "teal", own = "paw", ownColour = "green" },
+		{ id = 2, type = "shop", label = "Guns", prompt = "Buy", x = 120, y = 50, z = 10, radius = 2, blip = true, icon = "blip_store_gun", pin = true, colour = "red" },
+	})
+	HOST.wait(2.5)
+	eq(#HOST.marks, 2, "nobody has the picture") eq(HOST.marks[1].icon, "blip_store_food") eq(HOST.marks[1].colour, "teal")
+	local ask = HOST.provided.iconMarks
+	eq(ask(7, {}), nil) eq(ask("art", "x"), nil) eq(#ask("art", { "paw", 3 }), 0)
+	HOST.wait(2.5)
+	eq(#HOST.marks, 1, "one mark, not two") eq(HOST.marks[1].label, "Guns")
+	eq(#ask("other", { "paw" }), 0, "the first who has it keeps it")
+	local lent = ask("art", { "paw" })
+	eq(#lent, 1) eq(lent[1].icon, "paw") eq(lent[1].colour, "green") eq(lent[1].label, "Pets") eq(lent[1].x, 110) eq(lent[1].listed, true)
+	-- It can't draw it after all, or it stopped: ours again.
+	ask("art", {}) HOST.wait(2.5) eq(#HOST.marks, 2) eq(#ask("art", {}), 0)
+	ask("art", { "paw" }) HOST.wait(2.5) eq(#HOST.marks, 1) HOST.wait(8) eq(#HOST.marks, 2, "nobody said it any more")
+	-- Not where the owner wants plain points.
+	settings.blips.style = "dot" HOST.server("xel:client:init", settings) ask("art", { "paw" }) HOST.wait(2.5) eq(#ask("art", { "paw" }), 0)
+	HOST.server("xel:client:init", INIT)
+	HOST.server("xel:client:places", {})
+	HOST.wait(2.5)
+end)
+
 case("the Map tab: every kind of blip, what is chosen shows at once, is kept when saved and taken back when not", function()
 	HOST.server("xel:client:init", table.clone(INIT)) -- what is saved here stays out of the others'
 	HOST.pos = { x = 100, y = 50, z = 10 }

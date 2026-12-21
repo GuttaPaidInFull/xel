@@ -277,6 +277,36 @@ if type(provide) == "function" then
 	end)
 end
 
+-- Map icons made from pictures of somebody's own (map.icon): only the resource a picture belongs to can draw it. Such a
+-- resource (xel_decor) says each second which ones it can draw, {name, ...}, and gets the marks to draw with them:
+-- {x, y, z, label, icon = name, colour?, listed?}. Without it, ours have the game's icon of their type.
+local pictures = {} -- name -> {owner, till}
+local lent = {} -- owner -> its marks
+if type(provide) == "function" then
+	provide("iconMarks", function(owner, names)
+		if type(owner) ~= "string" or type(names) ~= "table" then
+			return nil
+		end
+		for name, picture in table.clone(pictures) do
+			if picture.owner == owner or now() >= picture.till then
+				pictures[name] = nil -- one it can't draw after all goes back to the game's icon
+			end
+		end
+		for _, name in names do
+			if type(name) == "string" and not pictures[name] then
+				pictures[name] = { owner = owner, till = now() + 5 }
+			end
+		end
+		return lent[owner] or {}
+	end)
+end
+
+-- Who draws the picture of a place: nil for the game's own icons, or when nobody has it.
+local function painter(place, style: string): string?
+	local picture = (style == "icon" or place.mapOnly) and place.own and pictures[place.own]
+	return picture and now() < picture.till and picture.owner or nil
+end
+
 local draw_blips
 -- Shown at once while they choose; nil: what is saved counts again.
 function Places.try(wanted: any)
@@ -311,11 +341,12 @@ function draw_blips()
 	table.sort(always, closer)
 	table.sort(nearby, closer)
 	table.move(nearby, 1, math.min(#nearby, tonumber(blips.max) or 0), #always + 1, always)
-	local marks, ids, order = {}, {}, {}
+	local marks, ids, order, by = {}, {}, {}, {}
 	for i = 1, math.min(#always, most) do
 		local p = always[i].place
 		marks[i] = mark(p, blips.style)
-		ids[i] = p.id .. p.label
+		by[i] = painter(p, blips.style)
+		ids[i] = p.id .. p.label .. (by[i] or "")
 		order[i] = i
 	end
 	-- The 12 nearest of them, staff blips or places, have a row in the list beside the game's map
@@ -328,6 +359,19 @@ function draw_blips()
 			marks[order[n]].listed = true
 		end
 	end
+	-- Those with a picture of somebody's own go to who has it, the rest are ours.
+	local ours = {}
+	lent = {}
+	for i, m in marks do
+		local owner, p = by[i], always[i].place
+		if owner then
+			lent[owner] = lent[owner] or {}
+			table.insert(lent[owner], { x = m.x, y = m.y, z = m.z, label = m.label, icon = p.own, colour = p.ownColour, listed = m.listed })
+		else
+			table.insert(ours, m)
+		end
+	end
+	marks = ours
 	table.sort(ids)
 	local key = table.concat(ids, "|")
 	if key ~= shown or Places.redraw then

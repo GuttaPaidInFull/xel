@@ -33,6 +33,7 @@ for (const [head, cases, resource, only, settings, extra = ''] of [
   ['', 'landmarks_cases.luau', 'xel_landmarks'], ['NEWER = true', 'landmarks_cases.luau', 'xel_landmarks'],
   ['PINNED = true', 'landmarks_cases.luau', 'xel_landmarks', undefined, 'Config.always, Config.kinds.fuel.always, Config.kinds.customs.always = 1, "all", "all"'],
   ['PINNED = true NEWER = true', 'landmarks_cases.luau', 'xel_landmarks', undefined, 'Config.always, Config.kinds.fuel.always, Config.kinds.customs.always = 1, "all", "all"'],
+  ['', 'decor_cases.luau', 'xel_decor'],
   ['', 'screen_cases.luau', 'xel_core', undefined, '', example],
   ['', 'farm_cases.luau', 'xel_farm'],
   ['', 'robbery_cases.luau', 'xel_robbery'], ['MENUS = true', 'robbery_cases.luau', 'xel_robbery'], ['ACTS = true', 'robbery_cases.luau', 'xel_robbery'],
@@ -64,6 +65,18 @@ for (const [head, cases, resource, only, settings, extra = ''] of [
 {
   const file = join(dir, 'catch.luau'), text = f => readFileSync(join(root, f), 'utf8');
   writeFileSync(file, `function CATCH()\n${text('resources/xel_catch/client.lua')}\nend\n${text('tests/catch_cases.luau')}`);
+  const r = spawnSync(luau, [file], { encoding: 'utf8' });
+  process.stdout.write(r.stdout); process.stderr.write(r.stderr);
+  if (r.status || !/ 0 failed/.test(r.stdout)) bad++;
+}
+// Decors and own icons: the server halves of the core and of xel_decor, with a small stand-in of their own.
+{
+  const file = join(dir, 'decor_server.luau'), text = f => readFileSync(join(root, f), 'utf8'), decor = 'resources/xel_decor';
+  const luauOf = v => Array.isArray(v) ? `{${v.map(luauOf).join(', ')}}` : v && typeof v === 'object' ? `{${Object.entries(v).map(([k, x]) => `[${JSON.stringify(k)}] = ${luauOf(x)}`).join(', ')}}` : JSON.stringify(v);
+  const listed = text(`${decor}/resource.toml`).match(/^maps = \[([^\]]*)\]/m)[1].match(/"[^"]+"/g).map(f => f.slice(1, -1));
+  const files = Object.fromEntries(listed.map(f => [f, JSON.parse(text(`${decor}/${f}`))]));
+  writeFileSync(file, `FILES = ${luauOf(files)}\nfunction BLIPS()\n${text('resources/xel_core/server/blips.luau')}\nend\nfunction PLACES()\n${text('resources/xel_core/server/places.luau')}\nend\n`
+    + `function DECOR()\n${text(`${decor}/config.luau`)}\nfor k, v in EXTRA or {} do Config.decors[k] = v end\n${text(`${decor}/server.luau`)}\nend\n${text('tests/decor_server_cases.luau')}`);
   const r = spawnSync(luau, [file], { encoding: 'utf8' });
   process.stdout.write(r.stdout); process.stderr.write(r.stderr);
   if (r.status || !/ 0 failed/.test(r.stdout)) bad++;

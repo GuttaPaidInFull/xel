@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- New resource, `xel_decor`, for FasterMP p11.202: map icons from the owner's own PNG pictures, and objects around a place
+  from map files. Both are chosen in `/place`: **Map icon**, then **Your own pictures**, and the new line **Decor**
+  (`/place set <number> decor stall`). A paw and a music note, a shop counter, a market stall, an office desk and a workshop
+  come with it. `node tools/model.mjs <name>` gives the number of an object of the game, as a map file wants it.
+- For scripts: `call("xel_core", "placeOffers", ...)` on the server and `iconMarks` in the game let another resource bring
+  icons and decors of its own.
+
 ## 1.1.1 - 2026-12-22
 
 - `xel_fishing`: the game's own fishing counts. Cast the rod anywhere there is water: the fish you hold up goes in your
