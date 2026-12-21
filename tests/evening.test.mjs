@@ -807,6 +807,34 @@ await test('chat: those around hear you, by your character\'s name; the others d
   if (heard(bob, from.bob, 'whisper', /./)) throw new Error('bob heard the whisper');
   doc.say('/r on my way');
   await hears(ann, from.ann, 'whisper', /on my way/);
+  // The staff's tag: out of character and in whispers, in its group's colour; never in what is said in character.
+  if (line.tag) throw new Error('a tag in character: ' + JSON.stringify(line.tag));
+  if (far.tag.staff !== true || JSON.stringify(far.tag.color) !== '[226,86,63]') throw new Error('tag: ' + JSON.stringify(far.tag));
+  if (heard(doc, from.doc, 'whisper', /come over/).tag?.text !== 'Admin') throw new Error('no tag in the whisper');
+  // /tag hides it, and shows it again; who has no staff group has none to hide.
+  let at = ann.events.length;
+  ann.say('/tag');
+  await hears(ann, at, 'system', /hidden/);
+  await sleep(650);
+  at = doc.events.length;
+  ann.say('/ooc no tag now');
+  if ((await hears(doc, at, 'say', /no tag now/)).tag) throw new Error('the tag was hidden');
+  at = ann.events.length;
+  ann.say('/tag');
+  await hears(ann, at, 'system', /shows again/);
+  at = bob.events.length;
+  bob.say('/tag');
+  await hears(bob, at, 'system', /no tag/);
+  // /twt: everyone reads it, far away too, as @Firstname_Lastname with its tag; not twice in a row.
+  await sleep(650);
+  at = doc.events.length;
+  ann.say('/twt Sunset at the pier');
+  const post = await hears(doc, at, 'system', /Sunset at the pier/);
+  if (post.author !== '@Ann_Moss' || post.tag?.text !== 'Twt') throw new Error('twt: ' + JSON.stringify(post));
+  await sleep(650);
+  at = ann.events.length;
+  ann.say('/twt again');
+  await hears(ann, at, 'system', /Wait a moment/);
   await s.run('say Restart in ten minutes', /\[say\] console/);
   await hears(doc, from.doc, 'server', /ten minutes/);
   const mark = bob.events.length;

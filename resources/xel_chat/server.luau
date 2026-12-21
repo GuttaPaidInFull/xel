@@ -58,8 +58,10 @@ end
 -- Speech
 ---------------------------------------------------------------------------
 
+local tag_of -- below
+
 local function near(kind: string, p, text: string)
-	local line = { kind = kind, author = p.fullname, author_id = p.source, text = text }
+	local line = { kind = kind, author = p.fullname, author_id = p.source, text = text, tag = tag_of(p, kind) }
 	net.emit(p.source, "chat:add", line)
 	for _, other in XEL.nearbyPlayers(p.source, Config.range) do
 		if other ~= p then
@@ -71,14 +73,52 @@ end
 
 local ROSE = { 255, 147, 178 }
 
--- The staff group, for those above the first one.
-local function tag_of(p)
-	local group = Config.tags and XEL.shared.groups[p.group]
-	return group and group.level > 1 and { text = group.label, color = ROSE } or nil
+local function rgb(colour: any)
+	local r, g, b = type(colour) == "string" and colour:match("^#(%x%x)(%x%x)(%x%x)$")
+	return r and { tonumber(r, 16), tonumber(g, 16), tonumber(b, 16) } or nil
 end
 
+-- The tag before the name of one of the staff, where the config shows them (`where`: ooc, whisper, near, me, do). None
+-- for who hid theirs with /tag. An older config with tags = true: the group's name, in rose, out of character only.
+function tag_of(p, where: string)
+	local tags = Config.tags
+	local group = XEL.shared.groups[p.group]
+	if not tags or not group or p.metadata.xel_chat_notag then
+		return nil
+	elseif tags == true then
+		return where == "ooc" and group.level > 1 and { text = group.label, color = ROSE, staff = true } or nil
+	end
+	local colour = type(tags) == "table" and rgb(tags[p.group])
+	if not colour or not (Config.tagsIn or { ooc = true })[where] then
+		return nil
+	end
+	local words = (mine.tags or english.tags or {})[p.group] or group.label
+	return { text = words, color = colour, staff = true }
+end
+
+-- /tag: one of the staff hides their tag, or shows it again. Only with tags, and unless the owner turned it off.
+local tag_command = Config.tags and Config.tagCommand ~= false
+local function register_tag(fn)
+	if tag_command then
+		XEL.registerCommand("tag", { help = function() return say("helpTag") end, playersOnly = true }, fn)
+	end
+end
+register_tag(function(ctx)
+	local p = ctx.player
+	local tags = Config.tags
+	local group = XEL.shared.groups[p.group]
+	local has = group and (if tags == true then group.level > 1 else type(tags) == "table" and rgb(tags[p.group]) ~= nil)
+	if not has then
+		return tell(p.source, "tagNone")
+	end
+	local hide = not p.metadata.xel_chat_notag
+	if p:setMeta("xel_chat_notag", hide or nil) then
+		tell(p.source, hide and "tagHidden" or "tagShown")
+	end
+end)
+
 local function ooc(p, text: string)
-	net.emit(-1, "chat:add", { kind = "say", author = p.fullname, author_id = p.source, text = text, tag = tag_of(p) })
+	net.emit(-1, "chat:add", { kind = "say", author = p.fullname, author_id = p.source, text = text, tag = tag_of(p, "ooc") })
 	log("ooc", p, text)
 end
 
@@ -123,6 +163,51 @@ end)
 speech("ooc", "helpOoc", ooc)
 
 ---------------------------------------------------------------------------
+-- /twt
+---------------------------------------------------------------------------
+
+-- A short public post under the character's name, as on a phone's social app: everyone reads it, wherever they are.
+local twt = type(Config.twt) == "table" and Config.twt.enabled ~= false and Config.twt or nil
+
+local function carries_phone(p): boolean
+	for name in p.items do
+		if name:sub(1, 5) == "phone" then
+			return true
+		end
+	end
+	return false
+end
+
+if twt then
+	XEL.registerCommand("twt", {
+		help = function() return say("helpTwt") end,
+		playersOnly = true,
+		args = { { name = "text", type = "text", max = Config.length * 4 } },
+	}, function(ctx, args)
+		local p = ctx.player
+		if p.metadata.isDead or p.metadata.cuffed then
+			return tell(p.source, "twtUnable")
+		elseif twt.phone and not carries_phone(p) then
+			return tell(p.source, "twtPhone")
+		elseif not XEL.cooldown(p.source, "xel_chat_twt", tonumber(twt.pause) or 15) then
+			return tell(p.source, "twtSoon")
+		end
+		local text = ready(p) and clean(p, args.text)
+		if not text then
+			return
+		end
+		net.emit(-1, "chat:add", {
+			kind = "system",
+			tag = { text = say("twtTag"), color = rgb(twt.colour) or { 29, 161, 242 } },
+			author = "@" .. (p.fullname:gsub("%s+", "_")),
+			author_id = p.source,
+			text = text,
+		})
+		log("twt", p, text)
+	end)
+end
+
+---------------------------------------------------------------------------
 -- Whispers
 ---------------------------------------------------------------------------
 
@@ -136,7 +221,7 @@ local function whisper(p, to, text: any)
 	if not text then
 		return
 	end
-	net.emit(to.source, "chat:add", { kind = "whisper", author = p.fullname, author_id = p.source, text = text })
+	net.emit(to.source, "chat:add", { kind = "whisper", author = p.fullname, author_id = p.source, text = text, tag = tag_of(p, "whisper") })
 	net.emit(p.source, "chat:add", { kind = "whisper", to = to.fullname, text = text })
 	last[to.source] = p.citizenid
 	log(`to #{to.source}`, p, text)
@@ -251,6 +336,13 @@ net.on("xel_chat:hello", function(source)
 		theme = XEL.shared.config.theme,
 		fadeSeconds = Config.fadeSeconds,
 		locale = mine.page or english.page,
+		-- What the player may set in /ui: false, or the fields the owner allows (tags only when there are tags).
+		screen = Config.screen ~= false and {
+			size = (Config.screen or {}).size ~= false,
+			height = (Config.screen or {}).height ~= false,
+			fade = (Config.screen or {}).fade ~= false,
+			tags = (Config.screen or {}).tags ~= false and Config.tags ~= false,
+		} or false,
 		words = { commands = say("commands"), unknown = say("unknown"), clear = say("helpClear"), help = say("helpHelp") },
 	})
 	suggest(source)

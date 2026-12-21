@@ -182,6 +182,48 @@ try {
     console.log(`FAIL the Map tab: ${e.message}`);
   }
   cases.push([]);
+  // A tab of another resource in /ui (client/options.luau): its fields, told at once, reset, saved, or taken back.
+  try {
+    const click = async (selector) => {
+      await page(`document.querySelector(${JSON.stringify(selector)}).scrollIntoView({ block: 'nearest' }), 0`);
+      await pointAt(selector);
+      const [x, y] = await page(`(() => { const r = document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()`);
+      for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 });
+      await sleep(80);
+    };
+    const same = (got, want, what) => { if (JSON.stringify(got) !== JSON.stringify(want)) throw new Error(`${what}: ${JSON.stringify(got)} instead of ${JSON.stringify(want)}`); };
+    const told = () => page(`window.demo.posts.filter(([route]) => route === 'editOptions').at(-1)?.[1].options`);
+    const saved = () => page(`window.demo.posts.filter(([route]) => route === 'editSave').at(-1)?.[1].ui?.options`);
+    const fields = [{ id: 'size', label: 'Text size', kind: 'range', min: 70, max: 150, step: 10, now: 100, unit: '%' }, { id: 'tags', label: 'Staff tags', kind: 'check', now: true }];
+    const openWith = async () => {
+      await page(`window.postMessage({ action: 'edit', open: false }, '*'), 0`); // the case before may have left it open
+      await sleep(150);
+      await page(`window.postMessage({ action: 'edit', open: true, scene: 'inventory', map: [], options: [{ owner: 'xel_chat', title: 'Chat', fields: ${JSON.stringify(fields)} }] }, '*'), 0`);
+      await sleep(150);
+      await click('[data-key="tab:xel_chat"]');
+    };
+    await openWith();
+    same(await page(`document.querySelector('#edit .options-tab output').textContent`), '100%', 'as the resource has it');
+    await click('[data-key="xel_chat.size+"]');
+    same(await told(), { xel_chat: { size: 110 } }, 'one step up');
+    await click('[data-key="Staff tags"]');
+    same(await told(), { xel_chat: { size: 110, tags: false } }, 'a switch off');
+    await click('[data-key="reset"]');
+    same(await told(), {}, 'reset');
+    await click('[data-key="xel_chat.size−"]'); // the minus sign, as on the button
+    await click('[data-key="done"]');
+    same(await saved(), { xel_chat: { size: 90 } }, 'saved');
+    await openWith();
+    await click('[data-key="xel_chat.size+"]');
+    same(await told(), {}, 'back to as the resource has it');
+    await click('[data-key="cancel"]');
+    same(await told(), { xel_chat: { size: 90 } }, 'taken back');
+    console.log('ok   a tab of another resource: told at once, reset, saved or taken back');
+  } catch (e) {
+    failed++;
+    console.log(`FAIL a tab of another resource: ${e.message}`);
+  }
+  cases.push([]);
   console.log(`${cases.length - failed} passed, ${failed} failed`);
   process.exitCode = failed ? 1 : 0;
 } finally {

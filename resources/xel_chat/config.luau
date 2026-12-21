@@ -12,7 +12,24 @@ Config = {
 	pause = 0.6, -- seconds between two lines of the same player
 
 	fadeSeconds = 8, -- how long a line stays while the chat is closed
-	tags = true, -- the staff group of who speaks out of character, before their name
+	-- A tag before the name of the staff: its colour for each group of xel_core/config/permissions.luau, its words in
+	-- Config.text below. A group left out has none; tags = false: none at all.
+	tags = { owner = "#e2563f", admin = "#e2563f", mod = "#4f8ad0", helper = "#5fae4c" },
+	-- Where the tags show: out of character, in whispers, and in speech, /me and /do (those are in character: off).
+	tagsIn = { ooc = true, whisper = true, near = false, me = false, ["do"] = false },
+	tagCommand = true, -- /tag: the staff hide their own tag, or show it again. false: no /tag
+
+	-- What each player may set in /ui, the tab Chat: the size of the text, the height of the chat, how long lines stay,
+	-- whether they see the staff's tags. false for one: not offered, as the server has it. screen = false: no tab at all.
+	screen = { size = true, height = true, fade = true, tags = true },
+
+	-- /twt: a short public post, as on a phone's social app, read by everyone under the character's name.
+	twt = {
+		enabled = true, -- false: no /twt
+		colour = "#1da1f2", -- of its tag
+		pause = 15, -- seconds between two posts of the same player
+		phone = false, -- true: only who carries a phone (an item whose name begins with "phone")
+	},
 	joinLeave = false, -- say when a character arrives or leaves
 	log = true, -- write what is said in the server's console
 }
@@ -28,6 +45,17 @@ Config.text = {
 		helpSay = "An announcement to everyone",
 		helpClear = "Empties your chat",
 		helpHelp = "The commands you may use, or how to use one: /help givecash",
+		helpTag = "Hide or show your staff tag in the chat",
+		tagHidden = "Your tag is hidden in the chat.",
+		tagShown = "Your tag shows again in the chat.",
+		tagNone = "You have no tag in the chat.",
+		helpTwt = "A public post everyone reads, under your character's name: /twt Nice sunset on the beach",
+		twtTag = "Twt",
+		twtPhone = "You need a phone to post.",
+		twtUnable = "Not now.",
+		twtSoon = "Wait a moment before posting again.",
+		-- The words of each group's tag. A group without words here shows its name.
+		tags = { owner = "Owner", admin = "Admin", mod = "Mod", helper = "Helper" },
 
 		choose = "Choose a character first.",
 		tooLong = "That is too long: {max} characters at most.",
@@ -50,6 +78,12 @@ Config.text = {
 			whisper_from = "From {name}",
 			whisper_to = "To {name}",
 			server = "Announcement",
+			-- The tab of /ui, in the menu of xel_core.
+			options = "Chat",
+			option_size = "Text size",
+			option_height = "Height",
+			option_fade = "Lines stay",
+			option_tags = "Staff tags",
 		},
 	},
 	fr = {
@@ -62,6 +96,16 @@ Config.text = {
 		helpSay = "Une annonce à tout le monde",
 		helpClear = "Vide votre chat",
 		helpHelp = "Les commandes que vous pouvez utiliser, ou comment en utiliser une : /help givecash",
+		helpTag = "Cacher ou montrer votre tag de l'équipe dans le chat",
+		tagHidden = "Votre tag est caché dans le chat.",
+		tagShown = "Votre tag se voit de nouveau dans le chat.",
+		tagNone = "Vous n'avez pas de tag dans le chat.",
+		helpTwt = "Un message public que tout le monde lit, sous le nom de votre personnage : /twt Beau coucher de soleil sur la plage",
+		twtTag = "Twt",
+		twtPhone = "Il vous faut un téléphone pour publier.",
+		twtUnable = "Pas maintenant.",
+		twtSoon = "Attendez un peu avant de publier de nouveau.",
+		tags = { owner = "Fondateur", admin = "Admin", mod = "Modo", helper = "Assistant" },
 
 		choose = "Choisissez d'abord un personnage.",
 		tooLong = "C'est trop long : {max} caractères au plus.",
@@ -83,6 +127,11 @@ Config.text = {
 			whisper_from = "De {name}",
 			whisper_to = "À {name}",
 			server = "Annonce",
+			options = "Chat",
+			option_size = "Taille du texte",
+			option_height = "Hauteur",
+			option_fade = "Les lignes restent",
+			option_tags = "Tags de l'équipe",
 		},
 	},
 }

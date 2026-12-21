@@ -146,6 +146,7 @@ const DEFAULT_STRINGS = {
   "edit_tab_hud": "HUD",
   "edit_tab_map": "Map",
   "map_help": "Choose what you want to see. Only your own map changes.",
+  "options_help": "Only your own screen changes. Done keeps it.",
   "map_here": "On this server",
   "map_off": "Off",
   "map_on": "On",

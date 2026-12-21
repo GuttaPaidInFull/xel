@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- `xel_chat`: the staff have a tag before their name, by group (Owner, Admin, Mod, Helper), each in its colour, out of
+  character and in whispers (`tags`, `tagsIn`), in English and French; `/tag` hides or shows one's own. Each player sets
+  the chat in `/ui`, tab **Chat**: the size of the text, its height, how long lines stay, and whether staff tags show.
+  `tags = true` works as before. `/twt` posts to everyone, as `@Firstname_Lastname` with the tag Twt, as on a phone's app
+  (`twt`: on or off, its colour, a pause, a phone needed or not). Each of these can be switched off in `config.luau`:
+  `tags`, `tagCommand`, `screen` (by field, or the whole tab), `twt.enabled`.
+- `/ui` takes tabs of other resources: `call("xel_core", "screenOptions", owner, title, fields)`, with numbers and
+  switches, and `screenChosen` when the player changes them. What they chose is kept with the rest of their screen.
 - Fixed: no **Hold up** prompt and nothing on aiming at a store's clerk, on FasterMP p11.202 (build 197). There the
   game can say whom a player aims at (`peds.aimed`), so `xel_robbery` hid its own prompt near any place with a person and
   left it to aiming; but the clerk behind a shop's counter is often the game's own, not the one XEL put there, and
