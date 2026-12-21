@@ -783,6 +783,7 @@ await test('down is down until we say so; the game\'s own hospital counts as a w
 await test('chat: those around hear you, by your character\'s name; the others don\'t', async () => {
   const heard = (p, from, kind, text) => p.events.slice(from).find(e => e.name === 'chat:add' && e.args[0].kind === kind && text.test(e.args[0].text))?.args[0];
   const hears = (p, from, kind, text) => until(`${p.name} to hear ${text}`, () => heard(p, from, kind, text));
+  const PAUSE = 2050; // xel_chat's pause between two lines of a player, 2 s, and a little
   ann.move([500, 0, 10]); bob.move([505, 0, 10]); doc.move([600, 0, 10]);
   await sleep(300);
   const from = { ann: ann.events.length, bob: bob.events.length, doc: doc.events.length };
@@ -790,18 +791,18 @@ await test('chat: those around hear you, by your character\'s name; the others d
   const line = await hears(bob, from.bob, 'near', /^Nice evening\.$/);
   if (line.author !== 'Ann Moss') throw new Error(JSON.stringify(line));
   await hears(ann, from.ann, 'near', /Nice/);
-  await sleep(650);
+  await sleep(PAUSE);
   ann.say('/me looks at the sea');
   await hears(bob, from.bob, 'me', /looks at the sea/);
-  await sleep(650);
+  await sleep(PAUSE);
   ann.say('/do The sea is calm');
   await hears(bob, from.bob, 'do', /calm/);
-  await sleep(650);
+  await sleep(PAUSE);
   if (heard(doc, from.doc, 'near', /./) || heard(doc, from.doc, 'me', /./) || heard(doc, from.doc, 'do', /./)) throw new Error('heard 100 metres away');
   ann.say('/ooc back in five');
   const far = await hears(doc, from.doc, 'say', /back in five/);
   if (far.tag?.text !== 'Admin') throw new Error('tag: ' + JSON.stringify(far.tag));
-  await sleep(650);
+  await sleep(PAUSE);
   ann.say(`/w ${doc.id} come over`);
   if ((await hears(doc, from.doc, 'whisper', /come over/)).author !== 'Ann Moss') throw new Error('who');
   if (heard(bob, from.bob, 'whisper', /./)) throw new Error('bob heard the whisper');
@@ -815,7 +816,7 @@ await test('chat: those around hear you, by your character\'s name; the others d
   let at = ann.events.length;
   ann.say('/tag');
   await hears(ann, at, 'system', /hidden/);
-  await sleep(650);
+  await sleep(PAUSE);
   at = doc.events.length;
   ann.say('/ooc no tag now');
   if ((await hears(doc, at, 'say', /no tag now/)).tag) throw new Error('the tag was hidden');
@@ -826,32 +827,33 @@ await test('chat: those around hear you, by your character\'s name; the others d
   bob.say('/tag');
   await hears(bob, at, 'system', /no tag/);
   // /twt: everyone reads it, far away too, as @Firstname_Lastname with its tag; not twice in a row.
-  await sleep(650);
+  await sleep(PAUSE);
   at = doc.events.length;
   ann.say('/twt Sunset at the pier');
   const post = await hears(doc, at, 'system', /Sunset at the pier/);
   if (post.author !== '@Ann_Moss' || post.tag?.text !== 'Twt') throw new Error('twt: ' + JSON.stringify(post));
-  await sleep(650);
+  await sleep(PAUSE);
   at = ann.events.length;
   ann.say('/twt again');
   await hears(ann, at, 'system', /Wait a moment/);
   // Spam: shouting is lowered, a flood is cut, a repeat and a web address are refused, and too many lines in a few
   // seconds hold them for a while. The staff are never held.
-  await sleep(650);
+  await sleep(PAUSE);
   at = doc.events.length;
   doc.emit('xel_chat:say', 'THIS IS A VERY LOUD LINE');
   await hears(doc, at, 'near', /^This is a very loud line$/);
-  await sleep(650);
+  await sleep(PAUSE);
   doc.emit('xel_chat:say', 'noooooooooo way 1000000');
   await hears(doc, at, 'near', /^nooooo way 1000000$/);
-  await sleep(650);
+  await sleep(PAUSE);
   doc.emit('xel_chat:say', 'Nooooooooooooo WAY 1000000');
   await hears(doc, at, 'system', /just said that/);
-  await sleep(650);
+  await sleep(PAUSE);
   doc.emit('xel_chat:say', 'join discord.gg/abc');
   await hears(doc, at, 'system', /web addresses/);
-  for (let i = 1; i <= 7; i++) {
-    await sleep(650);
+  // Every try counts, so the mute comes within seven lines at most: no need to send all of them.
+  for (let i = 1; i <= 7 && !heard(doc, at, 'system', /write again in/); i++) {
+    await sleep(PAUSE);
     doc.emit('xel_chat:say', `line ${i}`);
   }
   await hears(doc, at, 'system', /write again in/);
@@ -859,7 +861,7 @@ await test('chat: those around hear you, by your character\'s name; the others d
   if (through > 6) throw new Error(`${through} lines in a few seconds`);
   at = doc.events.length;
   ann.say('/ooc SAME AGAIN FOR EVERYONE');
-  await sleep(650);
+  await sleep(PAUSE);
   ann.say('/ooc SAME AGAIN FOR EVERYONE');
   await until('the staff said it twice', () => doc.events.slice(at).filter(e => e.name === 'chat:add' && e.args[0].text === 'SAME AGAIN FOR EVERYONE').length === 2);
   await s.run('say Restart in ten minutes', /\[say\] console/);

@@ -9,14 +9,14 @@ Config = {
 	plain = "near",
 	range = 20, -- metres speech, /me and /do carry
 	length = 200, -- characters in one line
-	pause = 0.6, -- seconds between two lines of the same player
+	pause = 2, -- seconds between two lines of the same player
 
 	-- Against spam, in every line a player writes: speech, /me, /do, /ooc, whispers and /twt.
 	-- spam = false: none of it, only `pause` and `length` above.
 	spam = {
 		lines = 6, -- at most this many lines in `within` seconds...
-		within = 8,
-		mute = 30, -- ...or they can't write for this many seconds
+		within = 20,
+		mute = 60, -- ...or they can't write for this many seconds
 		again = 30, -- the same line as their last one, within this many seconds, is refused. false: allowed
 		caps = 0.7, -- a line of 10 letters or more, more than 70 % capitals, is written in small letters. false: as typed
 		flood = 5, -- a letter or sign more than 5 times in a row is cut to 5 ("noooooooo": "nooooo"). Digits stay. false: as typed

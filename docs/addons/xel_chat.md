@@ -158,7 +158,8 @@ A tag of another resource, such as a job's, isn't one of these and always shows.
 Every line a player writes is looked at: speech, `/me`, `/do`, `/ooc`, whispers and `/twt`. The staff, from the group
 `spam.staff` up, are never held.
 
-- **Too fast**: more than 6 lines in 8 seconds, and they can't write for 30 seconds. They are told how long is left.
+- **Too fast**: never two lines within 2 seconds (`pause`, for everyone, the staff too). More than 6 lines in 20
+  seconds, and they can't write for a minute. They are told how long is left.
 - **The same line again** as their last one, within 30 seconds, is refused. Capitals don't make it new.
 - **A web address** (`http`, `www.`, `discord.gg`) is refused.
 - **Shouting**: a line of 10 letters or more, nearly all in capitals, is written in small letters. `OK` or `LSPD` stay.
@@ -184,11 +185,11 @@ below, or none at all.
 | `plain` | string | `"near"` | What a line without a command is: `"near"`, speech to those around, or `"ooc"`, to everyone |
 | `range` | number | `20` | Metres speech, `/me` and `/do` carry |
 | `length` | number | `200` | Characters in one line |
-| `pause` | number | `0.6` | Seconds between two lines of the same player |
+| `pause` | number | `2` | Seconds between two lines of the same player, the staff too |
 | `spam` | table | | Against [spam](#spam). `false`: none of it, only `pause` and `length` |
 | `spam.lines` | number | `6` | At most this many lines in `spam.within` seconds... |
-| `spam.within` | number | `8` | |
-| `spam.mute` | number | `30` | ...or they can't write for this many seconds |
+| `spam.within` | number | `20` | |
+| `spam.mute` | number | `60` | ...or they can't write for this many seconds |
 | `spam.again` | number | `30` | The same line as their last one, within this many seconds, is refused. `false`: allowed |
 | `spam.caps` | number | `0.7` | A line of 10 letters or more, with more than this share of capitals, is written in small letters. `false`: as typed |
 | `spam.flood` | number | `5` | A letter or sign more than this many times in a row is cut. Digits stay. `false`: as typed |
