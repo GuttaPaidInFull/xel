@@ -1,12 +1,13 @@
 /* XEL framework (https://github.com/xel-framework/xel). Copyright (c) the XEL authors. LGPL-3.0-or-later: see LICENSE. */
 // xel_robbery: a clerk held up, registers, cases, a vault, the police told, cooldowns through restarts, a fence; and
 // the ways round them. `node tests/robbery.test.mjs [part of a name]`. The test player says what it holds ({do: 'hold'}).
-import { mkdirSync, writeFileSync, appendFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync, appendFileSync, readFileSync } from 'node:fs';
 import { Server, Player, test, finish, until, sleep } from './harness.mjs';
 
 const PISTOL = '362c337e', BARE = '5595784f';
 const s = new Server({
   ours: ['xel_core', 'xel_jobs', 'xel_shops', 'xel_robbery'],
+  ambient: true, // FasterMP's server follows the game's own shop robberies only with the game's people on
   config: 'Config.debug = true\nConfig.start.money = { cash = 0, bank = 0, dirty = 0 }',
   files: {
     // Short bars, the alarm at once, a vault door of two seconds, one police officer is enough everywhere.
@@ -14,6 +15,8 @@ const s = new Server({
     'xel_robbery/config.luau': t => t + `
 Config.holdups = true
 Config.native.anywhere = false
+Config.native.bundle = { 300, 300 }
+Config.native.register = { 50, 50 }
 Config.pause = 0.2
 Config.kinds.store.alarm = 0
 Config.kinds.store.steps.register.ms = 600
@@ -497,6 +500,41 @@ await test('without xel_jobs running: the alarm and our own mark on the police\'
   } finally {
     await s.run('start xel_jobs', /xel_jobs/);
   }
+});
+
+// FasterMP's server tells the game's own robberies itself (`shop_robbery`, traidy2222/FasterMP#1184): the start goes the
+// way of the game's signal, each thing taken is paid once in marked bills, and from then on the players' own cash claims
+// aren't paid (nothing twice). Only a server built with it can pass: skipped on one without (the pinned build, until it is
+// released). Last of the game's own robberies, since it ends those claims for the rest of the run.
+const shopRobbery = readFileSync(process.env.SIXM_SERVER).includes('shop_robbery');
+if (!shopRobbery) console.log('skip  the game\'s own robbery, as FasterMP\'s server tells it (this server has no shop_robbery)');
+if (shopRobbery) await test('the game\'s own robbery, as FasterMP\'s server tells it: dispatch, notes and a register paid once each in bills', async () => {
+  const SHOP8 = [0, 2400, 10];
+  await go(ann, SHOP8);
+  const mark = ann.events.length;
+  ann.say('/place add robbery corner8 Late shop');
+  await ann.told(/^place \d+:/, mark);
+  await go(ann, [0, -900, 10]);
+  await go(rob, SHOP8);
+  await hold(rob, PISTOL);
+  await sleep(2100);
+  const before = bills(rob);
+  const from = rob.events.length, copFrom = cop.events.length;
+  // What the robber's game tells the server, and the server checks: the shop where they threaten the clerk, then what they took.
+  rob.emit('sixm:robbery', 'start', SHOP8[0] + 2, SHOP8[1], SHOP8[2], 5);
+  await rob.told(/Hold-up: Late shop/, from);
+  await cop.told(/Alarm: hold-up at Late shop/, copFrom);
+  const notes = ['a1', SHOP8[0] + 3, SHOP8[1], SHOP8[2], 3];
+  const till = ['a2', SHOP8[0] + 1, SHOP8[1] + 1, SHOP8[2], 2];
+  const far = ['a1', SHOP8[0] + 3, SHOP8[1] + 200, SHOP8[2], 3];
+  rob.emit('sixm:robbery', 'loot', [notes, till, far]);
+  await until('the notes and the register', () => bills(rob) === before + 350);
+  rob.emit('sixm:robbery', 'loot', [notes]); // said again: not news, not paid
+  rob.emit('xel_robbery:took', 400, SHOP8[0] + 1, SHOP8[1], SHOP8[2]); // the game's cash, claimed too: the server pays now
+  await sleep(900);
+  same(bills(rob), before + 350, 'bills');
+  await go(rob, AWAY);
+  await rob.told(/over for you/, from, 4000);
 });
 
 await test('a fence buys the jewels and the marked bills for dirty money', async () => {

@@ -60,9 +60,16 @@ cash stays the game's, hidden.
 
 A player's game can lie about the cash. It still needs a robbery of XEL's under way, with them in it and near, and
 `native.max` bounds what one robbery pays: set it to what one shop should pay at most. At most `native.reports` claims
-in 10 seconds are heard from one player. (The same point was made by GuttaPaidInFull in
-[#45](https://github.com/xel-framework/xel/pull/45), whose server-side `shop_robbery` would make the start more robust
-once FasterMP has it.)
+in 10 seconds are heard from one player.
+
+**A FasterMP server with `shop_robbery`** ([traidy2222/FasterMP#1184](https://github.com/traidy2222/FasterMP/pull/1184))
+tells scripts of these robberies itself, after its own checks: a fresh position near the site, only things inside a
+shop being robbed, each told once. `xel_robbery` listens: nothing to add. A robbery begun there is step 1 (every check,
+the police dispatch), and what is taken is step 3 (marked bills, to someone in that robbery, near, up to `native.max`).
+The game doesn't say how much a bundle of notes held, so each is worth `native.bundle`, and each register emptied
+`native.register`. Once the server has told one robbery, it is the one that pays: the players' own cash claims of step 3
+are no longer paid (their game still takes the game's cash back), so nothing is paid twice. On a server without it,
+nothing changes. Tried in the game on a server built with it (2026-12-21): one start, then each thing taken told once.
 
 ## A refused robbery
 
@@ -204,6 +211,8 @@ A robbery of the game's: no clerk or nothing told at all, look at `block_shops =
 | `native.max` | number | `2000` | The most one robbery pays |
 | `native.grace` | number | `20` | Seconds after a robbery ends that cash the game gives still counts |
 | `native.reports` | number | `10` | Claims of cash one player's game may make in 10 seconds |
+| `native.bundle` | list | `{ 60, 140 }` | With `shop_robbery`: marked bills for each bundle of notes taken, `{least, most}`. `{ 0, 0 }`: nothing |
+| `native.register` | list | `{ 0, 0 }` | With `shop_robbery`: marked bills for each register emptied |
 | `Config.kinds` | table | | The kinds of robbery (below) |
 | `Config.items` | table | | Things this resource makes: `markedbills`, `robbery_jewels`, `robbery_goldbar`, with their weight in grams |
 | `Config.fence` | table | | What a fence pays for each, in dirty money |

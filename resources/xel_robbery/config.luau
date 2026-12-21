@@ -46,6 +46,10 @@ Config = {
 		item = "markedbills",
 		takeBack = true, -- the game's own cash is taken back in the robber's game (FasterMP after p11.202)
 		max = 2000, -- the most one robbery pays
+		-- A FasterMP server with `shop_robbery` (traidy2222/FasterMP#1184) tells what was taken itself, and then pays
+		-- instead of the cash claims: what each bundle of notes taken and each register emptied is worth, {least, most}
+		bundle = { 60, 140 },
+		register = { 0, 0 },
 		grace = 20, -- seconds after the robbery that money the game gives still counts
 		reports = 10, -- claims of money a player's game may make in 10 seconds
 	},

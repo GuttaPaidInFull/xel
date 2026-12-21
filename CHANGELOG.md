@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+- `xel_robbery` hears the game's own shop robberies from FasterMP's server itself, where it has `shop_robbery`
+  (traidy2222/FasterMP#1184): a start goes the way of the robber's game's signal (every check, the police dispatch), and
+  each bundle of notes taken pays marked bills (`native.bundle`, `native.register`), up to `native.max`. Once the server
+  tells, the players' own cash claims are no longer paid, so nothing is paid twice. Tested in the game on a server built
+  with it. `new Server({ ambient: true })` starts a test server with the game's people on.
 - Fixed: a vehicle bought at a dealership without a `vehiclespawn` place was made in front of the buyer, often indoors,
   where it could land on its roof. It now waits in the garage. Put a `vehiclespawn` place with the dealership's name
   down to keep the hand-over.
