@@ -11,6 +11,19 @@ Config = {
 	length = 200, -- characters in one line
 	pause = 0.6, -- seconds between two lines of the same player
 
+	-- Against spam, in every line a player writes: speech, /me, /do, /ooc, whispers and /twt.
+	-- spam = false: none of it, only `pause` and `length` above.
+	spam = {
+		lines = 6, -- at most this many lines in `within` seconds...
+		within = 8,
+		mute = 30, -- ...or they can't write for this many seconds
+		again = 30, -- the same line as their last one, within this many seconds, is refused. false: allowed
+		caps = 0.7, -- a line of 10 letters or more, more than 70 % capitals, is written in small letters. false: as typed
+		flood = 5, -- a letter or sign more than 5 times in a row is cut to 5 ("noooooooo": "nooooo"). Digits stay. false: as typed
+		links = true, -- a line with a web address (http, www., discord.gg) is refused. false: allowed
+		staff = "helper", -- from this group of xel_core/config/permissions.luau up, never held. false: everyone is
+	},
+
 	fadeSeconds = 8, -- how long a line stays while the chat is closed
 	-- A tag before the name of the staff: its colour for each group of xel_core/config/permissions.luau, its words in
 	-- Config.text below. A group left out has none; tags = false: none at all.
@@ -60,6 +73,9 @@ Config.text = {
 		choose = "Choose a character first.",
 		tooLong = "That is too long: {max} characters at most.",
 		slowDown = "One moment.",
+		spamMuted = "Slow down: you can write again in {seconds} s.",
+		spamAgain = "You just said that.",
+		spamLink = "No web addresses in the chat.",
 		nobody = "Nobody whispered to you yet.",
 		gone = "They are not here any more.",
 		yourself = "That is you.",
@@ -110,6 +126,9 @@ Config.text = {
 		choose = "Choisissez d'abord un personnage.",
 		tooLong = "C'est trop long : {max} caractères au plus.",
 		slowDown = "Un instant.",
+		spamMuted = "Doucement : vous pourrez écrire de nouveau dans {seconds} s.",
+		spamAgain = "Vous venez de le dire.",
+		spamLink = "Pas d'adresses web dans le chat.",
 		nobody = "Personne ne vous a encore chuchoté.",
 		gone = "Cette personne n'est plus là.",
 		yourself = "C'est vous.",

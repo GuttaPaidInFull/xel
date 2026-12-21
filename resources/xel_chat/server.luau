@@ -29,6 +29,89 @@ local function log(kind: string, p, text: string)
 	end
 end
 
+---------------------------------------------------------------------------
+-- Spam
+---------------------------------------------------------------------------
+
+local spam = type(Config.spam) == "table" and Config.spam or nil
+local held = {} -- player number -> {times, last, last_at, until_at}: what they wrote lately
+
+-- A letter or sign more than `most` times in a row, cut to `most`. Digits stay: 1000000 is not spam.
+local function cut_runs(text: string, most: number): string
+	local out, run, previous = {}, 0, nil
+	for _, code in utf8.codes(text) do
+		run = code == previous and run + 1 or 1
+		previous = code
+		if run <= most or (code >= 48 and code <= 57) then
+			table.insert(out, utf8.char(code))
+		end
+	end
+	return table.concat(out)
+end
+
+local function shouted(text: string, share: number): boolean
+	local letters = select(2, text:gsub("%a", ""))
+	return letters >= 10 and select(2, text:gsub("%u", "")) > letters * share
+end
+
+local function has_link(text: string): boolean
+	local low = text:lower()
+	return low:find("https?://") ~= nil or low:find("www%.") ~= nil or low:find("discord%.gg") ~= nil
+		or low:find("discord%.com/invite") ~= nil
+end
+
+-- The line as it goes out, or nil and the player told why not. The staff, from spam.staff up, are never held.
+local function unspammed(p, text: string): string?
+	if not spam or (spam.staff and p:isAtLeast(spam.staff)) then
+		return text
+	end
+	local t = now()
+	local record = held[p.source]
+	if not record then
+		record = { times = {} }
+		held[p.source] = record
+	end
+	if record.until_at and t < record.until_at then
+		tell(p.source, "spamMuted", { seconds = math.ceil(record.until_at - t) })
+		return nil
+	end
+	-- Every try counts, refused or not: someone who keeps sending is held all the same.
+	local within, recent = tonumber(spam.within) or 10, {}
+	for _, at in record.times do
+		if t - at < within then
+			table.insert(recent, at)
+		end
+	end
+	table.insert(recent, t)
+	record.times = recent
+	if #recent > (tonumber(spam.lines) or 5) then
+		local mute = tonumber(spam.mute) or 30
+		record.until_at, record.times = t + mute, {}
+		tell(p.source, "spamMuted", { seconds = math.ceil(mute) })
+		if Config.log then
+			print(`[spam] #{p.source} {p.fullname}: can't write for {mute} s`)
+		end
+		return nil
+	end
+	if spam.links and has_link(text) then
+		tell(p.source, "spamLink")
+		return nil
+	end
+	if tonumber(spam.flood) then
+		text = cut_runs(text, math.max(2, spam.flood))
+	end
+	if tonumber(spam.caps) and shouted(text, spam.caps) then
+		text = text:lower():gsub("^%l", string.upper)
+	end
+	local same = text:lower()
+	if tonumber(spam.again) and same == record.last and t - record.last_at < spam.again then
+		tell(p.source, "spamAgain")
+		return nil
+	end
+	record.last, record.last_at = same, t
+	return text
+end
+
 -- What somebody typed, ready to send: the length is looked at before anything walks it.
 local function clean(p, text: any): string?
 	if type(text) ~= "string" then
@@ -38,7 +121,7 @@ local function clean(p, text: any): string?
 		text = XEL.trim((text:gsub("%c", " ")))
 		local length = utf8.len(text)
 		if length and length <= Config.length then
-			return text ~= "" and text or nil
+			return text ~= "" and unspammed(p, text) or nil
 		end
 	end
 	tell(p.source, "tooLong", { max = Config.length })
@@ -443,7 +526,7 @@ end)
 
 local function forget(p)
 	settle(p.id)
-	last[p.id], told[p.id], story[p.id] = nil, nil, nil
+	last[p.id], told[p.id], story[p.id], held[p.id] = nil, nil, nil, nil
 end
 on("player_left", forget)
 on("player_joined", forget) -- the same number, taken over by a new connection

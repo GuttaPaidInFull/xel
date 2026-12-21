@@ -835,6 +835,33 @@ await test('chat: those around hear you, by your character\'s name; the others d
   at = ann.events.length;
   ann.say('/twt again');
   await hears(ann, at, 'system', /Wait a moment/);
+  // Spam: shouting is lowered, a flood is cut, a repeat and a web address are refused, and too many lines in a few
+  // seconds hold them for a while. The staff are never held.
+  await sleep(650);
+  at = doc.events.length;
+  doc.emit('xel_chat:say', 'THIS IS A VERY LOUD LINE');
+  await hears(doc, at, 'near', /^This is a very loud line$/);
+  await sleep(650);
+  doc.emit('xel_chat:say', 'noooooooooo way 1000000');
+  await hears(doc, at, 'near', /^nooooo way 1000000$/);
+  await sleep(650);
+  doc.emit('xel_chat:say', 'Nooooooooooooo WAY 1000000');
+  await hears(doc, at, 'system', /just said that/);
+  await sleep(650);
+  doc.emit('xel_chat:say', 'join discord.gg/abc');
+  await hears(doc, at, 'system', /web addresses/);
+  for (let i = 1; i <= 7; i++) {
+    await sleep(650);
+    doc.emit('xel_chat:say', `line ${i}`);
+  }
+  await hears(doc, at, 'system', /write again in/);
+  const through = doc.events.slice(at).filter(e => e.name === 'chat:add' && e.args[0].kind === 'near' && /^line \d$/.test(e.args[0].text)).length;
+  if (through > 6) throw new Error(`${through} lines in a few seconds`);
+  at = doc.events.length;
+  ann.say('/ooc SAME AGAIN FOR EVERYONE');
+  await sleep(650);
+  ann.say('/ooc SAME AGAIN FOR EVERYONE');
+  await until('the staff said it twice', () => doc.events.slice(at).filter(e => e.name === 'chat:add' && e.args[0].text === 'SAME AGAIN FOR EVERYONE').length === 2);
   await s.run('say Restart in ten minutes', /\[say\] console/);
   await hears(doc, from.doc, 'server', /ten minutes/);
   const mark = bob.events.length;

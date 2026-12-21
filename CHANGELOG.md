@@ -8,6 +8,9 @@
   `tags = true` works as before. `/twt` posts to everyone, as `@Firstname_Lastname` with the tag Twt, as on a phone's app
   (`twt`: on or off, its colour, a pause, a phone needed or not). Each of these can be switched off in `config.luau`:
   `tags`, `tagCommand`, `screen` (by field, or the whole tab), `twt.enabled`.
+- xel_chat holds spam, in every line players write: more than 6 lines in 8 seconds and they can't write for 30 seconds;
+  the same line twice and web addresses are refused; shouting is written in small letters and letter floods are cut.
+  The staff are never held. Each rule is in `spam` in `config.luau`, and `spam = false` turns it all off.
 - `/ui` takes tabs of other resources: `call("xel_core", "screenOptions", owner, title, fields)`, with numbers and
   switches, and `screenChosen` when the player changes them. What they chose is kept with the rest of their screen.
 - Fixed: no **Hold up** prompt and nothing on aiming at a store's clerk, on FasterMP p11.202 (build 197). There the

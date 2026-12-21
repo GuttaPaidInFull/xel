@@ -153,6 +153,20 @@ out of character and in whispers, not in what is said in character, and each one
 `/tag`. The colours and where they show are settings below; the words are in `Config.text`, `tags`, in English and French.
 A tag of another resource, such as a job's, isn't one of these and always shows.
 
+## Spam
+
+Every line a player writes is looked at: speech, `/me`, `/do`, `/ooc`, whispers and `/twt`. The staff, from the group
+`spam.staff` up, are never held.
+
+- **Too fast**: more than 6 lines in 8 seconds, and they can't write for 30 seconds. They are told how long is left.
+- **The same line again** as their last one, within 30 seconds, is refused. Capitals don't make it new.
+- **A web address** (`http`, `www.`, `discord.gg`) is refused.
+- **Shouting**: a line of 10 letters or more, nearly all in capitals, is written in small letters. `OK` or `LSPD` stay.
+- **A flood**: a letter or sign more than 5 times in a row is cut to 5: `noooooooooo!!!!!!!` becomes `nooooo!!!!!`. Digits
+  stay, so `1000000` is not touched.
+
+Each one can be changed or switched off in [`spam`](#configuration), or all of it with `spam = false`.
+
 ## Your screen
 
 Each player chooses in [`/ui`](../xel_core/interface.md), the tab **Chat**: the size of the text (70 to 150 %), the height of the
@@ -171,6 +185,15 @@ below, or none at all.
 | `range` | number | `20` | Metres speech, `/me` and `/do` carry |
 | `length` | number | `200` | Characters in one line |
 | `pause` | number | `0.6` | Seconds between two lines of the same player |
+| `spam` | table | | Against [spam](#spam). `false`: none of it, only `pause` and `length` |
+| `spam.lines` | number | `6` | At most this many lines in `spam.within` seconds... |
+| `spam.within` | number | `8` | |
+| `spam.mute` | number | `30` | ...or they can't write for this many seconds |
+| `spam.again` | number | `30` | The same line as their last one, within this many seconds, is refused. `false`: allowed |
+| `spam.caps` | number | `0.7` | A line of 10 letters or more, with more than this share of capitals, is written in small letters. `false`: as typed |
+| `spam.flood` | number | `5` | A letter or sign more than this many times in a row is cut. Digits stay. `false`: as typed |
+| `spam.links` | boolean | `true` | A line with a web address is refused. `false`: allowed |
+| `spam.staff` | string | `"helper"` | From this group of `xel_core/config/permissions.luau` up, never held. `false`: everyone is |
 | `fadeSeconds` | number | `8` | How long a line stays while the chat is closed, unless a player chose otherwise in `/ui` |
 | `tags` | table | | The colour of the staff's [tag](#tags), by group of `xel_core/config/permissions.luau`; a group left out has none. `false`: no tags. `true`, as before: the group's name in rose, out of character only |
 | `tags.owner` | string | `"#e2563f"` | The owner's tag |
