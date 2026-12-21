@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- `xel_clothing`: about 7,400 pieces in the shop instead of 4,000, and socks and gloves have a place and a price of their own
+  (`prices.socks`, `prices.gloves`). A configuration without them keeps working: socks cost what `face` does, gloves what
+  `wrist` does.
+- `xel_character`: 3,300 more clothes to choose from, and socks. Those that have no picture yet show an icon.
+
 ## 1.1.1 - 2026-12-22
 
 - `xel_fishing`: the game's own fishing counts. Cast the rod anywhere there is water: the fish you hold up goes in your
