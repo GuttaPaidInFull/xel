@@ -170,6 +170,24 @@ function Inventory.public(inv)
 	table.sort(list, function(a, b)
 		return a.slot < b.slot
 	end)
+	-- A weapon is out by its kind: two items of it would both say so. Only one is: the slot last used, else the first.
+	local owner = inv.owner
+	local sess = owner and owner.source and Core.sessions[owner.source]
+	local chosen = sess and sess.drawnSlot or {}
+	local seen = {}
+	for _, item in list do
+		local def = item.drawn and definition(item.name)
+		local weapon = def and def.weapon
+		if weapon then
+			local want = chosen[weapon]
+			local there = want and inv.items[want]
+			if seen[weapon] or (there and there.name == item.name and want ~= item.slot) then
+				item.drawn = nil
+			else
+				seen[weapon] = true
+			end
+		end
+	end
 	return {
 		id = inv.id,
 		label = inv.label,
@@ -1300,6 +1318,9 @@ net.on("xel:inv:use", function(source, slot)
 			if not ok then
 				return refuse(source, why)
 			end
+			-- Of two items of the same weapon, the one used is the one out (`Inventory.public`).
+			s.drawnSlot = s.drawnSlot or {}
+			s.drawnSlot[use.weapon] = slot
 		end
 		-- A throwable stays in the pockets until it is thrown: server/rounds.luau takes each one away then.
 		local throws = use.weapon ~= nil and Config.weaponHashes[use.weapon] ~= nil and Config.weaponHashes[use.weapon].thrown == true

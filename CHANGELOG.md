@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- Fixed: with two items of the same weapon in the pockets, both were marked as out when one was taken out. Only the
+  one used is now (else the first).
 
 ## 1.1.0 - 2026-12-21
 - Fixed: a vehicle bought at a dealership without a `vehiclespawn` place was made in front of the buyer, often indoors,
