@@ -157,7 +157,11 @@ end
 local ROSE = { 255, 147, 178 }
 
 local function rgb(colour: any)
-	local r, g, b = type(colour) == "string" and colour:match("^#(%x%x)(%x%x)(%x%x)$")
+	if type(colour) ~= "string" then
+		return nil
+	end
+	-- Not `type(...) and colour:match(...)`: an `and` keeps only the first of the three it finds.
+	local r, g, b = colour:match("^#(%x%x)(%x%x)(%x%x)$")
 	return r and { tonumber(r, 16), tonumber(g, 16), tonumber(b, 16) } or nil
 end
 
