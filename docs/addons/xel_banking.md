@@ -57,7 +57,7 @@ It is not a page of ours but one of the phone's own screens with other words in 
 | `gameAtmReach` | number | `2.5` | Metres a player may stand from the machine their game found |
 | `phoneApp` | boolean | `true` | An app in the game's phone |
 | `phoneIcon` | string | `"0c727881"` | Whose icon it has: the id of one of the phone's own apps. `nil`: none |
-| `phoneHide` | table | `{}` | Apps of the phone to take off, by id: `{ "0c727881" }` for the game's own bank |
+| `phoneHide` | table | `{ "daaf4950" }` | Apps of the phone to take off, by id. Contacts is off because opening it on a server crashes the player's game. Add `"0c727881"` for the game's own bank. Only with `phoneApp` |
 | `Config.text` | table | | Every text players read, by language |
 
 ## Good to know

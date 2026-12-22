@@ -18,7 +18,9 @@ Config = {
 	-- No page of ours: it is one of the phone's own screens. A phone FasterMP can't change shows nothing.
 	phoneApp = true,
 	phoneIcon = "0c727881", -- whose icon it has: a stock app's id (FasterMP's docs/modding/game-phone.md lists them). nil: none
-	phoneHide = {}, -- stock apps taken off the phone, by id: { "0c727881" } for the game's own bank
+	-- Stock apps taken off the phone, by id. Contacts is: opened on a server, it crashes the player's game (FasterMP's docs
+	-- say so). Add "0c727881" to take the game's own bank off too.
+	phoneHide = { "daaf4950" },
 }
 
 -- What players read. {words in braces} are filled in: keep them as they are.

@@ -56,7 +56,7 @@ case("no tile until the phone can be changed", function()
 	ready = true
 	HOST.wait(2.1)
 	eq(apps.bank and apps.bank.words, "Bank") eq(apps.bank.screen, "a4feb6f7") eq(captured, "0badcafe")
-	eq(next(hidden), nil, "stock apps hidden by default")
+	eq(hidden.daaf4950, true, "Contacts, which crashes the game") eq(hidden["0c727881"], nil, "the game's own bank")
 end)
 
 case("the balance, the cash and their own identifier, ready before it opens", function()
