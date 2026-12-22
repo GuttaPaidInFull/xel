@@ -76,7 +76,7 @@ end
 -- Who should be standing there.
 local function wanted(e)
 	local look = e.before and e.first or e.look
-	return e.light and Pieces.light(e.sex, look) or table.clone(look)
+	return e.light and Pieces.light(e.sex, look) or e.bare and Pieces.bare(look) or table.clone(look)
 end
 
 -- They follow the choices, one at a time and always towards the last one.
@@ -207,7 +207,7 @@ local function catalogue(sex: string, words, prices)
 			end
 		end
 		if #parts > 0 then
-			table.insert(tabs, { id = tab.id, label = words[tab.id], icon = tab.icon, focus = tab.focus, light = tab.light, short = tab.short, parts = parts })
+			table.insert(tabs, { id = tab.id, label = words[tab.id], icon = tab.icon, focus = tab.focus, light = tab.light, bare = tab.bare, short = tab.short, parts = parts })
 		end
 	end
 	return tabs, names
@@ -329,7 +329,7 @@ if can then
 	end)
 	hear("focus", function(e, data)
 		e.view, e.zoom = VIEWS[data.on] and data.on or "face", 1
-		e.light = data.light == true
+		e.light, e.bare = data.light == true, data.bare == true
 		turn_to(e, tonumber(data.side) or 0)
 		look_at_them()
 		follow()

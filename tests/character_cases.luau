@@ -107,4 +107,11 @@ test("socks are clothes: bought in the shop, taken off for the light clothes", f
 	end
 end)
 
+test("nothing over the hair while it is chosen, and nothing lost", function()
+	local look = Pieces.first("m")
+	look.hat, look.glasses = Pieces.hash(Looks.m.parts.hat[1]), Pieces.hash(Looks.m.parts.glasses[1])
+	local bare = Pieces.bare(look)
+	assert(bare.hat == nil and bare.glasses == nil and bare.top == look.top and look.hat, "not bare")
+end)
+
 HOST.print(`\n{passed} passed, {failed} failed`)

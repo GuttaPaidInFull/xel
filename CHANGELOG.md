@@ -18,7 +18,8 @@
   (`prices.socks`, `prices.gloves`). A configuration without them keeps working: socks cost what `face` does, gloves what
   `wrist` does.
 - `xel_character`: barbers and tattoo parlours, with `/place add barber <name>` and `/place add tattoo <name>`. They open the
-  character screen with only what they change, and one pays for what is new (`shops` in its configuration).
+  character screen with only what they change, and one pays for what is new (`shops` in its configuration). While hair, a beard or
+  make-up is chosen, the hat, mask and glasses are off.
 - `xel_character`: 3,300 more clothes to choose from, and socks. Those that have no picture yet show an icon.
 
 ## 1.1.1 - 2026-12-22
