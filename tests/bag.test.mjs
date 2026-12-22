@@ -472,6 +472,8 @@ await test('weapons.loose: a thing without an item stays in the hand and hits; b
   // It could be a gun nobody listed: its bullets do nothing, though `blockUnknown` is off.
   await sleep(300); hits = q.events.length; p.order({ do: 'hit', target: q.id, weapon: BOTTLE }); await sleep(700);
   if (landed()) throw new Error('a bullet of a gun without an item');
+  hits = q.events.length; p.order({ do: 'hit', target: q.id, weapon: BOTTLE, kind: 'explosion' }); await sleep(700);
+  if (landed()) throw new Error('an explosion of a thing without an item');
   // A weapon the server has an item for is as before: off the hand.
   p.holds = RIFLE_; p.order({ do: 'hold', weapon: RIFLE_ }); await until('the rifle taken off', () => p.holds === BARE);
   if (s.lines.slice(at).filter(l => /without an item/.test(l)).length !== 1) throw new Error('said more than once');

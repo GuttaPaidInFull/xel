@@ -2,8 +2,18 @@
 
 ## Unreleased
 
+- `xel_chat`: the staff have a tag before their name, by group (Owner, Admin, Mod, Helper), each in its colour, out of
+  character and in whispers (`tags`, `tagsIn`), in English and French; `/tag` hides or shows one's own. Each player sets
+  the chat in `/ui`, tab **Chat**: the size of the text, its height, how long lines stay, and whether staff tags show.
+  `tags = true` works as before. `/twt` posts to everyone, as `@Firstname_Lastname` with the tag Twt, as on a phone's app
+  (`twt`: on or off, its colour, a pause, a phone needed or not). Each of these can be switched off in `config.luau`:
+  `tags`, `tagCommand`, `screen` (by field, or the whole tab), `twt.enabled`.
+- xel_chat holds spam, in every line players write: more than 6 lines in 20 seconds and they can't write for a minute;
+  the same line twice and web addresses are refused; shouting is written in small letters and letter floods are cut.
+  The staff are never held. Each rule is in `spam` in `config.luau`, and `spam = false` turns it all off.
+- xel_chat waits 2 seconds between two lines of the same player, not 0.6 (`pause`), the staff too.
 - New `weapons.loose` (`false`): with `true`, a thing the game holds like a weapon that the server has no item for, such as a bottle,
-  stays in the hand to swing or throw, instead of being taken off at once. Bullets from anything without an item then never
+  stays in the hand to swing or throw, instead of being taken off at once. Bullets and explosions of anything without an item then never
   hurt anyone. Its number is said once in the console.
 - `/place`: the parking spots of a garage are put down one after another, with the menu open, until **That's all**; the menu of a
   garage says how many it has and adds more. A spot always goes to its garage: when its number was taken by another garage or
@@ -184,16 +194,6 @@
   they stand in the city, one time: a face of their own changed, or made in place of a ready-made look. A new character
   chooses **Make my own** or **Ready-made**. `xel_character`'s `everyone = true` has every new character make their own
   face, and sends those with a ready-made look to the screen once.
-- `xel_chat`: the staff have a tag before their name, by group (Owner, Admin, Mod, Helper), each in its colour, out of
-  character and in whispers (`tags`, `tagsIn`), in English and French; `/tag` hides or shows one's own. Each player sets
-  the chat in `/ui`, tab **Chat**: the size of the text, its height, how long lines stay, and whether staff tags show.
-  `tags = true` works as before. `/twt` posts to everyone, as `@Firstname_Lastname` with the tag Twt, as on a phone's app
-  (`twt`: on or off, its colour, a pause, a phone needed or not). Each of these can be switched off in `config.luau`:
-  `tags`, `tagCommand`, `screen` (by field, or the whole tab), `twt.enabled`.
-- xel_chat holds spam, in every line players write: more than 6 lines in 20 seconds and they can't write for a minute;
-  the same line twice and web addresses are refused; shouting is written in small letters and letter floods are cut.
-  The staff are never held. Each rule is in `spam` in `config.luau`, and `spam = false` turns it all off.
-- xel_chat waits 2 seconds between two lines of the same player, not 0.6 (`pause`), the staff too.
 - `/ui` takes tabs of other resources: `call("xel_core", "screenOptions", owner, title, fields)`, with numbers and
   switches, and `screenChosen` when the player changes them. What they chose is kept with the rest of their screen.
 - CI: a pull request runs only the fast `scripts` job and the `plan`, which lists the server suites of what it touches
