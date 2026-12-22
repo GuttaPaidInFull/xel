@@ -965,13 +965,57 @@ net.on("xel_robbery:site", function(source, x, y, z)
 	end
 end)
 
+-- A FasterMP server with `shop_robbery` (traidy2222/FasterMP#1184) tells scripts of the game's own robberies itself,
+-- checked there: a fresh position near the site, only things inside a shop being robbed, each told once. A start goes
+-- the way their game's `xel_robbery:site` goes (every check, the police dispatch), and what is taken is paid as the
+-- cash claims below are (marked bills, to someone in that robbery, near, up to `native.max`). The game doesn't say how
+-- much a bundle of notes held: `native.bundle` is what each is worth. The server knows where the player is, but that
+-- there is a shop at all is still their game's word: like the claims, nothing is paid unless `native.money` is on, and
+-- `native.perHour` holds here too. Once the server has told one, it is the one
+-- that pays: their games' cash claims are no longer paid (the game's cash is still taken back), so nothing is paid twice.
+local TAKEN, EMPTIED = 3, 2
+local serverTells = false
+
+local function worth(done: number): number
+	local range = if done == TAKEN then Config.native.bundle elseif done == EMPTIED then Config.native.register else nil
+	if type(range) ~= "table" or (tonumber(range[2]) or 0) < 1 then
+		return 0
+	end
+	local least = math.max(0, math.floor(tonumber(range[1]) or 0))
+	return math.random(least, math.max(least, math.floor(range[2])))
+end
+
+on("shop_robbery", function(sp, w)
+	if type(sp) ~= "table" or type(sp.id) ~= "number" or type(w) ~= "table" then
+		return
+	end
+	local site = { x = tonumber(w.x), y = tonumber(w.y), z = tonumber(w.z) }
+	if not site.x or not site.y or not site.z then
+		return
+	end
+	serverTells = true
+	if w.kind == "start" then
+		XEL.thread(native, sp.id, "start", site)
+	elseif w.kind == "loot" and Config.native.money and type(w.things) == "table" then
+		local amount = 0
+		for _, thing in w.things do
+			if type(thing) == "table" then
+				amount += worth(tonumber(thing.done) or 0)
+			end
+		end
+		if amount > 0 then
+			XEL.thread(native, sp.id, "loot", site, amount)
+		end
+	end
+end)
+
 -- A player's own game says the game gave it this much cash at the site of its robbery (FasterMP's `money_changed`, after
 -- p11.202): a claim. Paid only as the hook's "loot" is (a robbery of ours there, with them in it, near, up to
 -- `native.max`), and at most `native.reports` claims in 10 seconds.
 local claims = {} -- source -> times of their last claims
 net.on("xel_robbery:took", function(source, amount, x, y, z)
 	local p = XEL.getPlayer(source)
-	if not Config.native.money or not p or type(amount) ~= "number" or type(x) ~= "number" or type(y) ~= "number" or type(z) ~= "number" then
+	if serverTells or not Config.native.money or not p or type(amount) ~= "number" or type(x) ~= "number" or type(y) ~= "number" or type(z) ~= "number" then
 		return
 	end
 	local kept = {}

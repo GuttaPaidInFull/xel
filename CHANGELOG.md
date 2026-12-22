@@ -20,6 +20,11 @@
 - `xel_clothing`, `xel_character`: six women's clothes that the game takes and doesn't draw are no longer for sale: four leggings, a
   jumpsuit and a boiler suit left their owner in underwear. So is a pair of trousers that showed a hole at the hips. Who wears
   one has plain trousers instead at the next change of clothes.
+- `xel_robbery` hears the game's own shop robberies from FasterMP's server itself, where it has `shop_robbery`
+  (traidy2222/FasterMP#1184, after p11.202): a start goes the way of the robber's game's signal (every check, the police
+  dispatch). With `native.money` on, each bundle of notes taken pays marked bills (`native.bundle`, `native.register`), up to
+  `native.max` and `native.perHour`; off, as it comes, nothing. Once the server tells, the players' own cash claims are no
+  longer paid, so nothing is paid twice. `new Server({ ambient: true })` starts a test server with the game's people on.
 - `xel_landmarks`: the shops, petrol stations and banks on the map stand where the game itself has them, and all of them do: 57
   petrol stations instead of 15, 72 stores instead of 27, 24 gun shops instead of 6. Four more kinds wait in the menu: liquor stores,
   jewellers, restaurants and bars. A server that changed its configuration keeps its own.
