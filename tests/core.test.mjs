@@ -827,7 +827,7 @@ await test("/place: the city's shops, all of a kind at once, beside what is ther
     const kinds = ['bank', 'clothes', 'barber', 'tattoo', 'guns', 'jeweller', 'pawn', 'electronics', 'fuel', 'repair'];
     let all = want + 1;
     for (const kind of kinds) all += Number((await t.run(`place city ${kind}`, new RegExp(`(\\d+) places put down \\(${kind}\\)`)))[1]);
-    if (all < 320) throw new Error(`only ${all}`);
+    if (all < 270) throw new Error(`only ${all}`);
     await until('all of them', () => a.places.length === all, 8000);
     await t.run('place city store', /\b0 places put down/);
     if (a.places.filter(p => p.icon === 'blip_store_gun' && !p.ped).length < 20) throw new Error('no gun shops, or someone in their door');

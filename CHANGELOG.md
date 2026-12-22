@@ -7,7 +7,7 @@
   dealership, it used to get a number of its own, and the garage never found it.
 - `xel_garage`: a garage with spots of its own no longer sends a vehicle to one of the same number elsewhere in the city.
 - `/place`, **The city's shops**: puts down all the stores, banks, clothes shops, barbers, tattoo parlours, gun shops, jewellers, pawn
-  shops, electronics shops, petrol stations or repair garages at once, where the city has them (331 in all). What is there already
+  shops, electronics shops, petrol stations or repair garages at once, where the city has them (277 in all; six banks, three jewellers and a pawn shop for now). What is there already
   stays, and those put down this way can be taken away again. From the console: `place city store`. Nothing is put down by itself.
 - `xel_shops`: three more kinds of shop, `electronics`, `pawn` and `jewellery`, and three things to buy as a present: earrings,
   a gold chain and a diamond ring. A server that changed its `config.luau` keeps its own lists.
