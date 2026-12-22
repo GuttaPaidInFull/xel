@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- New `weapons.loose` (`false`): with `true`, a thing the game holds like a weapon that the server has no item for, such as a bottle,
+  stays in the hand to swing or throw, instead of being taken off at once. Bullets from anything without an item then never
+  hurt anyone. Its number is said once in the console.
 - `/place`: the parking spots of a garage are put down one after another, with the menu open, until **That's all**; the menu of a
   garage says how many it has and adds more. A spot always goes to its garage: when its number was taken by another garage or
   dealership, it used to get a number of its own, and the garage never found it.

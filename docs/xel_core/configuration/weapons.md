@@ -26,7 +26,7 @@ A small weapon that was dropped, stolen or put in a bag can so still be seen in 
 there: picked, it leaves the hand at once, and a hit with it does nothing.
 
 A weapon that isn't on this list at all, such as the gun of a police officer the player fought, is taken off as soon as
-it comes to the hand, with [`weapons.strip`](main.md#weapons). So is one on the list that the player has no item for.
+it comes to the hand, with [`weapons.strip`](main.md#weapons), unless [`weapons.loose`](main.md#weapons) lets it stay. So is one on the list that the player has no item for.
 Unless [`weapons.worldPickup`](main.md#weapons) says otherwise: with `"melee"` a melee one on the list picked up in the
 world becomes an item in the pockets, with `"all"` a gun too. A melee weapon a player threw always comes back with its
 item to whoever picks it up.
