@@ -174,7 +174,8 @@ Methods["inventory.openStash"] = function(_, source, id, options)
 	if inv.owner and not inv.owner.source then
 		return nil, "offline" -- nobody goes through the pockets of someone who isn't there
 	end
-	return Core.inventory.open(source, inv)
+	local thing = not inv.owner and XEL.int(options.object, 1) or nil
+	return Core.inventory.open(source, inv, false, thing and { object = thing } or nil)
 end
 
 -- Goods for money. The goods are known to fit before the money moves, and both
