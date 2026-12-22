@@ -12,7 +12,7 @@ and the vehicles of police and rescue are not for sale; add a line to `vehicles.
 
 | Setting | For | What it does |
 |---|---|---|
-| `stock` | `shop` | Which list of `Config.stock` it sells: `general` (without this setting), `hardware`, `clinic` or `guns` |
+| `stock` | `shop` | Which list of `Config.stock` it sells: `general` (without this setting), `hardware`, `clinic`, `electronics`, `pawn`, `jewellery` or `guns` |
 | `category` | `dealership` | Sells only that category of `vehicles.luau`. Without it, all of them |
 | `garage` | `dealership` | The garage its vehicles are stored in. The menu of the place offers the garages there are |
 
@@ -88,7 +88,7 @@ just got. Sold at the list price, the company gets its share and the seller his 
 | `dealership.sale.reach` | number | `4` | Metres between the seller and the buyer |
 | `dealership.sale.wait` | number | `60` | Seconds the buyer has to answer |
 | `dealership.sale.pause` | number | `5` | Seconds between two bills of the same seller |
-| `Config.stock` | table | 4 lists | What each kind of shop sells (below) |
+| `Config.stock` | table | 7 lists | What each kind of shop sells (below) |
 | `Config.vehicles` | list | 8 categories | What dealerships sell (below) |
 | `Config.text` | table | | Every text players read, by language. The names of shops, of vehicle categories and of licences are there too |
 

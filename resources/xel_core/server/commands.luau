@@ -621,6 +621,7 @@ local place_help = {
 	"/place alone, in the game: a menu for all of this",
 	"/place add <type> <name> [label]: a place where you stand",
 	"/place set <number> <setting> <value>: e.g. job police, radius 3, stock general (no value: removes it)",
+	"/place city [kind] [remove]: the city's own shops of a kind, all at once",
 	"/place list [type], /place remove <number>, /place goto <number>",
 }
 
@@ -628,7 +629,7 @@ XEL.registerCommand("place", {
 	help = "Put banks, garages, shops... on the map",
 	permission = "command.place",
 	args = {
-		{ name = "action", type = "string", optional = true, help = "add, set, list, remove or goto" },
+		{ name = "action", type = "string", optional = true, help = "add, set, list, remove, goto or city" },
 		{ name = "what", type = "string", optional = true },
 		{ name = "name", type = "string", optional = true },
 		{ name = "rest", type = "text", optional = true },
@@ -720,6 +721,20 @@ XEL.registerCommand("place", {
 			ctx.reply(string.format("%d %s %s \"%s\" at %.0f, %.0f, %.0f", p.id, p.type, p.name, p.label, p.x, p.y, p.z))
 		end
 		return ctx.reply(`{#list} places. Types: {list_types()}`)
+	end
+	if a.action == "city" then
+		for _, kind in Core.cityShops.kinds() do
+			if kind.id == a.what then
+				if a.name == "remove" then
+					return answer(ctx, true, nil, L("done.city_removed", { count = Core.cityShops.remove(kind), kind = kind.id }))
+				end
+				return answer(ctx, true, nil, L("done.city_put", { count = Core.cityShops.put(kind), kind = kind.id }))
+			end
+		end
+		for _, kind in Core.cityShops.kinds() do
+			ctx.reply(`{kind.id}: {#kind.at - #Core.cityShops.look(kind)} of {#kind.at} have a place`)
+		end
+		return
 	end
 	for _, line in place_help do
 		ctx.reply(line)

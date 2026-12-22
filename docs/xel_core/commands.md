@@ -572,6 +572,7 @@ Takes a vehicle from its owner for good. The number is in `/vehicleinfo`.
 /place list [type]
 /place goto <number>
 /place remove <number>
+/place city [kind] [remove]
 ```
 
 Puts banks, garages, shops and the rest on the map. [Places](places.md) explains it, with every type and
