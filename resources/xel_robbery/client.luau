@@ -1,7 +1,7 @@
 -- XEL framework (https://github.com/xel-framework/xel). Copyright (c) the XEL authors. LGPL-3.0-or-later: see LICENSE.
 -- The game's own shop robberies (FasterMP's `sixm:robbery`): where ours threatened a clerk is told to the server, which
 -- makes it a robbery of XEL's (police, alarm, cooldown), and the cash the game gives there (`money_changed`) is told
--- too, to be paid in marked bills, and taken back from the game's wallet where FasterMP can (`wallet.add`).
+-- too, to be paid in dirty money, and taken back from the game's wallet where FasterMP can (`wallet.add`).
 -- Shows what the server says: XEL's own prompt at a register or a case while a robbery lasts (and the game's targeting
 -- on it where FasterMP has one), the robbery on the HUD, marks on the ground at what is left, the alarm on the police's
 -- map. Holding a place up: XEL's prompt near the clerk while a weapon is in hand, always, so that it works whatever the
@@ -16,6 +16,7 @@ local can_target = type(target) == "table" and type(target.add) == "function" an
 local settings = nil -- {start, reach, holdUp, holdups, money, takeBack, grace}
 local places = {} -- what can be held up: {id, x, y, z, at?, person, label}
 local state = nil -- the robbery they are in: {id, label, zone, spots, text, left, count}
+local heard = 0 -- when the server last said so: it does every 5 s while it lasts
 local alerts = {} -- for the police: {x, y, z, label, till}
 
 net.on("xel_robbery:config", function(c)
@@ -26,6 +27,7 @@ net.on("xel_robbery:places", function(list)
 end)
 net.on("xel_robbery:state", function(s)
 	state = type(s) == "table" and s or nil
+	heard = now()
 end)
 net.on("xel_robbery:alerts", function(list)
 	alerts = {}
@@ -38,6 +40,17 @@ local function position()
 	local self = me()
 	local p = self and player(self.id)
 	return p and p.pos
+end
+
+-- The robbery they are in is over for this game too when the server says no more of it (a restart, the word that ended it
+-- lost), or when they are well out of its zone: its text would stay on the screen for good.
+local SILENCE, OUT = 12, 15 -- seconds; metres past the zone
+local function forget()
+	local zone = state and state.zone
+	local at = type(zone) == "table" and position()
+	if state and (now() - heard > SILENCE or (at and XEL.distance(zone, at) > (tonumber(zone.radius) or 20) + OUT)) then
+		state = nil
+	end
 end
 
 local function menus(): boolean
@@ -138,7 +151,7 @@ net.on("sixm:robbery", function(kind, robber, x, y, z)
 end)
 
 -- The cash the game gives while ours robs one of its shops, and a little after: the server is told how much, and pays
--- it in marked bills if it holds. The game's own cash is taken back (FasterMP after p11.202: `wallet.add`), so that it
+-- it (`native.pay`) if it holds. The game's own cash is taken back (FasterMP after p11.202: `wallet.add`), so that it
 -- isn't money twice; taking it back is a fall, never told. Before that build `money_changed` never comes.
 on("money_changed", function(after, before)
 	if not robbing or now() > robbing.till or not settings or not settings.money then
@@ -218,6 +231,7 @@ set_interval(1000, function()
 		asked_at = now()
 		net.emit("xel_robbery:hello")
 	end
+	forget()
 	retarget()
 	if can_prompt then
 		local some = state and state.count > 0 -- a robbery of the game's own has no spots of ours to count

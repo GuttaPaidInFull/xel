@@ -1,6 +1,6 @@
 -- XEL framework (https://github.com/xel-framework/xel). Copyright (c) the XEL authors. LGPL-3.0-or-later: see LICENSE.
 -- Robberies. The game's own, in its shops (FasterMP's `sixm:robbery`): the police told, the money taken there paid in
--- marked bills. And XEL's own hold-ups (`holdups`): a clerk held at gunpoint, then registers, cases, safes and vaults
+-- dirty money. And XEL's own hold-ups (`holdups`): a clerk held at gunpoint, then registers, cases, safes and vaults
 -- worked one by one, dirty money and things for it. Everything is decided here. A player's game only says that they
 -- aim at a clerk (the core checks where they stand and that their hand isn't empty), that they threatened the game's
 -- own clerk here, that the game gave them cash there, that they pressed the prompt, or picked an action:
@@ -821,7 +821,7 @@ net.on("xel_robbery:act", function(source, id)
 end)
 
 ---------------------------------------------------------------------------
--- The game's own robberies: XEL alerts the police and pays marked bills
+-- The game's own robberies: XEL alerts the police and pays dirty money
 ---------------------------------------------------------------------------
 
 -- A shop of the game's own robbed far from any place of ours: a robbery of `native.kind` there. Its number says where it
@@ -859,7 +859,25 @@ local function site_target(site): number?
 	return id
 end
 
--- Pays `n` taken in the game's own robbery `r` to `p`: marked bills (`native.pay`), never more than `native.max` for
+-- A robbery of one of the game's banks: at a "robbery" place of the kind bank, or where the city has a bank and no other
+-- shop is nearer. The notes themselves don't say: a shop's till and a bank's drawer hold the same ones.
+local BANK = 60 -- metres: its map marks the middle of the building
+local function in_bank(r): boolean
+	if r.kind == "bank" then
+		return true
+	end
+	local function nearest(list): number
+		local least = math.huge
+		for _, s in list do
+			least = math.min(least, (s[1] - r.place.x) ^ 2 + (s[2] - r.place.y) ^ 2)
+		end
+		return least
+	end
+	local d = nearest(Banks)
+	return d <= BANK * BANK and d <= nearest(Shops)
+end
+
+-- Pays `n` taken in the game's own robbery `r` to `p`: dirty money or marked bills (`native.pay`, `native.payBank`), never more than `native.max` for
 -- one robbery and `native.perHour` for one character. No room in the pockets: dirty money, so that nothing is lost.
 local function pay(p, r, n: number)
 	local citizen, left = p.citizenid, left_for(p.citizenid)
@@ -874,7 +892,8 @@ local function pay(p, r, n: number)
 	r.native = (r.native or 0) + amount -- counted before the wait: two at once can't both pay
 	count_paid(citizen, amount)
 	local why = "Robbery: " .. r.place.label
-	local bills = Config.native.pay == "item" and XEL.shared.items[Config.native.item] ~= nil
+	local how = if in_bank(r) then Config.native.payBank or "item" else Config.native.pay
+	local bills = how == "item" and XEL.shared.items[Config.native.item] ~= nil
 	if bills and p:addItem(Config.native.item, amount) then
 		return p:notify(say("bills", { money = XEL.money(amount) }), "success")
 	end
@@ -968,7 +987,7 @@ end)
 -- A FasterMP server with `shop_robbery` (traidy2222/FasterMP#1184) tells scripts of the game's own robberies itself,
 -- checked there: a fresh position near the site, only things inside a shop being robbed, each told once. A start goes
 -- the way their game's `xel_robbery:site` goes (every check, the police dispatch), and what is taken is paid as the
--- cash claims below are (marked bills, to someone in that robbery, near, up to `native.max`). The game doesn't say how
+-- cash claims below are (`native.pay`, to someone in that robbery, near, up to `native.max`). The game doesn't say how
 -- much a bundle of notes held: `native.bundle` is what each is worth. The server knows where the player is, but that
 -- there is a shop at all is still their game's word: like the claims, nothing is paid unless `native.money` is on, and
 -- `native.perHour` holds here too. Once the server has told one, it is the one
