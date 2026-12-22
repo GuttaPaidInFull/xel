@@ -25,7 +25,8 @@ block_shops = false     # the game's shops, their clerks and their robberies
 ```
 
 Keep `hide_cash` on (the default of an empty world): the game's own cash isn't XEL's money and players shouldn't see it.
-With `block_shops = false` the game's counters sell again, for the game's own cash.
+With `block_shops = false` the game's counters sell again: on the character's cash from FasterMP build 198 on
+([`money.game`](../xel_core/configuration/main.md#money)), for the game's own cash before.
 
 What each part needs from FasterMP:
 
@@ -282,7 +283,7 @@ check the amount before you pass it on. Anything else is ignored.
 - Not tried in the game yet: the robber's game hearing `sixm:robbery`, the amounts `money_changed` gives for a bundle of
   notes, and `wallet.add` taking it back during a robbery. The game may put some of the take in its stash instead of the
   cash; only a rise of the cash is counted.
-- With `block_shops = false`, the game's counters sell for the game's own cash, which players can't see (`hide_cash`).
+- With `block_shops = false`, the game's counters sell for the character's cash; on build 197, or with `money.game = false`, for the game's own, which players can't see (`hide_cash`).
   Robbery cash is taken back, so they have little of it.
 - A robbery the server refuses goes on in the game: XEL can't stop it, it only pays nothing and tells the police nothing.
   A "suspicious activity" call to the police for those could come later; there is none.

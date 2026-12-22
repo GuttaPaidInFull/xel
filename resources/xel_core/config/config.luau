@@ -91,7 +91,7 @@ Config = {
 		giveDistance = 5, -- metres, for handing over cash or items
 		-- true: the game's own shops and pumps use the character's cash (FasterMP build 198 and later,
 		-- with its `wallet` resource). What the game gives by itself is never added.
-		game = false,
+		game = true,
 	},
 
 	paycheck = {

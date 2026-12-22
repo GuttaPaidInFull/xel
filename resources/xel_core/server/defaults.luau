@@ -52,7 +52,7 @@ local Defaults = {
 		max = 1000000000000,
 		keepDays = 60,
 		giveDistance = 5,
-		game = false,
+		game = true,
 	},
 	paycheck = {
 		minutes = 15,
