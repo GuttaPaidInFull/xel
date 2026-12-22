@@ -117,7 +117,7 @@ end
 -- a dash and a number ("city", "city-2", "city-3"). Several: a garage takes the nearest free one, at an impound the
 -- player picks.
 local function spots(place)
-	local list, start = {}, place.name .. "-"
+	local list, start, close = {}, place.name .. "-", false
 	for _, p in XEL.getPlaces("vehiclespawn") or {} do
 		if p.name == place.name or (p.name:sub(1, #start) == start and p.name:sub(#start + 1):match("^%d+$")) then
 			table.insert(list, {
@@ -125,7 +125,15 @@ local function spots(place)
 				label = p.ownLabel ~= nil and p.ownLabel ~= "" and p.ownLabel or nil,
 				at = { x = p.x, y = p.y, z = p.z },
 				heading = tonumber(p.data.heading) or p.heading,
+				far = XEL.distance(p, place) > 150,
 			})
+			close = close or not list[#list].far
+		end
+	end
+	-- A dealership elsewhere can have the same number: its spots are too far to be this garage's, which has some of its own.
+	for i = #list, 1, -1 do
+		if close and list[i].far then
+			table.remove(list, i)
 		end
 	end
 	table.sort(list, function(a, b)
@@ -506,6 +514,7 @@ XEL.registerPlaceType(
 XEL.registerPlaceType("vehiclespawn", {
 	label = function() return say("vehiclespawn") end,
 	hidden = true,
+	series = true, -- /place asks for one more after each
 	group = "garages",
 	fields = { heading = "the way vehicles face, in degrees: 0 north, 90 west" },
 	-- The name of its garage or impound; an impound's others add -2, -3...

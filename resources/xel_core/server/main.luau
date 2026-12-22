@@ -40,7 +40,7 @@ local function start()
 	Core.startSpot = Core.getSetting("startspot")
 	Core.startWait = Core.getSetting("startwait")
 	local resume = Core.getSetting("resume")
-	if not Core.sessionsApi.load() or not Core.characters.load() or not Core.vehicles.load() or not Core.places.load() or not Core.society.load() then
+	if not Core.sessionsApi.load() or not Core.characters.load() or not Core.vehicles.load() or not Core.places.load() or not Core.zones.load() or not Core.society.load() then
 		print("xel_core couldn't read its database: see the lines above, then `restart xel_core`")
 		return
 	end

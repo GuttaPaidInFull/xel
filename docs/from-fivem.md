@@ -112,7 +112,8 @@ The function of a usable item gets `(player, item)`, not `(source)`.
 | `esx_menu_dialog`, `qb-input`, `lib.inputDialog` | `player:input({...})` |
 | `lib.alertDialog` | `player:confirm(title, text)` |
 | `esx_progressbar`, `QBCore.Functions.Progressbar`, `lib.progressBar` | `player:progress({label, ms})` |
-| Markers, `lib.zones`, `ox_target`, `qb-target` at a fixed spot | [`XEL.registerPlaceType`](xel_core/places.md#registerplacetype), and `/place` in game |
+| `lib.zones.poly`, `box`, `sphere`, and ox_lib's `/zone` | [`XEL.zones`](xel_core/zones.md), on the server too, and `/zone` in game |
+| Markers, `ox_target`, `qb-target` at a fixed spot | [`XEL.registerPlaceType`](xel_core/places.md#registerplacetype), and `/place` in game |
 | `AddBlipForCoord` | Places are marked by themselves. Others: `map.marks` |
 | `lib.addKeybind`, `RegisterKeyMapping` | `input.pressed("k")` in the player's game |
 | `CreateThread` with `Wait(ms)` | `set_interval(ms, fn)`, or `XEL.thread` and `XEL.wait(ms)` |

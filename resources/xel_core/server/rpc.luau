@@ -445,6 +445,12 @@ end
 Methods["place.list"] = function(_, type_)
 	return Core.places.list(type_)
 end
+Methods["zone.get"] = function(_, name)
+	return Core.zones.shape(name)
+end
+Methods["zone.names"] = function()
+	return Core.zones.names()
+end
 Methods["place.pose"] = function(_, id, act)
 	return Core.places.pose(id, act)
 end

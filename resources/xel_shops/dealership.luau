@@ -40,6 +40,7 @@ local function at_garage(name: string): boolean
 	return false
 end
 
+local OWN = 100 -- metres: a spot further away that has the dealership's name is a garage's, numbered from 1 like it
 local told = {} -- dealerships whose missing spot is in the log already
 
 -- Waits. Puts a vehicle just bought where its buyer can drive it away, when the settings
@@ -50,9 +51,10 @@ local function hand_over(player, place, garage, bought, vehicle)
 		local spots, close = {}, {}
 		for _, p in XEL.getPlaces("vehiclespawn") or {} do
 			local second = p.name == place.name .. "-2"
-			if second or p.name == place.name then
+			local far = XEL.distance(p, place)
+			if (second or p.name == place.name) and far <= OWN then
 				table.insert(spots, second and #spots + 1 or 1, { at = p, heading = tonumber(p.data.heading) or p.heading })
-			elseif XEL.distance(p, place) <= (Config.dealership.spotReach or 0) and at_garage(p.name) then
+			elseif far <= (Config.dealership.spotReach or 0) and at_garage(p.name) then
 				table.insert(close, { at = p, heading = tonumber(p.data.heading) or p.heading })
 			end
 		end
@@ -359,7 +361,15 @@ local function browse(player, place, category): boolean?
 		if not choice or not Shop.here(player, place) then
 			return nil
 		end
-		if confirm(player, place, category.vehicles[choice]) then
+		-- With a showroom they see it first, and may have gone on to another. Not a dealer at work: he is
+		-- there for his customer, who stays in the world they are both in.
+		if Shop.showroom.at(place) and not seller(player) then
+			choice = Shop.showroom.show(player, place, category, choice)
+			if choice and not Shop.here(player, place) then
+				return nil
+			end
+		end
+		if choice and confirm(player, place, category.vehicles[choice]) then
 			return true
 		end
 	end
@@ -399,6 +409,7 @@ XEL.registerPlaceType("dealership", {
 	label = function() return say("dealership") end,
 	prompt = function() return say("dealershipPrompt") end,
 	icon = "blip_tips_car",
+	next = "showroom",
 	ped = "s_m_x_aa_shopkeepercarsales_00",
 	radius = 3,
 	group = "garages",

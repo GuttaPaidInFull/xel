@@ -42,7 +42,9 @@ stays open: walk to the next pump or ATM and choose it again. A type that leads 
 vehicles appear) asks for that one after each copy.
 
 Some points come in pairs, and the menu leads you through: after a garage or an impound, where its vehicles appear; after a jail, its exit; after a driving school, where the test vehicles
-wait, then each point of the way, one after another until you choose **Later**. Walk there, face the way, choose
+wait, then each point of the way, one after another until you choose **Later**. A garage asks for one parking spot after
+another: walk to each, **One more here**, and **That's all** at the last. Later, the garage's own menu has a line that
+says how many it has and adds some. Walk there, face the way, choose
 **Here**.
 
 **Map icon**: as its type, none (the place isn't on the map), or one you type: a name such as `blip_marker_star`, or a
@@ -131,6 +133,7 @@ name.
 | [`garage`](../addons/xel_garage.md#places) | `xel_garage` | Store their vehicle, take one out |
 | [`impound`](../addons/xel_garage.md#places) | `xel_garage` | Pay to get a vehicle back |
 | [`vehiclespawn`](../addons/xel_garage.md#places) | `xel_garage` | Nothing: it says where vehicles appear |
+| [`showroom`](../addons/xel_shops.md#the-showroom) | `xel_shops` | Nothing: it says where a dealership shows its vehicles |
 | [`driving_school`](../addons/xel_school.md#opening-a-school) | `xel_school` | Pass the theory test, then a driving test |
 | [`driving_check`](../addons/xel_school.md#opening-a-school) | `xel_school` | No key: a point on the way of the driving test |
 | [`driving_start`](../addons/xel_school.md#opening-a-school) | `xel_school` | No key: where the test vehicles wait |
@@ -212,7 +215,7 @@ Config.places = {
 | `name` | string | A name of your own, different from the others of the same type |
 | `label` | string | The name on the map. Without it, the type's |
 | `x`, `y`, `z` | number | Needed. Stand there and type [`/coords`](commands.md#coords) |
-| `heading` | number | For a `vehiclespawn`: the way vehicles face, in degrees |
+| `heading` | number | For a `vehiclespawn` or a `showroom`: the way vehicles face, in degrees |
 | `data` | table | The settings that `/place set` would give |
 
 ## For scripts
@@ -253,6 +256,8 @@ name nobody else uses.
 | `fields` | table | `{name = "what it does"}`: settings to tell admins about when they put one down. Ending with a list, as in `"what it sells: general, hardware"`, makes it a choice in the menu. Ending with a type in brackets, as in `"where they go: <garage>"`, makes it a choice of the places of that type, by name |
 | `description` | string | What players do there, in one line, for the menu of `/place` |
 | `next` | string | A type the menu offers right after one of these, with the same name. `xel_garage`'s garages have `"vehiclespawn"`. In the menu it is needed once there is one of these |
+| `optional` | boolean | `true`: as the `next` of another type, it is offered in the menu but never shown as missing. `xel_shops`' `showroom` has it |
+| `series` | boolean | For a type that comes after another (its `next`): several go with one place, called `north`, `north-2`, `north-3`. The menu asks for one more until they are done. `xel_garage`'s `"vehiclespawn"` has it |
 | `group` | string | The service the menu shows it under: `banks`, `garages`, `fuel`, `repair`, `shops`, `clothes`, `hospital`, `prison`, `school`, `fishing`, `delivery`, `casino`, `jobcenter`, `farm`, or a name of your own. Without it and without `jobs`: under Other |
 | `need` | boolean | `true`: a server needs at least one, and the menu says when there is none. Else: as many as they like |
 | `jobs` | boolean, string or table | Tied to jobs: the menu shows it in each job, and one put down there gets that `job`. `true`: every job needs one. A list of job names: those need one. `"optional"`: every job may have some |

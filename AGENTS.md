@@ -174,6 +174,9 @@ Body
 Registering
   XEL.registerItem(name, {label, weight, description?, stack?})      XEL.registerUsableItem(name, fn(player, item))
   XEL.registerPlaceType(type, {label, prompt, radius?, icon?, blip?, hidden?, mapOnly?, fields?}, fn(player, place))
+  XEL.zones.named(name, {onEnter = fn(player, zone), onLeave = fn(player, zone, why)})   -- an area staff drew with /zone
+  XEL.zones.poly({points, bottom?, top?, onEnter?, onLeave?})   XEL.zones.box({from, to, ...})   XEL.zones.sphere({x, y, z, radius, ...})
+      zone:contains(player or point)   zone:players()   zone:remove()   -- a zone is an area, a place is one point with a key
   XEL.placePose(id, act?)   -- the person of a place: "hands_up", "cower", "stand"
   XEL.registerCommand(name, {help, permission?, group?, playersOnly?, args?}, fn(ctx, args))
       args: {name, type, optional?, min?, max?}   type: player, int, number, string, text
