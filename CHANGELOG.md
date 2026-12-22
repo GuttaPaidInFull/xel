@@ -5,7 +5,8 @@
 - `money.game` (`true`): with FasterMP build 198 and later, the game's own shops and pumps use the character's cash. A gun bought there is
   taken off as before, and its price comes back.
   The server keeps the balance; what the game gives by itself is never added
-  ([`money`](docs/xel_core/configuration/main.md#money)).
+  ([`money`](docs/xel_core/configuration/main.md#money)). It needs FasterMP's `wallet` resource, which a server with `empty_world` has to add; the console says so when it is missing.
+- `xel_chat`: Tab after a command that doesn't exist no longer stops on a script error.
 - `xel_banking`: the game's own cash machines open XEL's menu by default (`gameAtms`). Keep the game's own switched off
   (`block_atms = true` in `server.toml`, which `empty_world` does by itself).
 - The game's own food and drink fill hunger and thirst (`needs.game`), once FasterMP tells of it (after build 198).
