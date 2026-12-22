@@ -1,7 +1,6 @@
 # xel_keys
 
-Keys for owned vehicles. Anyone can still get in, because FasterMP has no way to lock a car. But without a key the engine
-stays off.
+Keys for owned vehicles. Anyone can still get in: the doors don't lock yet. But without a key the engine stays off.
 
 - The owner always has a key.
 - `/keys` lends one to someone close by, and takes it back.

@@ -7,12 +7,10 @@ being worked on there. This page is about build 197 (release p11.202), the oldes
 |---|---|
 | **A call that changes something and answers at once** | A script can [ask the core directly](getting-started/scripting.md#without-the-sdk), but such a call can't wait for the database. What changes something goes through the SDK, and answers within 10 seconds |
 | **Dressing any body** | Only the two main characters of the game can be dressed. The other looks keep the clothes they came with |
-| **Taking ammunition away** | A script can count the bullets of the weapon in hand and add some, not remove any. XEL has [rounds as items](xel_core/configuration/guns.md). A weapon comes with what the game gives it |
 | **Listing the parts and paints of a car** | A script can fit them (build 194), but not ask which ones a model takes, or which colour a paint is. [`xel_mechanic`](addons/xel_mechanic.md) has a list made from the game's names, and notices what a model refuses |
 | **Reading the revs, the gear, or whether the engine runs** | The [speedometer](xel_core/speedometer.md) shows the speed instead, measured from the way the player goes |
 | **Hiding the game's mini-map** | A full screen can ask XEL's HUD to [go away](xel_core/client/functions.md#a-screen-of-your-own), not the game's |
 | **Plates on cars** | Plates are in the papers: menus, `/vehicleinfo`, scripts |
-| **Locking a car** | Anyone can get in. With [`xel_keys`](addons/xel_keys.md), only those with a key can start it. `vehicleEntered` tells a script who got in |
 | **Two vehicles out for one person** | When a script gives a player another car, FasterMP takes the empty one before away. XEL sends it back to its garage |
 | **Reading a player's health on the server** | The server knows "down" and "not down", because the player's game says so. It can ask for full health, not read it |
 | **Trusting who hurt whom** | The player's own game reports it. XEL passes it on as a hint |
@@ -40,7 +38,10 @@ They come from [FasterMP's reference](https://github.com/traidy2222/FasterMP/blo
 ## Limits of XEL itself, for now
 
 - Phones are items without a use. Scripts can give them one.
-- There is no housing and no phone.
+- Owned cars don't lock yet: anyone can get in, though without a [key](addons/xel_keys.md) the engine stays off. FasterMP can lock one since
+  build 197 (`car_lock`), and only the showroom uses it so far.
+- There is no housing. The only phone is the game's own, with [the bank's app](addons/xel_banking.md#an-app-in-the-games-phone) in it: no calls or
+  messages between characters.
 - Handcuffs and ropes hold someone still as `/freeze` does: their own game keeps the controls from them, the server can't
   move them itself. What their game lets through anyway hurts nobody: the core cancels every hit of someone with the
   `cuffed` mark but a car's, and empties their hand when the mark comes. There is no pose of hands behind the back yet:

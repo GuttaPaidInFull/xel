@@ -704,6 +704,32 @@ await test('the game\'s own cash machines: the menu opens only near where the pl
   } finally { await t.remove(); }
 });
 
+await test('the bank\'s app in the phone: their own last movements in words, not at every ask, and none when it is off', async () => {
+  const t = await new Server({ ours: ['xel_core', 'xel_banking'] }).start();
+  try {
+    await t.line(/XEL .* ready/);
+    const a = await t.join('a', [0, 0, 10]), b = await t.join('b', [0, 0, 10]);
+    await a.hello(); await a.create('Ann', 'Dale');
+    await b.hello(); await b.create('Bob', 'Moss');
+    await t.run(`addmoney ${a.id} bank 250`, /./);
+    await t.run(`addmoney ${b.id} bank 777`, /./);
+    const ask = async (who, id, ...more) => { const from = who.events.length; who.emit('xel:cb:xel_banking', id, 'movements', ...more); return (await who.next('xel:cbr:xel_banking', x => x[0] === id, 5000, from)).args; };
+    const [, ok, list] = await ask(a, 'p1', b.id, 200); // someone else's number and a longer list: not read
+    const rows = Object.values(list ?? {});
+    if (!ok || !rows.length || rows.length > 11) throw new Error(JSON.stringify([ok, list]));
+    if (!rows.some(r => r.right === '+$250')) throw new Error('not theirs: ' + JSON.stringify(rows));
+    if (rows.some(r => r.right === '+$777')) throw new Error('somebody else\'s: ' + JSON.stringify(rows));
+    if (!rows.every(r => r.label && r.description)) throw new Error('no words: ' + JSON.stringify(rows));
+    const again = await ask(a, 'p2');
+    if (again[2]) throw new Error('answered twice in a second');
+    writeFileSync(t.dir + '/resources/xel_banking/config.luau', readFileSync(t.dir + '/resources/xel_banking/config.luau', 'utf8') + '\nConfig.phoneApp = false\n');
+    await t.run('restart xel_banking', /xel_banking/);
+    await sleep(2500);
+    const off = await ask(a, 'p3');
+    if (off[2]) throw new Error('answered with the app off');
+  } finally { await t.remove(); }
+});
+
 await test('/place alone: each job its checklist, what is missing everywhere, pairs, the icon and the marker', async () => {
   const t = await new Server({ ours: ['xel_core', 'xel_jobs', 'xel_garage', 'xel_society'] }).start();
   try {

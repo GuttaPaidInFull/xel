@@ -14,6 +14,13 @@ Config = {
 	-- `block_atms` in server.toml.
 	gameAtms = true,
 	gameAtmReach = 2.5, -- metres: how far from where their game says the machine is a player may stand
+	-- An app in the game's own phone: the balance, their identifier for a transfer, and the last movements. To read only.
+	-- No page of ours: it is one of the phone's own screens. A phone FasterMP can't change shows nothing. A server with
+	-- `empty_world` keeps the phone away: it needs `block_phone = false` in its [empty_world_parts].
+	phoneApp = true,
+	-- Stock apps taken off the phone, by id. Contacts is: opened on a server, it crashes the player's game (FasterMP's docs
+	-- say so). Add "0c727881" to take the game's own bank off too.
+	phoneHide = { "daaf4950" },
 }
 
 -- What players read. {words in braces} are filled in: keep them as they are.
@@ -44,6 +51,10 @@ Config.text = {
 		noMovements = "Nothing yet",
 		walkedAway = "You walked away.",
 		slowDown = "One moment.",
+		phoneApp = "Bank",
+		phoneCash = "Cash on you: {cash}",
+		phoneId = "Your ID: {id}",
+		phoneHistory = "Recent movements",
 		transferReason = "Transfer: {from} to {to}",
 		depositReason = "Deposit",
 		withdrawReason = "Withdrawal",
@@ -52,6 +63,7 @@ Config.text = {
 		movements = {
 			["starting money"] = "Opening balance",
 			salary = "Salary",
+			staff = "Staff",
 			["hospital bill"] = "Hospital bill",
 			["company account"] = "Company account",
 			unspecified = "Other",
@@ -94,12 +106,17 @@ Config.text = {
 		noMovements = "Rien pour l'instant",
 		walkedAway = "Vous vous êtes éloigné.",
 		slowDown = "Un instant.",
+		phoneApp = "Banque",
+		phoneCash = "Liquide sur vous : {cash}",
+		phoneId = "Votre numéro : {id}",
+		phoneHistory = "Derniers mouvements",
 		transferReason = "Virement : {from} à {to}",
 		depositReason = "Dépôt",
 		withdrawReason = "Retrait",
 		movements = {
 			["starting money"] = "Solde de départ",
 			salary = "Salaire",
+			staff = "Équipe du serveur",
 			["hospital bill"] = "Frais d'hôpital",
 			["company account"] = "Compte d'entreprise",
 			unspecified = "Autre",
