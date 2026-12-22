@@ -39,6 +39,8 @@
 - `xel_character`: about 16,700 more clothes, swimwear and underwear among them, which only the game's street people have, on the character screen and in the
   clothes shop. Off unless `Config.street = true`: they have no pictures yet, and
   [the other players don't see them](docs/addons/xel_character.md#clothes-of-the-street-people).
+- `xel_character`: the street people who have the clothes on the page are brought while the player looks, not once a piece is
+  chosen, and stay until the screen closes. The game is only waited for when a piece is chosen sooner than that.
 - `xel_clothing`, `xel_character`: six women's clothes that the game takes and doesn't draw are no longer for sale: four leggings, a
   jumpsuit and a boiler suit left their owner in underwear. So is a pair of trousers that showed a hole at the hips. Who wears
   one has plain trousers instead at the next change of clothes.

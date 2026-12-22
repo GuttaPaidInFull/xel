@@ -44,7 +44,7 @@ What to know before turning it on:
 
 - **The other players don't see them yet.** They see the character without that piece, or with something else. It takes a change in FasterMP.
 - They have no picture yet: an icon stands in for it. More than 1,200 new choices, each with its colours.
-- Choosing one takes a few seconds the first time. Somebody who has it is brought near, out of sight, and goes again.
+- Somebody who has the piece has to be near, out of sight. Those who have what the page shows are brought while the player looks, up to 15 of them, and stay until the screen closes. A piece chosen before its owner is there still takes a few seconds.
 - The game made them for one person: some show the body through them, or go badly together. The player judges.
 - Work clothes are among them, police shirts too. [`drop`](#settings) takes a piece out.
 - On coming in, the character first wears an ordinary piece in its place, and their own a few seconds later.
