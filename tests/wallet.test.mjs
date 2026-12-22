@@ -30,6 +30,8 @@ async function game(cash, bank, what = 'Game') {
   return balances(from).at(-1);
 }
 
+await test('a server without the wallet resource is told what is missing', () => s.line(/FasterMP's `wallet` resource isn't running/, 20000));
+
 await test('nothing before a character is played, whatever their game says', async () => {
   ann.emit('wallet:hello'); ann.emit('wallet:game', -100, 0, 'Game');
   await sleep(400);

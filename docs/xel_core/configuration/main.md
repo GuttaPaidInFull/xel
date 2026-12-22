@@ -355,7 +355,7 @@ They wake up at the nearest [`hospital`](../places.md#hospital) place. Without o
 | `money.giveDistance` | number | `5` | Metres, to hand over cash or items |
 | `money.game` | boolean | `true` | The game's own shops and pumps use the character's cash. See below |
 
-With `money.game = true`, as it comes, there is one money: FasterMP's own `wallet` resource (build 198 and later, it comes with the server) keeps the
+With `money.game = true`, as it comes, there is one money: FasterMP's own `wallet` resource (build 198 and later) keeps the
 game's cash and bank at the character's. What a player spends at the game's counters or pumps is taken from the character,
 and the game's ATMs move money between the two; each is a line of the journal. The purchase has already happened in the player's game
 and only that game says so, so XEL books what goes down, and puts back what goes up: nobody earns money this way. Marked money
@@ -367,6 +367,10 @@ the game, which stays at 0 there. Keep the game's own ATMs off (`block_atms = tr
 with the character's cash, at the price the game shows. Not tried yet: a pump and a gun shop's counter. **A gun bought at a
 counter of the game's is taken off**, as it doesn't come from a XEL item, and
 its price comes back (the last purchase, within a minute, up to $5,000, once in ten minutes for the same gun): sell guns in XEL's own shops.
+
+**On a server with `empty_world = true`, FasterMP doesn't add its own resources, `wallet` included**: copy the folder
+[`wallet`](https://github.com/traidy2222/FasterMP/tree/main/apps/sixm-server/resources/wallet) of your FasterMP release into
+`resources/`, then `refresh` and `start wallet` in the console. Until then XEL says at each start that it is missing.
 
 The game's counters must be open (`block_shops = false` in `server.toml`), and
 `hide_cash = false` shows the game's own figures. On an older FasterMP the setting does nothing.

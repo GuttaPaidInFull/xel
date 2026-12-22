@@ -55,3 +55,10 @@ end
 on("resource_started", check)
 -- One started after XEL, by the console or late at start.
 set_interval(10000, check)
+
+-- The other way round: the one `money.game` needs. A server with an empty world doesn't get FasterMP's own resources.
+set_timeout(15000, function()
+	if Config.money.game and type(call) == "function" and not running("wallet") then
+		print("xel_core: the game's own shops and pumps don't use the characters' cash: FasterMP's `wallet` resource isn't running. It comes with FasterMP 198 and later, but a server with empty_world = true doesn't get it by itself: put its folder in resources/ (docs: money.game), or set Config.money.game = false.")
+	end
+end)

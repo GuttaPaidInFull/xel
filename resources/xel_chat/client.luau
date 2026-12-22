@@ -246,7 +246,7 @@ end
 
 local function complete()
 	local found, choosing = suggestions()
-	local c = choosing and found[math.clamp(picked, 1, #found)]
+	local c = choosing and #found > 0 and found[math.clamp(picked, 1, #found)]
 	if c then
 		put("/" .. c.name .. " ")
 		picked = 1
