@@ -9,12 +9,14 @@ local function eq(a, b, what)
 	if a ~= b then error(`{what or "value"}: {tostring(a)} instead of {tostring(b)}`, 2) end
 end
 function call() return nil end
-local ready, apps, texts, list, hidden, queue, captured = false, {}, nil, nil, {}, {}, nil
+local ready, apps, texts, list, hidden, queue, captured, pictures = false, {}, nil, nil, {}, {}, nil, 0
 if not OLD then
 	phone = {
 		available = function() return ready end,
 		app_add = function(name, words, icon, screen) apps[name] = { words = words, icon = icon, screen = screen } return "0badcafe" end,
 		app_remove = function(name) local was = apps[name] ~= nil apps[name] = nil return was end,
+		picture = function(name, b64) assert(#b64 % 4 == 0 and b64:sub(1, 8) == "iVBORw0K", "not a PNG") pictures += 1 return "00112233445566aa" end,
+		app_icon = function(name, key) assert(apps[name], "no such app") apps[name].own = key end,
 		capture = function(id) captured = id return true end,
 		hide = function(id) hidden[id] = true return true end,
 		screen_rows = function() end,
@@ -55,7 +57,7 @@ case("no tile until the phone can be changed", function()
 	eq(next(apps), nil, "apps")
 	ready = true
 	HOST.wait(2.1)
-	eq(apps.bank and apps.bank.words, "Bank") eq(apps.bank.screen, "a4feb6f7") eq(captured, "0badcafe")
+	eq(apps.bank and apps.bank.words, "Bank") eq(apps.bank.own, "00112233445566aa", "its own icon") eq(apps.bank.screen, "a4feb6f7") eq(captured, "0badcafe")
 	eq(hidden.daaf4950, true, "Contacts, which crashes the game") eq(hidden["0c727881"], nil, "the game's own bank")
 end)
 
@@ -92,6 +94,7 @@ case("another character: nothing of the last one's stays", function()
 	eq(next(apps), nil, "the tile")
 	load("B2", 7, 0)
 	HOST.wait(2.1)
+	eq(apps.bank.own, "00112233445566aa") eq(pictures, 1, "the picture is given to the game once")
 	eq(texts["0C7108C0"], "$7") eq(texts["BF03BCA5"], "Your ID: B2") eq(list[1], "Nothing yet")
 end)
 

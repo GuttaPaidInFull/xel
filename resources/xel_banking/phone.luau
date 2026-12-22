@@ -14,6 +14,7 @@ local LONGEST = 30 -- letters of a movement's own words in a row: the amount and
 local AGAIN = 3 -- seconds before the movements are asked for again
 
 local id = nil -- the tile's, once it is there
+local picture = nil -- our icon's key; false: this game didn't take it
 local asked = -math.huge
 local shown = nil -- the words the screen has: only what changed goes to the phone
 
@@ -75,11 +76,18 @@ local function add()
 	if id or not ok or not there or not XEL.isLoaded() then
 		return
 	end
-	local fine, tile = pcall(phone.app_add, APP, say("phoneApp"), Config.phoneIcon, SCREEN)
+	local fine, tile = pcall(phone.app_add, APP, say("phoneApp"), SCREEN, SCREEN) -- its icon too, until ours is in
 	if not fine or type(tile) ~= "string" then
 		return
 	end
 	id, shown = tile, nil
+	if picture == nil then -- the game keeps it until it ends: once is enough
+		local made, key = pcall(phone.picture, "bank", PHONE_ICON)
+		picture = made and type(key) == "string" and key or false
+	end
+	if picture then
+		pcall(phone.app_icon, APP, picture)
+	end
 	pcall(phone.capture, id) -- a row chosen is ours, never the stock screen's
 	pcall(phone.screen_rows, APP, 0)
 	for _, stock in Config.phoneHide or {} do

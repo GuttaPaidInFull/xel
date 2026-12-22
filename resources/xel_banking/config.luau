@@ -15,9 +15,9 @@ Config = {
 	gameAtms = true,
 	gameAtmReach = 2.5, -- metres: how far from where their game says the machine is a player may stand
 	-- An app in the game's own phone: the balance, their identifier for a transfer, and the last movements. To read only.
-	-- No page of ours: it is one of the phone's own screens. A phone FasterMP can't change shows nothing.
+	-- No page of ours: it is one of the phone's own screens. A phone FasterMP can't change shows nothing. A server with
+	-- `empty_world` keeps the phone away: it needs `block_phone = false` in its [empty_world_parts].
 	phoneApp = true,
-	phoneIcon = "0c727881", -- whose icon it has: a stock app's id (FasterMP's docs/modding/game-phone.md lists them). nil: none
 	-- Stock apps taken off the phone, by id. Contacts is: opened on a server, it crashes the player's game (FasterMP's docs
 	-- say so). Add "0c727881" to take the game's own bank off too.
 	phoneHide = { "daaf4950" },
@@ -63,6 +63,7 @@ Config.text = {
 		movements = {
 			["starting money"] = "Opening balance",
 			salary = "Salary",
+			staff = "Staff",
 			["hospital bill"] = "Hospital bill",
 			["company account"] = "Company account",
 			unspecified = "Other",
@@ -115,6 +116,7 @@ Config.text = {
 		movements = {
 			["starting money"] = "Solde de départ",
 			salary = "Salaire",
+			staff = "Équipe du serveur",
 			["hospital bill"] = "Frais d'hôpital",
 			["company account"] = "Compte d'entreprise",
 			unspecified = "Autre",
