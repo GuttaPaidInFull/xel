@@ -348,6 +348,14 @@ They wake up at the nearest [`hospital`](../places.md#hospital) place. Without o
 | `money.max` | number | `1000000000000` | The most an account can hold |
 | `money.keepDays` | number | `60` | Days the list of money movements is kept. `0`: for ever |
 | `money.giveDistance` | number | `5` | Metres, to hand over cash or items |
+| `money.game` | boolean | `false` | The game's own shops, pumps and ATMs use the character's cash and bank. See below |
+
+With `money.game = true` there is one money: FasterMP's own `wallet` resource (build 198 and later, it comes with the server) keeps the
+game's cash and bank at the character's. What a player spends at the game's counters or pumps is taken from the character,
+and the game's ATMs move money between the two; each is a line of the journal. The purchase has already happened in the player's game
+and only that game says so, so XEL books what goes down, and puts back what goes up: nobody earns money this way. Marked money
+is not concerned. The game's counters must be open (`block_shops = false`, `block_atms = false` in `server.toml`), and
+`hide_cash = false` shows the game's own figures. On an older FasterMP the setting does nothing.
 
 ### paycheck
 

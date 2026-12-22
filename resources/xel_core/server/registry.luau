@@ -187,6 +187,7 @@ function Registry.load()
 		currency = Config.currency,
 		locale = Config.locale,
 		accounts = { "cash", "bank", "dirty" },
+		gameMoney = Config.money.game == true, -- the game's own cash is the character's
 		keys = Config.keys,
 		theme = Config.theme, -- for other resources' pages to look the same
 		markers = Config.markers, -- and their marks on the ground

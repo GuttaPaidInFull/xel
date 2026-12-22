@@ -58,6 +58,9 @@ cash stays the game's, hidden.
 4. **Leaving the shop's zone** (`zone` of the kind) ends the robbery for them. With nobody left it ends; the cooldown
    goes on, through restarts.
 
+Where the game's cash is the character's ([`money.game`](../xel_core/configuration/main.md#money)), step 3 is left out: the core puts
+back what the game gives, and only what the server itself hears (`shop_robbery`) is paid.
+
 **`native.money` is off by default, and step 3 does nothing until you turn it on.** A player's game can lie about the
 cash, and about the robbery: the server knows where the player stands, not whether they rob anyone there. With
 `native.anywhere`, a changed game could be paid for robberies in an empty field: one an hour (`native.elsewhere`), and more beside the city's shops. What holds it back
