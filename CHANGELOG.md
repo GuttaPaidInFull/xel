@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- `xel_shops`: a bought vehicle stands outside at once at more dealerships. With no spot of its own free, it takes a free one
+  of a garage within 80 metres (`dealership.spotReach`). When it goes to the garage all the same, the buyer is told why, and
+  the log says which dealership has no spot.
+- `xel_garage`: a garage can have several places where vehicles appear (`north`, `north-2`, `north-3`...): the free one nearest the
+  player is used. Before, only the first was, taken or not. When all are taken the vehicle comes out in front of the player
+  (`whenFull = "front"`), or they are told to wait (`"refuse"`).
+
 ## 1.1.1 - 2026-12-22
 
 - `xel_fishing`: the game's own fishing counts. Cast the rod anywhere there is water: the fish you hold up goes in your
