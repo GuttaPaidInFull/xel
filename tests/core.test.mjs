@@ -748,10 +748,14 @@ await test('/place alone: each job its checklist, what is missing everywhere, pa
     await a.fill({ name: 'pd', mapicon: 'none' });
     await a.choose('^Here$');
     await t.line(/place \d+: vehiclespawn "pd"/);
+    // One more spot, then done; its menu says two and takes a third. The name is the garage's, whoever else has that number.
+    await a.choose('^One more here$');
+    await t.line(/place \d+: vehiclespawn "pd-2"/);
+    await a.choose("^That's all$");
     const garage = await until('the garage', () => a.places.find(p => p.type === 'garage'));
     if (garage.job !== 'police' || garage.blip !== false) throw new Error(JSON.stringify(garage));
     await a.back('Garage');
-    ui = await until('the spawn in the checklist', () => a.ui.kind === 'menu' && a.ui.def.title === 'Police' && /^1/.test(row(a.ui, 'Where vehicles appear')?.right ?? '') && a.ui);
+    ui = await until('the spawn in the checklist', () => a.ui.kind === 'menu' && a.ui.def.title === 'Police' && /^2/.test(row(a.ui, 'Where vehicles appear')?.right ?? '') && a.ui);
     await a.shut();
     // What's missing, everywhere: picking one puts it here.
     a.say('/place');
@@ -768,6 +772,7 @@ await test('/place alone: each job its checklist, what is missing everywhere, pa
     await a.choose('^Police: Service vehicles$'); await a.fill({ name: 'f' });
     await a.choose('^Here$');
     await t.line(/place \d+: vehiclespawn "f"/);
+    await a.choose("^That's all$");
     await until('the fleet', () => a.places.some(p => p.type === 'fleet' && p.job === 'police'));
     await a.back();
     ui = await until('police complete', () => a.ui.kind === 'menu' && a.ui.def.title === 'Places' && row(a.ui, 'Police')?.right === '5/5' && a.ui); // and where the vehicles of its garage and fleet appear
@@ -1120,8 +1125,11 @@ await test('the job dealer becomes cardealer in the database; its checklist has 
     await a.fill({ name: 'north', garage: 'harbour' });
     const shop = await until('the showroom', () => a.places.find(p => p.type === 'dealership'));
     await t.run('place list dealership', /dealership north /);
-    // Nothing comes after it now: no point to put down next.
-    await sleep(500);
+    // The spot its vehicles are shown at comes next; no delivery point.
+    await until('the next one', () => a.ui.kind === 'menu' && a.ui.def.title === 'Where vehicles are shown' && a.ui);
+    if (!a.ui.def.items.some(i => /later/i.test(i.label))) throw new Error(JSON.stringify(a.ui.def.items));
+    await a.choose('[Ll]ater');
+    ui = await until('its checklist again', () => a.ui.kind === 'menu' && a.ui.def.title !== 'Where vehicles are shown' && a.ui);
     if (a.ui.kind === 'menu' && /delivery/i.test(a.ui.def.title)) throw new Error('asked for a delivery point');
     if (shop.job || shop.seen) throw new Error('only for the job: ' + JSON.stringify(shop));
     // Who sees its icon: with a job, that job only, unless everyone; or staff only.
