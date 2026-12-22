@@ -73,6 +73,22 @@ await test('a new body comes with an empty wallet: the money is put back, not sp
   await has(300, 0, 'the same money');
 });
 
+await test('a gun of a counter: taken off, and its price back, once, whichever is told first', async () => {
+  const gun = (weapon = '1b06d571') => ann.order({ do: 'hold', weapon });
+  await game(-120, 0); await has(180, 0, 'the price');
+  await gun(); await has(300, 0, 'the price back');
+  await ann.told(/your \$120 is back/);
+  await sleep(2500); await has(300, 0, 'only once'); // still in the hand: taken off again
+  await game(-30, 0); await sleep(1700); await has(270, 0, 'a gun kept in the hand pays for nothing more');
+  gun('5595784f'); await sleep(3200); // bare hands
+  gun('13a8dc79'); await sleep(400);
+  ann.emit('wallet:game', -70, 0, 'Game'); // another gun, its price told just after it
+  await sleep(1000); await has(270, 0, 'its own price back, not the one before');
+  gun('5595784f'); await sleep(3200);
+  await game(-50, 0, 'Fuel'); gun('362c337e'); await sleep(1500); await has(220, 0, 'petrol is not a gun');
+  gun('5595784f'); await s.run(`addmoney ${ann.id} cash 80`, /\+\$80 cash/);
+});
+
 await test('nonsense changes nothing', async () => {
   await sleep(10100); // the count of reports starts again
   for (const [cash, bank] of [[-1.5, 0], ['-5', 0], [null, -5], [{}, []], [-2e9, 0], [0, 0]]) await game(cash, bank, { a: 1 });
@@ -90,7 +106,7 @@ await test('the journal says what it was, in our words', async () => {
   const { all, close } = await s.disk();
   const reasons = new Set(all(`SELECT DISTINCT reason FROM xel_transactions WHERE source = 'game'`).map(r => r.reason));
   close();
-  if ([...reasons].sort().join() !== 'the game: ATM,the game: petrol,the game: shop') throw new Error([...reasons].join());
+  if ([...reasons].sort().join() !== 'the game: ATM,the game: gun given back,the game: petrol,the game: shop') throw new Error([...reasons].join());
 });
 
 await test('no script error', async () => { if (s.errors().length) throw new Error(s.errors().join('\n')); });

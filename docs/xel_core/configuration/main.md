@@ -359,7 +359,8 @@ is not concerned.
 Seen in the game on build 198: the cash works both ways. **The bank doesn't**: the body of a XEL character has no bank account in
 the game, which stays at 0 there. Keep the game's own ATMs off (`block_atms = true`) and let them open XEL's menu instead
 ([`gameAtms`](../../addons/xel_banking.md)). Not tried yet: a purchase at a counter or a pump. **A gun bought at a
-counter of the game's costs money and is taken off**, as it doesn't come from a XEL item: sell guns in XEL's own shops.
+counter of the game's is taken off**, as it doesn't come from a XEL item, and
+its price comes back (the last purchase, within a minute, up to $5,000, once in ten minutes for the same gun): sell guns in XEL's own shops.
 
 The game's counters must be open (`block_shops = false` in `server.toml`), and
 `hide_cash = false` shows the game's own figures. On an older FasterMP the setting does nothing.

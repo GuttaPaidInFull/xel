@@ -581,6 +581,7 @@ local function foreign(source: number, s, held: number)
 	end
 	s.foreign[held] = now()
 	net.emit(source, "xel:body:disarm", { string.format("%08x", held) })
+	Core.counterGun(source, held) -- paid at a counter of the game's: the money comes back
 	if not s.leftTold or now() - s.leftTold > 5 then
 		s.leftTold = now()
 		Core.tell(source, "weapon.foreign", nil, "warning")

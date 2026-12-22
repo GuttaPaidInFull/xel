@@ -462,6 +462,7 @@ Locales.en = {
 	["weapon.gone"] = "That isn't in your pockets any more.",
 	["weapon.blocked"] = "That weapon isn't in your pockets: it does nothing here.",
 	["weapon.foreign"] = "Only weapons in your pockets can be used here: that one is gone.",
+	["weapon.refunded"] = "Guns from this counter don't count here: your {amount} is back. The gun shops of the server sell them.",
 	["weapon.thrown"] = "That weapon left your hands. Pick it up again to have it back in your pockets.",
 	["weapon.picked"] = "Picked up: the weapon is in your pockets.",
 	["weapon.pickup_limit"] = "You have picked up enough weapons for now: that one is gone.",

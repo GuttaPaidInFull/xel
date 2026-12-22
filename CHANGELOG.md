@@ -2,7 +2,8 @@
 
 ## Unreleased
 
-- `money.game` (`true`): with FasterMP build 198 and later, the game's own shops and pumps use the character's cash.
+- `money.game` (`true`): with FasterMP build 198 and later, the game's own shops and pumps use the character's cash. A gun bought there is
+  taken off as before, and its price comes back.
   The server keeps the balance; what the game gives by itself is never added
   ([`money`](docs/xel_core/configuration/main.md#money)).
 - The console says when a newer XEL is out, and which resources an update left behind (`/xel` too). FasterMP must allow it: two lines
