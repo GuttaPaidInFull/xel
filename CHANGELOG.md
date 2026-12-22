@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+- Another resource can draw the inventory: `call("xel_core", "inventoryScreen", "my_inventory")` in the player's game.
+  What is in it, and every rule about it, stays XEL's. When that resource stops, XEL's own inventory is back by itself.
+
 ## 1.1.1 - 2026-12-22
 
 - `xel_fishing`: the game's own fishing counts. Cast the rod anywhere there is water: the fish you hold up goes in your

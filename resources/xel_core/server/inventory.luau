@@ -959,6 +959,7 @@ function Inventory.show(source: number)
 			open = true,
 			player = for_screen(s.character.inventory, "pockets"),
 			other = s.looking.other and for_screen(s.looking.other, `other-{s.looking.n}`) or nil,
+			carried = s.looking.carried ~= nil or nil, -- `other` is the bag they wear
 			nearby = people,
 			drop = Core.drops.enabled() or nil,
 		})

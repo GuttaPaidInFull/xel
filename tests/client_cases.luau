@@ -890,6 +890,49 @@ case("at the wheel: what other scripts know, and only what we know of", function
 	eq(dash("rpm"), false) eq(dash("engine"), true) eq(dash("fuel"), false)
 end)
 
+case("another resource draws the inventory: it is shown there, acted on from there, and back here when it stops", function()
+	local screen, act, open = HOST.provided.inventoryScreen, HOST.provided.inventoryAct, HOST.provided.menuOpen
+	local calls, takes, real = {}, true, call
+	call = function(to, name, ...)
+		if to == "my_inventory" then
+			table.insert(calls, name)
+			return if name == "showInventory" then takes else true
+		end
+		return real(to, name, ...)
+	end
+	local view = { open = true, player = { label = "Pockets", slots = 5, weight = 0, maxWeight = 10, items = {} }, nearby = {} }
+	local function ours() local m = HOST.shown("inventory") return m ~= nil and m.open == true end
+	eq(screen(7), false) eq(screen(""), false)
+	eq(act("my_inventory", "open"), false, "before it said anything")
+	eq(screen("my_inventory"), true) eq(screen("another"), false, "one at a time")
+	eq(act("another", "open"), false) eq(act("my_inventory", "move", "player", 1, "player", 2, 1), false, "nothing open")
+	HOST.server("xel:client:inventory", view)
+	eq(calls[1], "showInventory") eq(open(), true, "counts as a page of XEL") eq(HOST.focus, false, "the focus is its own")
+	eq(act("my_inventory", "move", "player", 1, "player", 2, 1), true) eq(HOST.last("xel:inv:move")[4], 2)
+	eq(act("my_inventory", "open"), false, "open already") eq(act("my_inventory", "open:"), false) eq(act("my_inventory", nil), false)
+	-- A form needs the player.
+	local closed = HOST.count("xel:inv:close")
+	HOST.server("xel:ui:dialog", "p1", { title = "Amount", fields = { { name = "n", type = "number" } } })
+	eq(calls[#calls], "closeInventory") eq(HOST.count("xel:inv:close"), closed + 1)
+	HOST.server("xel:ui:close", "p1") HOST.wait(0.5) eq(open(), false)
+	-- It closes by itself.
+	screen("my_inventory") HOST.server("xel:client:inventory", view)
+	eq(act("my_inventory", "close"), true) eq(open(), false)
+	eq(act("my_inventory", "use", 3), true, "a key of its own") eq(HOST.last("xel:inv:use")[1], 3) eq(HOST.count("xel:inv:close"), closed + 2)
+	-- The server closes it.
+	HOST.server("xel:client:inventory", view) HOST.server("xel:client:inventory", { open = false })
+	eq(calls[#calls], "closeInventory") eq(open(), false)
+	-- It can't show it: ours does.
+	takes = false HOST.server("xel:client:inventory", view)
+	eq(ours(), true, "ours") HOST.server("xel:client:inventory", { open = false })
+	-- It stops with the inventory open: closed, and ours the next time.
+	takes = true screen("my_inventory") HOST.server("xel:client:inventory", view) eq(open(), true)
+	HOST.wait(4) eq(open(), false, "stuck open")
+	HOST.server("xel:client:inventory", view) eq(ours(), true, "back to ours")
+	HOST.server("xel:client:inventory", { open = false }) HOST.wait(0.5)
+	call = real
+end)
+
 case("a screen of another resource: the HUD and the prompts go, and come back by themselves", function()
 	local clear = HOST.provided.clearScreen
 	local function hud() for i = #HOST.page, 1, -1 do local m = HOST.page[i] if m.action == "hud" and m.visible ~= nil then return m.visible end end return nil end

@@ -48,6 +48,50 @@ resource, and say it again at least every three seconds: if your script stops, e
 
 Menus, forms and messages still show. The game's own mini-map does too: FasterMP has no way to hide it.
 
+## An inventory of your own look
+
+Your resource can draw the inventory in place of XEL's page. What is in it, the weights, who may reach what: all of that
+stays with XEL's server, so nothing can appear or vanish by it. In a client script:
+
+```lua
+local function mine()
+	-- true: the inventory is yours. false: another resource has it. nil: an older xel_core, leave it to XEL.
+	return call("xel_core", "inventoryScreen", "my_inventory") == true
+end
+mine()
+set_interval(1000, mine)
+
+provide("showInventory", function(view)
+	SendNUIMessage({ inventory = view }) -- take the focus the first time
+	return true -- anything else: XEL shows its own
+end)
+
+provide("closeInventory", function()
+	-- XEL needs the screen, or they can't reach it any more: take yours off
+end)
+```
+
+Say `inventoryScreen` at least every three seconds: if your script stops, XEL's own inventory is back by itself. It is also
+what a player with a gamepad gets.
+
+`view` is `{ player, other?, carried?, nearby, drop? }`. `player` and `other` are `{ label, slots, weight, maxWeight, items }`,
+an item is `{ slot, name, label, count, weight, description?, usable, drawn?, held?, metadata? }`. `carried`: `other` is the bag they
+wear. `nearby`: who can be given something, `{ id, name }`. `drop`: things can be put on the ground. It comes again, whole, after
+every change.
+
+What the player does on your page goes back with `call("xel_core", "inventoryAct", "my_inventory", what, ...)`:
+
+| `what` | Arguments |
+|---|---|
+| `"open"` | |
+| `"close"` | when they closed your page |
+| `"move"` | `from, fromSlot, to, toSlot, count`, with `"player"` or `"other"`. `toSlot` 0: wherever it fits |
+| `"use"` | `slot`. Also with nothing open, for a key of your own |
+| `"give"` | `slot, count, player` |
+| `"drop"`, `"destroy"` | `slot, count` |
+
+`true`: it was sent. The server decides, and the next `view` shows what became of it.
+
 ## Not over XEL's menus
 
 A page of your own drawn on the left of the screen would cover XEL's menus, and they it. A client script can ask whether a
