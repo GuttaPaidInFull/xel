@@ -65,7 +65,7 @@ Sheets = {
 		top = { src = "sheets/f_top.webp", cols = 10, rows = 10, count = 92 },
 		jacket = { src = "sheets/f_jacket.webp", cols = 10, rows = 2, count = 15 },
 		dress = { src = "sheets/f_dress.webp", cols = 10, rows = 3, count = 30 },
-		legs = { src = "sheets/f_legs.webp", cols = 10, rows = 12, count = 117 },
+		legs = { src = "sheets/f_legs.webp", cols = 10, rows = 12, count = 114 },
 		shoes = { src = "sheets/f_shoes.webp", cols = 10, rows = 11, count = 109 },
 		gloves = { src = "sheets/f_gloves.webp", cols = 10, rows = 2, count = 13 },
 		hat = { src = "sheets/f_hat.webp", cols = 10, rows = 6, count = 53 },
