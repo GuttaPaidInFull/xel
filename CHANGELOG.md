@@ -79,7 +79,7 @@
 - `xel_character`: barbers and tattoo parlours, with `/place add barber <name>` and `/place add tattoo <name>`. They open the
   character screen with only what they change, and one pays for what is new (`shops` in its configuration). While hair, a beard or
   make-up is chosen, the hat, mask and glasses are off.
-- `xel_character`: 3,300 more clothes to choose from, and socks. Those that have no picture yet show an icon.
+- `xel_character`: 3,300 more clothes to choose from, and socks. All but two have their picture.
 - `xel_trunk`: a trunk goes with its vehicle. When it is driven away while someone has it open, it closes; before, they could go on
   taking and putting things from where it had stood. A glovebox no longer closes on the road. For scripts: `object` in the options
   of `player:openStash`.

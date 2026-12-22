@@ -94,6 +94,9 @@ test("a picture is only asked for where the sheet has one", function()
 			local choices = part == "face" and #Looks[sex].faces or Looks[sex].parts[part] and #Looks[sex].parts[part]
 			assert(choices, part .. " has pictures and no choice")
 			local pictures = sheet.count or choices
+			for _, at in sheet.gaps or {} do
+				assert(at >= 0 and at < pictures, `{sex} {part}: a gap at {at}, past the pictures`)
+			end
 			assert(pictures <= sheet.cols * sheet.rows, `{sex} {part}: {pictures} pictures on a sheet of {sheet.cols * sheet.rows}`)
 			assert(pictures <= choices, `{sex} {part}: more pictures than choices`)
 		end
