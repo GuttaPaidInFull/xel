@@ -229,7 +229,6 @@ Config.vehicles = {
 			{ label = "Moocher", model = "071f190f26c024cc", price = 13000 },
 			{ label = "Yougaxl", model = "96e180fbd7265f71", price = 14000 },
 			{ label = "Rumpo", model = "f1f7ff01f23fe089", price = 15000 },
-			{ label = "Voyager", model = "2d3ad15fd56bcbc0", price = 15500 },
 			{ label = "Speedo", model = "fbe64412fd712ce6", price = 16000 },
 			{ label = "Burrito", model = "6d2e53bdc0867be1", price = 17000 },
 			{ label = "Boxville", model = "efbde46d13a6e565", price = 18000 },

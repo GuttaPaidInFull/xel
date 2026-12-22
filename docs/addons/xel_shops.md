@@ -1,6 +1,6 @@
 # xel_shops
 
-Shops that sell items, and dealerships that sell vehicles: 188 cars, motorcycles, bicycles and vans. Boats, aircraft, buses, trucks
+Shops that sell items, and dealerships that sell vehicles: 187 cars, motorcycles, bicycles and vans. Boats, aircraft, buses, trucks
 and the vehicles of police and rescue are not for sale; add a line to `vehicles.luau` for one you want.
 
 ## Places
