@@ -92,6 +92,7 @@ local Defaults = {
 		wheel = false,
 		strip = true,
 		keep = {},
+		loose = false,
 		gameActions = { "pickup", "hand_over_weapon" },
 		thrownMinutes = 10,
 		worldPickup = "xel",

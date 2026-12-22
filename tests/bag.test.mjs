@@ -459,6 +459,25 @@ await test('two of the same weapon: only the one taken out is marked as out', as
   await p.leave();
 });
 
+await test('weapons.loose: a thing without an item stays in the hand and hits; bullets of one never do; a listed one still goes', async () => {
+  const BOTTLE = '0b0771e5', RIFLE_ = '13a8dc79'; // the first: a number no list has
+  appendFileSync(s.dir + '/resources/xel_core/config/config.luau', '\nConfig.weapons.worldPickup = "xel"\nConfig.weapons.loose = true\n'); await restart();
+  const p = await arrive('mia', 'Mia', [900, 0, 10]), q = await arrive('ned', 'Ned', [901, 0, 10]); await sleep(1500);
+  const at = s.lines.length, from = p.events.length;
+  p.holds = BOTTLE; p.order({ do: 'hold', weapon: BOTTLE }); await s.line(/holds a thing without an item.*0b0771e5/, 5000, at); await sleep(2000);
+  if (p.holds !== BOTTLE) throw new Error('taken off the hand');
+  if (p.events.slice(from).some(e => /pockets/.test(JSON.stringify(e.args)))) throw new Error('told that it is gone');
+  let hits = q.events.length; const landed = () => q.events.slice(hits).some(e => e.event === 'impact');
+  p.order({ do: 'hit', target: q.id, weapon: BOTTLE, kind: 'melee' }); await until('the bottle to land', landed);
+  // It could be a gun nobody listed: its bullets do nothing, though `blockUnknown` is off.
+  await sleep(300); hits = q.events.length; p.order({ do: 'hit', target: q.id, weapon: BOTTLE }); await sleep(700);
+  if (landed()) throw new Error('a bullet of a gun without an item');
+  // A weapon the server has an item for is as before: off the hand.
+  p.holds = RIFLE_; p.order({ do: 'hold', weapon: RIFLE_ }); await until('the rifle taken off', () => p.holds === BARE);
+  if (s.lines.slice(at).filter(l => /without an item/.test(l)).length !== 1) throw new Error('said more than once');
+  await p.leave(); await q.leave();
+});
+
 await test('no script error in all of this', async () => {
   const bad = s.lines.filter(l => /error:|stack|attempt to/i.test(l)); if (bad.length) throw new Error(bad.slice(0, 5).join('\n'));
 });
