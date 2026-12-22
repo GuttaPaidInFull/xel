@@ -76,7 +76,9 @@ clothes shops, barbers, tattoo parlours, gun shops, jewellers, pawn shops, elect
 
 - Pick a kind, then **Put down the missing**. A shop with a place of the same sort within 30 metres is left as it is, so
   what you put down by hand stays, and choosing it again only fills what is missing.
-- They are places like any other: move one behind its counter, change what it sells, remove it.
+- They are places like any other: move one to its counter, change what it sells, remove it.
+- They are at the door of each shop, so nobody of XEL's stands there: that person would be in the way. The city's own
+  shopkeepers are inside. **Change its settings** gives a place someone.
 - **Remove those put down from here** takes away that kind again, those you moved or changed too, and never the ones put down by hand.
 - A kind only shows while its resource runs (`xel_banking` for banks).
 

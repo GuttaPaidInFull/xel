@@ -825,7 +825,7 @@ await test("/place: the city's shops, all of a kind at once, beside what is ther
     if (all < 320) throw new Error(`only ${all}`);
     await until('all of them', () => a.places.length === all, 8000);
     await t.run('place city store', /\b0 places put down/);
-    if (a.places.filter(p => p.icon === 'blip_store_gun').length < 20) throw new Error('no gun shops');
+    if (a.places.filter(p => p.icon === 'blip_store_gun' && !p.ped).length < 20) throw new Error('no gun shops, or someone in their door');
     await sleep(1500);
     await t.run('restart xel_core', /XEL .* ready: \d+ places/);
     if (!t.lines.some(l => l.includes(`ready: ${all} places`))) throw new Error('not all kept: ' + t.lines.filter(l => /ready:/.test(l)).join());
