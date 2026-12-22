@@ -116,6 +116,7 @@ test("a uniform takes the place of their clothes, and only of these", function()
 	assert(look.top == top, "their own clothes changed")
 	local list = Pieces.list("m", at_work)
 	assert(table.find(list, "03b49e0f:1e2f0834") and table.find(list, "24323a74") and not table.find(list, top), "not worn")
+end)
 
 test("nothing over the hair while it is chosen, and nothing lost", function()
 	local look = Pieces.first("m")
