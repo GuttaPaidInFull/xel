@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Fishers and couriers have no duty to go on any more (`duty = false` in `xel_core/config/jobs.luau`): they are always at work, with
+  no duty point and no `/duty`. Their work pays them; the salary of a deckhand and of a courier is now 50, that of someone without
+  a job, so that waiting pays nothing more. The job center no longer tells them to type `/duty`.
+
 ## 1.1.1 - 2026-12-22
 
 - `xel_fishing`: the game's own fishing counts. Cast the rod anywhere there is water: the fish you hold up goes in your
