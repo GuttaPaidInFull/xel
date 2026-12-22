@@ -6,7 +6,7 @@ what stands there by [`/place`](../xel_core/commands.md#place).
 
 Every player chooses for themself which kinds they see, with [`/blips`](../xel_core/commands.md#blips). The settings say how it is
 until they do: petrol stations, car customs, stores, gun shops and car dealers show, and banks, clothes shops, hospitals,
-police stations, barbers, tattoo shops and pawn shops wait in the menu.
+police stations, barbers, tattoo shops, pawn shops, liquor stores, jewellers, restaurants and bars wait in the menu.
 
 | In the menu | What a player sees |
 |---|---|
@@ -45,15 +45,22 @@ lists every part, and what else comes with an empty world. XEL's [ready-to-play 
 |---|---|---|---|
 | `locale` | string | `nil` | `nil`: the language of `xel_core`. Or one of `Config.text` |
 | `always` | number or `"all"` | `0` | How many of a kind stay at the edge of the small map: the nearest ones. `0`: none, icons show only when close. A kind may have an `always` of its own (none does by default) |
-| `kinds` | table | 12 kinds | Each has `on` (whether it shows until a player chooses), `icon` ([all of them](../xel_core/blips.md)), `colour` and `at`, where they are |
+| `kinds` | table | 16 kinds | Each has `on` (whether it shows until a player chooses), `icon` ([all of them](../xel_core/blips.md)), `colour` and `at`, where they are |
 
 ## How many at once
 
-FasterMP takes 100 marks from one resource. A player who turns everything on sees the 100 nearest, unless `server.toml` says
-`map_marks_per_resource = 200`.
+FasterMP takes 100 marks from one resource, and about 170 show by default. So a player sees the 100 nearest, which change as they
+move. For all of them, in `server.toml` (a game takes 500 in all, so
+leave some to the places of `/place`):
+
+```toml
+map_marks_per_resource = 200
+```
 
 ## Where the positions come from
 
-From a map its community fills in (CC BY 4.0), by way of [Kerosene](https://github.com/ACDevkit/Kerosene/blob/main/data/locations.txt), whose file
-names its authors. They were put there by hand, so a few are some metres off. To correct one, stand there, type
+From the game's own icons, to the metre. The game has none for car dealers, hospitals and police stations: these three kinds come
+from a map its community fills in (CC BY 4.0), by way of
+[Kerosene](https://github.com/ACDevkit/Kerosene/blob/main/data/locations.txt), whose file names its authors. They were put there by
+hand, so a few are some metres off. To correct one, stand there, type
 [`/coords`](../xel_core/commands.md#coords), and change it in the configuration.

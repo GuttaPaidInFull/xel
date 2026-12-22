@@ -1,6 +1,7 @@
 # xel_shops
 
-Shops that sell items, and dealerships that sell vehicles.
+Shops that sell items, and dealerships that sell vehicles: 187 cars, motorcycles, bicycles and vans. Boats, aircraft, buses, trucks
+and the vehicles of police and rescue are not for sale; add a line to `vehicles.luau` for one you want.
 
 ## Places
 
@@ -22,13 +23,29 @@ Shops that sell items, and dealerships that sell vehicles.
 
 A bought vehicle is stored in the garage the place names. Without that setting, or if that garage is gone: in
 the nearest `garage` without a `job`. The buyer is told which. With no garage on the map, nothing is sold.
-With `dealership.handOver` and a `vehiclespawn` place with the dealership's name, it also stands there for them to drive away, when it can.
+With `dealership.handOver` it stands outside at once, for them to drive away: at a `vehiclespawn` place with the dealership's
+name within 100 metres, else at a free one of a garage within `dealership.spotReach` metres. When it can't, it waits in the garage and the
+buyer is told why; a dealership with no spot at all is named in the server's log.
 
 A dealership can have two spots. Stand where a vehicle should appear, facing the way it should point, and type
 `/place add vehiclespawn dealer`: the spot goes to the nearest dealership. When the first is taken, the second is used;
-when both are, the vehicle waits in the garage.
+when both are, one of a garage close by, and else the vehicle waits in the garage.
 
 More on putting places down: [Places](../xel_core/places.md).
+
+## The showroom
+
+Whoever picks a vehicle can see it before they pay. Put down one place more: stand where the vehicle should be shown, facing the
+way it should point, and type `/place add showroom dealer`. It goes to the nearest dealership (within 100 m); in the menu of
+`/place`, it is offered right after the dealership.
+
+They are then alone in a world of their own, with the vehicle and a camera that goes slowly round it, and can go on to the next
+one, buy the one they see, or step back to the list. Several people can look at once. The vehicle is locked, belongs to the
+server and goes when they are done, walk off, are hurt or leave: nobody can keep it. Before they pay they are back where they
+stood.
+
+Leave about 7 m free around the spot, for the camera. It can be the spot bought vehicles appear on. Without this place, or with
+`dealership.showroom = false`, the price comes at once. A car dealer on duty doesn't get it when he sells: his customer couldn't see it.
 
 ## Sales by a car dealer
 
@@ -75,7 +92,11 @@ just got. Sold at the list price, the company gets its share and the seller his 
 | `pause` | number | `1` | Seconds between two purchases |
 | `dealership.share` | number | `10` | Percent of each vehicle sale paid to a company. `0`: none |
 | `dealership.society` | string | `"cardealer"` | That company |
-| `dealership.handOver` | boolean | `true` | The vehicle stands there once it is paid, at a `vehiclespawn` place with the name of the dealership. `false`, no such place, or no room: it waits in the garage |
+| `dealership.handOver` | boolean | `true` | The vehicle stands there once it is paid, at a `vehiclespawn` place with the name of the dealership, or of a garage close by. `false`, no such place, or no room: it waits in the garage |
+| `dealership.spotReach` | number | `80` | How far from the dealership, in metres, the spots of a garage are used too. `0`: only its own |
+| `dealership.showroom` | boolean | `true` | Who picks a vehicle sees it first, at the `showroom` place with the name of the dealership. `false`, or no such place: the price at once |
+| `dealership.showroomReach` | number | `120` | Metres from the dealership to its showroom, at most |
+| `dealership.showroomTime` | number | `180` | Seconds one may look at a vehicle without choosing anything |
 | `dealership.sale.grade` | number | `0` | The lowest grade of the company that sells to others |
 | `dealership.sale.margins` | list | `{ 0, 10, 20, 30 }` | Percent above the list price: the rows of the price menu. Those out of bounds aren't shown |
 | `dealership.sale.minMargin` | number | `0` | Percent: the lowest price. Never below `0`, the list price |

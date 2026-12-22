@@ -29,26 +29,59 @@ local function delivery(place)
 	return best
 end
 
+-- A garage anybody may use has this name, or this name before "-2", "-3"...
+local function at_garage(name: string): boolean
+	local base = name:match("^(.+)%-%d+$")
+	for _, p in XEL.getPlaces("garage") or {} do
+		if (p.name == name or p.name == base) and not p.data.job then
+			return true
+		end
+	end
+	return false
+end
+
+local OWN = 100 -- metres: a spot further away that has the dealership's name is a garage's, numbered from 1 like it
+local told = {} -- dealerships whose missing spot is in the log already
+
 -- Waits. Puts a vehicle just bought where its buyer can drive it away, when the settings
 -- say so, and tells them where it is.
 local function hand_over(player, place, garage, bought, vehicle)
-	local here = false
+	local here, why = false, nil
 	if Config.dealership.handOver and player.source then
-		local spots = {}
+		local spots, close = {}, {}
 		for _, p in XEL.getPlaces("vehiclespawn") or {} do
 			local second = p.name == place.name .. "-2"
-			if second or p.name == place.name then
+			local far = XEL.distance(p, place)
+			if (second or p.name == place.name) and far <= OWN then
 				table.insert(spots, second and #spots + 1 or 1, { at = p, heading = tonumber(p.data.heading) or p.heading })
+			elseif far <= (Config.dealership.spotReach or 0) and at_garage(p.name) then
+				table.insert(close, { at = p, heading = tonumber(p.data.heading) or p.heading })
 			end
 		end
+		-- Its own spots first, then those of a garage close by, the nearest first.
+		table.sort(close, function(a, b)
+			return XEL.distance(a.at, place) < XEL.distance(b.at, place)
+		end)
+		table.move(close, 1, #close, #spots + 1, spots)
 		-- Only on a spot put down for it: in front of the buyer is indoors at many dealerships, and a car made where
 		-- there is no room for it can land on its roof. No spot free, or another one of theirs in use: the garage.
 		if #spots > 0 then
-			here = XEL.vehicles.takeOut(player, bought.id, { spots = spots }) ~= nil
+			local car, reason = XEL.vehicles.takeOut(player, bought.id, { spots = spots })
+			here, why = car ~= nil, reason
+		else
+			why = "no_spot"
+			if not told[place.name] then
+				told[place.name] = true
+				print(`dealership "{place.name}": what is bought there goes to the garage. Stand where it should appear: /place add vehiclespawn dealer`)
+			end
 		end
 	end
 	local called = garage.label == garage.name and garage.name or `{garage.label} ({garage.name})`
 	player:notify(say(here and "boughtHere" or "boughtVehicle", { label = vehicle.label, garage = called }), "success", 8000)
+	local reason = why == "no_space" and "noRoomHere" or why == "too_many_out" and "anotherOut"
+	if reason and player.source then
+		player:notify(say(reason), "info", 8000)
+	end
 end
 
 -- The part of a sale at `price` that goes to the company: what is above the price of the
@@ -328,7 +361,15 @@ local function browse(player, place, category): boolean?
 		if not choice or not Shop.here(player, place) then
 			return nil
 		end
-		if confirm(player, place, category.vehicles[choice]) then
+		-- With a showroom they see it first, and may have gone on to another. Not a dealer at work: he is
+		-- there for his customer, who stays in the world they are both in.
+		if Shop.showroom.at(place) and not seller(player) then
+			choice = Shop.showroom.show(player, place, category, choice)
+			if choice and not Shop.here(player, place) then
+				return nil
+			end
+		end
+		if choice and confirm(player, place, category.vehicles[choice]) then
 			return true
 		end
 	end
@@ -368,6 +409,7 @@ XEL.registerPlaceType("dealership", {
 	label = function() return say("dealership") end,
 	prompt = function() return say("dealershipPrompt") end,
 	icon = "blip_tips_car",
+	next = "showroom",
 	ped = "s_m_x_aa_shopkeepercarsales_00",
 	radius = 3,
 	group = "garages",

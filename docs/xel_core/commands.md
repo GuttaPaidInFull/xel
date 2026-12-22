@@ -19,7 +19,7 @@ everything.
 | Staff: people | [`/playerinfo`](#playerinfo), [`/revive`](#revive), [`/heal`](#heal), [`/tpto`](#tpto), [`/wp`](#wp), [`/tpcoords`](#tpcoords), [`/tphere`](#tphere), [`/noclip`](#noclip), [`/freeze`](#freeze), [`/dm`](#dm), [`/broadcast`](#broadcast), [`/setgroup`](#setgroup), [`/setjob`](#setjob), [`/setgang`](#setgang) |
 | Staff: money and items | [`/addmoney`](#addmoney), [`/removemoney`](#removemoney), [`/setmoney`](#setmoney), [`/giveitem`](#giveitem), [`/removeitem`](#removeitem), [`/clearinventory`](#clearinventory), [`/openinv`](#openinv) |
 | Staff: vehicles | [`/vehicleinfo`](#vehicleinfo), [`/impound`](#impound), [`/dv`](#dv), [`/repair`](#repair), [`/givevehicle`](#givevehicle), [`/deletevehicle`](#deletevehicle) |
-| Staff: the map | [`/place`](#place), [`/coords`](#coords), [`/setspawn`](#setspawn), [`/startspot`](#startspot), [`/startwait`](#startwait) |
+| Staff: the map | [`/place`](#place), [`/zone`](#zone), [`/coords`](#coords), [`/setspawn`](#setspawn), [`/startspot`](#startspot), [`/startwait`](#startwait) |
 | The framework | [`/xel`](#xel), [`/saveall`](#saveall) |
 | Speech, from `xel_chat` | [`/me`](../addons/xel_chat.md#me), [`/do`](../addons/xel_chat.md#do), [`/ooc`](../addons/xel_chat.md#ooc), [`/w`](../addons/xel_chat.md#w), [`/r`](../addons/xel_chat.md#r), [`/players`](../addons/xel_chat.md#players), [`/say`](../addons/xel_chat.md#say), [`/help`](../addons/xel_chat.md#help), [`/clear`](../addons/xel_chat.md#clear) |
 | Identity, from `xel_id` | [`/id`](../addons/xel_id.md#id) |
@@ -138,7 +138,7 @@ command; a part shows only when it has a line for them.
 | **Me** | Going to your waypoint, reviving and healing yourself, where you stand, another look |
 | **Players** | Find someone by name, number or citizen ID, or pick them from the list, the nearest first in distance. For one: go to them, bring them, revive, heal, [freeze](#freeze), [a message](#dm), their money, their pockets, their job, gang and group, a vehicle, put down, everything about them, and kick |
 | **Vehicles** | Bring one, chosen from the list, found by a word or typed; repair, take away, papers, impound, delete for good |
-| **Map** | [Places](places.md), [blips](blips.md#blips-made-in-game), and where people start: [new characters](#setspawn), [the character list](#startspot) |
+| **Map** | [Places](places.md), [blips](blips.md#blips-made-in-game), [zones](zones.md), and where people start: [new characters](#setspawn), [the character list](#startspot) |
 | **World** | The time, the clock, the weather, traffic, people on foot, names over heads, wanted levels: for everyone, until the server restarts |
 | **Server** | An announcement, saving everyone, the state of XEL, and the staff log: the last 100 things staff did, newest first |
 | **Other tools** | The staff commands of the other resources that need nothing typed after them, such as [`/reports`](../addons/xel_report.md#reports). Chosen, it runs as if typed, with the command's own rights |
@@ -589,6 +589,29 @@ form, and the list of those that exist, the nearest first, to go there, change, 
 A `vehiclespawn` keeps the way you face. `/place add vehiclespawn dealer` makes it a spot of the nearest dealership
 within 100 metres, which can have two: bought vehicles appear on the first free one.
 
+### /zone
+
+```text
+/zone
+/zone list
+/zone show <name>
+/zone hide
+/zone rename <name> <new name>
+/zone remove <name>
+```
+
+Draws areas on the ground for scripts. **`/zone` alone opens a menu**: walk round the area and put a corner at each turn,
+or take a rectangle or a sphere. [Zones](zones.md) explains it.
+
+`show` marks one on the ground for you alone, until `hide`.
+
+**Who may:** admin (whoever has `command.place`, as for [`/place`](#place))
+
+**Example:** `/zone show harbour`
+
+On a server that kept FasterMP's own `chat` instead of [`xel_chat`](../addons/xel_chat.md), `/zone` is that chat's, for
+moving between worlds: use `/admin`, **Map**, **Zones** there.
+
 ### /coords
 
 ```text
@@ -678,8 +701,8 @@ When two resources have a command of the same name, only one of them gets it:
 2. On the server, the first resource in alphabetical order has it. The platform's resources (`car`, `chat`,
    `moderation`, ...) come before `xel_...`, so **the platform's names win**.
 
-The commands of `xel_chat` replace those of FasterMP's `chat`, and `/car` and `/dv` those of its `car`: both are switched off. No
-other command of XEL has the name of a stock command today. If you add one, avoid the
+The commands of `xel_chat` replace those of FasterMP's `chat`, [`/zone`](#zone) replaces the `/zone` of that chat, and
+`/car` and `/dv` those of its `car`: both are switched off. No other command of XEL has the name of a stock command today. If you add one, avoid the
 [platform's names](https://github.com/traidy2222/FasterMP/blob/main/docs/players/commands.md): `tp`, `goto`,
 `bring`, `kick`, `ban`, `time` and so on. In the server's console, its own words (`players`,
 `stop`, `restart`, `remove`, `time`, ...) go before any resource.

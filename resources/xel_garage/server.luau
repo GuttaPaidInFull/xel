@@ -113,21 +113,11 @@ local function find(player, id)
 	return nil
 end
 
--- Where vehicles appear: the place of type "vehiclespawn" with the same name. Without
--- one the core puts them in front of the player.
-local function spot(place)
-	for _, p in XEL.getPlaces("vehiclespawn") or {} do
-		if p.name == place.name then
-			return { at = { x = p.x, y = p.y, z = p.z }, heading = tonumber(p.data.heading) or p.heading }
-		end
-	end
-	return nil
-end
-
--- Where the vehicles of the impound appear: the "vehiclespawn" places with its name, or with its name,
--- a dash and a number ("city", "city-2", "city-3"). Several: the player picks one.
+-- Where the vehicles of a garage or of an impound appear: the "vehiclespawn" places with its name, or with its name,
+-- a dash and a number ("city", "city-2", "city-3"). Several: a garage takes the nearest free one, at an impound the
+-- player picks.
 local function spots(place)
-	local list, start = {}, place.name .. "-"
+	local list, start, close = {}, place.name .. "-", false
 	for _, p in XEL.getPlaces("vehiclespawn") or {} do
 		if p.name == place.name or (p.name:sub(1, #start) == start and p.name:sub(#start + 1):match("^%d+$")) then
 			table.insert(list, {
@@ -135,7 +125,15 @@ local function spots(place)
 				label = p.ownLabel ~= nil and p.ownLabel ~= "" and p.ownLabel or nil,
 				at = { x = p.x, y = p.y, z = p.z },
 				heading = tonumber(p.data.heading) or p.heading,
+				far = XEL.distance(p, place) > 150,
 			})
+			close = close or not list[#list].far
+		end
+	end
+	-- A dealership elsewhere can have the same number: its spots are too far to be this garage's, which has some of its own.
+	for i = #list, 1, -1 do
+		if close and list[i].far then
+			table.remove(list, i)
 		end
 	end
 	table.sort(list, function(a, b)
@@ -170,7 +168,7 @@ local function take_out(player, place, id): boolean
 	if not here(player, place) or not allowed(player, place) or not ready(player) then
 		return false
 	end
-	local known, where = garages(), spot(place)
+	local known = garages()
 	local v = find(player, id)
 	if not here(player, place) then
 		return false
@@ -179,7 +177,14 @@ local function take_out(player, place, id): boolean
 		player:notify(say("moved"), "error")
 		return false
 	end
-	local car, reason = XEL.vehicles.takeOut(player, id, where)
+	local list, me = spots(place), player:position()
+	table.sort(list, function(a, b)
+		return XEL.distance(a.at, me) < XEL.distance(b.at, me)
+	end)
+	local car, reason = XEL.vehicles.takeOut(player, id, #list > 0 and { spots = list } or nil)
+	if not car and reason == "no_space" and #list > 0 and Config.whenFull == "front" then
+		car, reason = XEL.vehicles.takeOut(player, id) -- in front of them, as at a garage with no spot
+	end
 	if not car then
 		player:notify(why(reason), "error")
 		return false
@@ -509,6 +514,7 @@ XEL.registerPlaceType(
 XEL.registerPlaceType("vehiclespawn", {
 	label = function() return say("vehiclespawn") end,
 	hidden = true,
+	series = true, -- /place asks for one more after each
 	group = "garages",
 	fields = { heading = "the way vehicles face, in degrees: 0 north, 90 west" },
 	-- The name of its garage or impound; an impound's others add -2, -3...
