@@ -22,12 +22,77 @@ local function ours(player): boolean
 	return same_model(player.model, Pieces.model(sex_of(player)))
 end
 
+-- What they wear at work, or nil: on duty, in a job that has one, and not taken off.
+local uniforms = {} -- job -> sex -> {pieces, donor}
+local function read_uniform(where: string, def)
+	if type(def) ~= "table" or type(def.pieces) ~= "table" or #def.pieces == 0 or #def.pieces > 24 then
+		return print(`{where}: it needs pieces, 24 at most`)
+	end
+	for _, piece in def.pieces do
+		if type(piece) ~= "string" or not (piece:match("^%x%x%x%x%x%x%x%x$") or piece:match("^%x%x%x%x%x%x%x%x:%x%x%x%x%x%x%x%x$")) then
+			return print(`{where}: {tostring(piece)} is not a piece (8 characters, 0 to 9 and a to f)`)
+		end
+	end
+	if def.donor ~= nil and not (type(def.donor) == "string" and #def.donor <= 16 and def.donor:match("^%x+$")) then
+		return print(`{where}: the donor is a model, up to 16 characters, 0 to 9 and a to f`)
+	end
+	return { pieces = def.pieces, donor = def.donor }
+end
+for job, by_sex in type(Config.uniforms) == "table" and Config.uniforms or {} do
+	uniforms[job] = { m = read_uniform(`Config.uniforms.{job}.m`, by_sex.m), f = read_uniform(`Config.uniforms.{job}.f`, by_sex.f) }
+end
+local function uniform_of(player)
+	local of = player.job.onDuty and uniforms[player.job.name]
+	return of and not player:getMeta("plainClothes") and of[sex_of(player)] or nil
+end
+
+local wearing = {} -- player number -> the uniform they were last given
+-- `look`: as it is kept. In uniform when there is one to wear, and who has to be near for it.
+local function dressed(player, look): (any, string?)
+	local uniform = uniform_of(player)
+	wearing[player.source] = uniform
+	if not uniform then
+		return look
+	end
+	return Pieces.uniform(look, uniform.pieces), uniform.donor
+end
+
 local function wear(player)
 	local look = player:getMeta("look")
 	if player.source and look and ours(player) then
 		local sex = sex_of(player)
-		net.emit(player.source, "xel_character:wear", sex, Pieces.checked(sex, look, Config.drop))
+		net.emit(player.source, "xel_character:wear", sex, dressed(player, Pieces.checked(sex, look, Config.drop)))
 	end
+end
+
+-- On or off duty, or another job: only when that changes what they wear. Their game listens to nothing while the screen is open.
+local function change(player)
+	if player.source and not choosing[player.source] and uniform_of(player) ~= wearing[player.source] then
+		wear(player)
+	end
+end
+XEL.on("jobChanged", function(player)
+	change(player)
+end)
+
+local at_work = {}
+for job in uniforms do
+	table.insert(at_work, job)
+end
+if #at_work > 0 then
+	XEL.registerAction("uniform", {
+		label = function() return say("uniform") end,
+		jobs = at_work,
+	}, function(player)
+		if not player:getMeta("look") or not ours(player) then
+			return player:notify(say("notOurs"), "info")
+		end
+		local plain = not player:getMeta("plainClothes")
+		if player:setMeta("plainClothes", plain or nil) then
+			change(player)
+			player:notify(say(plain and "uniformOff" or "uniformOn"), "success")
+		end
+	end)
 end
 
 -- The screen goes, and whoever stands at the place they are in may be seen again.
@@ -107,7 +172,7 @@ local function keep(source, look)
 		return net.emit(source, "xel_character:note", say("failed"))
 	end
 	choosing[source] = nil
-	shut(source, sex, kept)
+	shut(source, sex, dressed(player, kept))
 	player:notify(say("saved"), "success")
 end
 net.on("xel_character:done", function(source, look)
@@ -120,6 +185,7 @@ net.on("xel_character:leave", function(source)
 	if c and player and player:getMeta("look") then
 		choosing[source] = nil
 		shut(source)
+		change(player)
 	end
 end)
 
@@ -228,11 +294,11 @@ net.on("xel_character:hello", function(source, can)
 	end
 end)
 XEL.on("playerUnloaded", function(_, _, source)
-	choosing[source] = nil
+	choosing[source], wearing[source] = nil, nil
 	shut(source)
 end)
 on("player_left", function(p)
-	able[p.id], choosing[p.id] = nil, nil
+	able[p.id], choosing[p.id], wearing[p.id] = nil, nil, nil
 end)
 
 XEL.registerCommand("face", {

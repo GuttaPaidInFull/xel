@@ -21,6 +21,8 @@
   (`prices.socks`, `prices.gloves`). A configuration without them keeps working: socks cost what `face` does, gloves what
   `wrist` does.
 
+- `xel_character`: the police and the ambulance wear a uniform on duty, and have their own clothes back after. A line in the job
+  menu takes it off or puts it on. `uniforms` in its configuration has one for each job.
 - `xel_character`: barbers and tattoo parlours, with `/place add barber <name>` and `/place add tattoo <name>`. They open the
   character screen with only what they change, and one pays for what is new (`shops` in its configuration). While hair, a beard or
   make-up is chosen, the hat, mask and glasses are off.

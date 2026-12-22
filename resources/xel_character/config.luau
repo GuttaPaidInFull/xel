@@ -21,6 +21,21 @@ Config = {
 			tattoolegl = 300, tattoolegr = 300 },
 	},
 
+	-- What people wear on duty, by job (xel_core/config/jobs.luau), man and woman. `pieces` ("hash", or "hash:state") take the
+	-- place of all their clothes but glasses, masks and jewellery; off duty they have their own back. Pieces that only one of
+	-- the game's own people has need that person's model as `donor`: it is brought near for a moment, out of sight.
+	-- {}: no uniforms.
+	uniforms = {
+		police = {
+			m = { donor = "96146f1ca3588219", pieces = { "2ee324b7", "03b49e0f", "4efa7dce", "1f3f0430", "fd84964d", "831304ac" } },
+			f = { donor = "9b6f23983acbef8a", pieces = { "be70fc2b", "c779d0e5", "6efb7834", "9c016b72", "2aba46fd" } },
+		},
+		ambulance = {
+			m = { donor = "7462bbdceb2b8c3b", pieces = { "f70c339b", "32360ec2", "48af64c0", "a90d8b9a", "95a1ee51", "3e56f366:1e2f0834", "b330ca99" } },
+			f = { donor = "8eb4dcf5d5e5a2d4", pieces = { "44e14540", "3cd13d07", "ddb7d8eb", "3ca91bba", "c6c39e46", "af1eea53", "531a7496", "ec97e4b8" } },
+		},
+	},
+
 	drop = {}, -- pieces nobody may choose, by their hash: { ["c83bab95"] = true }
 }
 
@@ -35,6 +50,7 @@ Config.text = {
 		extras = "Extras", hat = "Hat", glasses = "Glasses", mask = "Mask", neck = "Necklace", piercing = "Piercing", watch = "Watch", bracelet = "Bracelet", ring = "Ring", nails = "Nails", toenails = "Toenails",
 		barber = "Barber", barberPrompt = "Have your hair done", barberBought = "Barber",
 		tattoo = "Tattoo parlour", tattooPrompt = "Get a tattoo", tattooBought = "Tattoos",
+		uniform = "Put the uniform on or take it off", uniformOn = "In uniform.", uniformOff = "In your own clothes.",
 		notOurs = "They can only do this for someone with a face of their own. Choose Change look in the list of characters.",
 		page = {},
 	},
@@ -48,6 +64,7 @@ Config.text = {
 		extras = "Accessoires", hat = "Chapeau", glasses = "Lunettes", mask = "Masque", neck = "Collier", piercing = "Piercing", watch = "Montre", bracelet = "Bracelet", ring = "Bague", nails = "Ongles", toenails = "Ongles des pieds",
 		barber = "Coiffeur", barberPrompt = "Se faire coiffer", barberBought = "Coiffeur",
 		tattoo = "Salon de tatouage", tattooPrompt = "Se faire tatouer", tattooBought = "Tatouages",
+		uniform = "Mettre ou enlever l'uniforme", uniformOn = "En uniforme.", uniformOff = "Dans tes propres habits.",
 		notOurs = "Il faut un visage à toi pour ça. Choisis Changer d'apparence dans la liste des personnages.",
 		page = {
 			all = "Tous", none = "Aucun", undo = "Annuler", random = "Au hasard", before = "Avant", turn = "Tourner", zoom = "Zoomer", drag = "Glisser", wheel = "Molette",
