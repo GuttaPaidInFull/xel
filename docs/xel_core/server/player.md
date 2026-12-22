@@ -927,7 +927,9 @@ Who may open it is your business: anyone you call this for can.
 
 - `id`: `string`. The stash, 1 to 80 characters. `"player:<citizen id>"` is someone's pockets
 - `options`: `table?`. `label` (the name shown; the id without it), `slots` (1 to 200), `maxWeight` (grams).
-  Without the last two, those of the `inventory` settings. They don't apply to someone's pockets
+  Without the last two, those of the `inventory` settings. They don't apply to someone's pockets. `object`: the number of
+  the shared vehicle or object the stash is in. It goes where that goes and closes when it is gone; without it, the stash
+  stays where the player opened it
 
 **Returns**
 
@@ -935,7 +937,8 @@ Who may open it is your business: anyone you call this for can.
 
 **Reasons:** `offline`, `not_found`, `same_person`, `too_far`
 
-`offline` also for the pockets of someone who isn't there, `too_far` for those of someone more than 8 metres away.
+`offline` also for the pockets of someone who isn't there, `too_far` for those of someone, or an `object`, more
+than 8 metres away.
 
 **Example**
 

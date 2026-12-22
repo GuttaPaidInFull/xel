@@ -423,7 +423,7 @@ local function open(player, object: number, kind: string)
 			save_street()
 		end
 	end
-	local ok = player:openStash(id, { label = say(kind, { label = label }), slots = size.slots, maxWeight = size.maxWeight })
+	local ok = player:openStash(id, { label = say(kind, { label = label }), slots = size.slots, maxWeight = size.maxWeight, object = object })
 	if not ok then
 		return player:notify(say("failed"), "error")
 	end
