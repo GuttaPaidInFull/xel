@@ -50,6 +50,8 @@
   of `player:openStash`.
 - `xel_school`: a check point of the driving test only counts for who drove there. A changed game could put its car at each one and
   have the licence in seconds.
+- `xel_robbery`: a changed game can no longer send the police from one empty field to the next. Away from every shop of the city,
+  a character begins one robbery an hour (`native.elsewhere`). At the city's 450 or so shops and banks nothing changes.
 
 ## 1.1.1 - 2026-12-22
 
