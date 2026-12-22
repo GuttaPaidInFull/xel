@@ -4,7 +4,7 @@
 Sheets = {
 	m = {
 		face = { src = "sheets/m_face.webp", cols = 10, rows = 12 },
-		hair = { src = "sheets/m_hair.webp", cols = 10, rows = 6 },
+		hair = { src = "sheets/m_hair.webp", cols = 10, rows = 6, count = 59 },
 		brows = { src = "sheets/m_brows.webp", cols = 10, rows = 1 },
 		beard = { src = "sheets/m_beard.webp", cols = 10, rows = 4 },
 		blush = { src = "sheets/m_blush.webp", cols = 10, rows = 1 },
@@ -41,7 +41,7 @@ Sheets = {
 	},
 	f = {
 		face = { src = "sheets/f_face.webp", cols = 10, rows = 10 },
-		hair = { src = "sheets/f_hair.webp", cols = 10, rows = 7 },
+		hair = { src = "sheets/f_hair.webp", cols = 10, rows = 7, count = 64 },
 		brows = { src = "sheets/f_brows.webp", cols = 10, rows = 2 },
 		lips = { src = "sheets/f_lips.webp", cols = 10, rows = 4 },
 		liner = { src = "sheets/f_liner.webp", cols = 10, rows = 2 },

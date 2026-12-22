@@ -1,6 +1,6 @@
 -- XEL framework (https://github.com/xel-framework/xel). Copyright (c) the XEL authors. LGPL-3.0-or-later: see LICENSE.
 -- Settings of xel_robbery. `restart xel_robbery` after a change.
--- Robberies are the game's own, in its shops: XEL tells the police and pays what was taken in marked bills (`native`).
+-- Robberies are the game's own, in its shops: XEL tells the police and pays what was taken in dirty money (`native`).
 -- XEL's own hold-ups (`holdups = true`): admins put down what can be robbed with /place, a "robbery" where the clerk
 -- stands, then "robbery_spot" points for its registers, cases, safes, vault and cash. Shops of xel_shops can be robbed
 -- too, without anything more (`shops`).
@@ -44,11 +44,12 @@ Config = {
 		-- With `anywhere`: seconds before the same character can begin another one away from every shop of the city
 		-- (shops.luau). A changed game can tell of a robbery in an empty field, only to send the police there. 0: no wait
 		elsewhere = 3600,
-		-- true: the cash the game gives there becomes marked bills (FasterMP after p11.202). Off: the amount, and that there
+		-- true: the cash the game gives there becomes dirty money (FasterMP after p11.202). Off: the amount, and that there
 		-- is a shop at all, are only what the player's own game says, and a changed game can say anything. `max` and
 		-- `perHour` are then all that holds it back.
 		money = false,
-		pay = "item", -- "item": the `item` below, one for each dollar. "dirty": dirty money
+		pay = "dirty", -- "dirty": dirty money. "item": the `item` below, one for each dollar, that a fence buys
+		payBank = "item", -- the same for a bank's: the game itself calls the notes in its drawers marked bills
 		item = "markedbills",
 		takeBack = true, -- the game's own cash is taken back in the robber's game (FasterMP after p11.202)
 		max = 2000, -- the most one robbery pays

@@ -29,6 +29,9 @@ anywhere they stand.
 | `pause` | Seconds between two operations of one player |
 | `gameAtms`, `gameAtmReach` | `true`: the game's own cash machines open the `atm` menu, with no place to add (on by default). Needs a FasterMP game with `atm.near` (build 197 and later). Switch the game's own off with `block_atms` in server.toml. `gameAtmReach`: metres a player may stand from the machine their game found |
 
+An app in the game's own phone (`phoneApp`) shows the balance and the last movements. With `empty_world` on, the phone needs
+`block_phone = false` in `[empty_world_parts]` of server.toml.
+
 A transfer shows the other person's name before it is confirmed, so a player who knows a citizen ID
 can learn the name behind it.
 

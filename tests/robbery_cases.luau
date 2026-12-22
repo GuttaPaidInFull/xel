@@ -207,6 +207,28 @@ case("in a robbery: the key at what can be worked now, a mark on the ground, the
 	eq(prompt, false) eq(task, false) eq(next(HOST.marker), nil)
 end)
 
+-- The word that it is over can be lost (the resource restarted meanwhile): the text stayed on the screen, far away.
+case("a robbery the server says no more of, or left far behind: off the screen", function()
+	local s = { id = -5, label = "Shop", text = "Take the money", left = 0, count = 0, spots = {}, zone = { x = 10, y = 0, z = 10, radius = 20 } }
+	HOST.pos = { x = 10, y = 0, z = 10 }
+	for _ = 1, 4 do -- as long as it is said again
+		HOST.server("xel_robbery:state", s)
+		HOST.wait(5)
+		eq(task and task.title, "Shop", "while it lasts")
+	end
+	HOST.wait(9)
+	eq(task, false, "nothing said for 14 s")
+	HOST.server("xel_robbery:state", s)
+	HOST.wait(1.1)
+	eq(task and task.title, "Shop", "again")
+	HOST.pos = { x = 40, y = 0, z = 10 }
+	HOST.wait(1.1)
+	eq(task and task.title, "Shop", "just out: the server's to say")
+	HOST.pos = { x = 300, y = 0, z = 10 }
+	HOST.wait(1.1)
+	eq(task, false, "far away")
+end)
+
 case("the alarm on the police's map, until it is over", function()
 	HOST.server("xel_robbery:alerts", { { x = 10, y = 0, z = 10, label = "Hold-up", seconds = 5 } })
 	HOST.wait(1.1)

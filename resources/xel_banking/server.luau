@@ -137,10 +137,11 @@ local function transfer(player, place)
 	end
 end
 
-local function history(player)
-	local list, reason = player:getTransactions("bank", Config.history)
+-- Their last movements as they read them, newest first: {label, description, right}. Or nil and why.
+local function movements(player, most: number)
+	local list, reason = player:getTransactions("bank", most)
 	if not list then
-		return player:notify(why(reason), "error")
+		return nil, reason
 	end
 	local words = mine.movements or {}
 	local items = {}
@@ -150,6 +151,23 @@ local function history(player)
 			description = os.date(Config.dateFormat, m.at),
 			right = (m.delta > 0 and "+" or "") .. XEL.money(m.delta),
 		})
+	end
+	return items
+end
+
+-- For the app in the game's phone (phone.luau): as many as its list has rows. Their own only, and nothing they send is read.
+local ROWS = 11
+XEL.registerCallback("movements", function(player)
+	if not Config.phoneApp or not XEL.cooldown(player.source, "phone", 1) then
+		return nil
+	end
+	return (movements(player, math.min(ROWS, Config.history)))
+end)
+
+local function history(player)
+	local items, reason = movements(player, Config.history)
+	if not items then
+		return player:notify(why(reason), "error")
 	end
 	if #items == 0 then
 		items[1] = { label = say("noMovements"), disabled = true }

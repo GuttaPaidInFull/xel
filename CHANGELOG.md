@@ -6,6 +6,15 @@
   taken off as before, and its price comes back.
   The server keeps the balance; what the game gives by itself is never added
   ([`money`](docs/xel_core/configuration/main.md#money)). It needs FasterMP's `wallet` resource, which a server with `empty_world` has to add; the console says so when it is missing.
+- `xel_banking`: an app in the game's own phone, with the balance, the identifier others send money to and the last movements
+  ([`phoneApp`](docs/addons/xel_banking.md#an-app-in-the-games-phone)). To read only.
+  With `empty_world` on, it needs `block_phone = false` in `server.toml`.
+  The phone's own Contacts app is taken off (`phoneHide`): opened on a server, it crashes the player's game.
+- `xel_character`: 198 more hairstyles, from the game's own barber shops: 114 for men and 84 for women, on the character screen and at
+  the barber's. They have no picture yet: an icon stands in for it.
+- `xel_robbery`: with `native.money` on, what is taken in the game's own robberies is paid straight to the dirty money account (`native.pay = "dirty"`).
+  `"item"` pays it in marked bills, as before. In the game's banks it is marked bills (`native.payBank`), as the game itself calls them.
+- Fixed, `xel_robbery`: the text of a robbery could stay on the screen after it, far from the shop, when the word that ended it was lost.
 - `xel_landmarks`: a shop put down with `/place` is no longer on the map twice: the blip of the city's own one is left out while its shows.
 - `blips.max` may go past 100, for a server with the city's shops all over the map: up to `map_marks_per_resource` in `server.toml`
   ([`blips`](docs/xel_core/configuration/main.md#blips)). Until now only the nearest ones showed, and the other side of the map was empty.
