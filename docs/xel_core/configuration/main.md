@@ -213,7 +213,7 @@ Avoid those the platform uses: `T`, `F3`, `F8`, `F9`, `F11` and the key under Es
 | `blips.enabled` | boolean | `true` | The places near the player are marked on the map. [Blips](../blips.md#blips-made-in-game) made in `/admin` show either way |
 | `blips.style` | string | `"icon"` | `"icon"`: the game's own [icon](../blips.md) for each kind of place (a plain point on build 192). `"dot"`: always a plain point. `"race"`: the race flag, with a ring on the ground. Blips made in `/admin` always show their icon |
 | `blips.listed` | boolean | `true` | The 12 nearest marks, places or blips, also have a row in the list beside the game's map, from where a player goes to them. After build 194 of FasterMP |
-| `blips.max` | number | `70` | How many places are on the map: the nearest ones. Blips made in `/admin` come first, then these; 100 at most in all. Fewer when the platform takes fewer: 20 before build 194 |
+| `blips.max` | number | `70` | How many places are on the map: the nearest ones. Blips made in `/admin` come first, then these; 100 at most in all, or `map_marks_per_resource` in `server.toml`. Fewer when the platform takes fewer: 20 before build 194 |
 
 FasterMP takes 100 marks on the map from each resource, 500 from all together. `xel_core`'s 100 hold the staff's
 blips and the places: 70 places leave room for 30 blips before the farthest places are cut. XEL's other resources

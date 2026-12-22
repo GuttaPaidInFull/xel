@@ -129,12 +129,13 @@ on("tick", function()
 	end
 end)
 
--- FasterMP takes 100 marks from each resource (500 from all together; 20 on older builds): those only for
+-- FasterMP takes 100 marks from each resource, or what server.toml says (500 from all together; 20 on older builds): those only for
 -- the map (the staff's blips) all go in, then the nearest places, `blips.max` of them, so that the
 -- other resources keep room for theirs.
 -- style "icon": each kind of place has the game's own icon, where the platform lets
 -- scripts choose one (it doesn't yet on build 192: a plain point then).
-local shown, icons, most = "", true, 100 -- most: the marks one resource may have
+local SURE = 100 -- the marks one resource may have, unless server.toml says more (map_marks_per_resource)
+local shown, icons, most = "", true, math.huge
 
 -- The colours of the game's own marks. FasterMP has one list for what stands on a pin and one for the
 -- small pictures without: those are all black until they get a colour. An older FasterMP reads neither.
@@ -379,8 +380,12 @@ function draw_blips()
 	local key = table.concat(ids, "|")
 	if key ~= shown or Places.redraw then
 		shown, Places.redraw = key, false
-		-- An older game raises for more than 20: the first 20 then (the staff's blips, then the nearest places).
 		local ok = pcall(map.marks, marks)
+		if not ok and most > SURE and #marks > SURE then
+			most, Places.redraw = SURE, true
+			return draw_blips()
+		end
+		-- An older game raises for more than 20: the first 20 then (the staff's blips, then the nearest places).
 		if not ok and #marks > 20 then
 			ok = pcall(map.marks, table.move(marks, 1, 20, 1, {}))
 		end
