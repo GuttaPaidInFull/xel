@@ -2,6 +2,8 @@
 -- Who looks like what. The look is kept with the character, as hashes of this server's own list:
 -- what a player's game sends is read through Pieces.checked and never worn as it came.
 
+Pieces.street = Config.street == true
+
 local able = {} -- player number -> their game can make faces; nil: not heard yet
 local choosing = {} -- player number -> {citizenid, prices: in a shop, what a new piece of each part it sells costs, reason: for the bank}
 
@@ -129,6 +131,7 @@ local function open(player, fresh: boolean, prices, reason: string?): (boolean, 
 		leave = not fresh and say("leave") or nil,
 		prices = prices,
 		drop = Config.drop,
+		street = Pieces.street,
 	})
 	return true
 end
@@ -204,10 +207,12 @@ provide("face", function(sex, face)
 	return nil
 end)
 
--- For the core: what a character kept with `look` is made of. Nil for a body that isn't ours.
+-- For the core: what a character kept with `look` is made of. Nil for a body that isn't ours. Without what only the street
+-- people have: the core brings nobody, and a piece refused once is refused until the game is closed. Their own game puts it
+-- on right after.
 provide("pieces", function(sex, model, look)
 	sex = sex == "f" and "f" or "m"
-	return same_model(model, Pieces.model(sex)) and Pieces.list(sex, Pieces.checked(sex, look, Config.drop)) or nil
+	return same_model(model, Pieces.model(sex)) and Pieces.list(sex, Pieces.without(sex, Pieces.checked(sex, look, Config.drop))) or nil
 end)
 
 -- For a clothes shop: `call("xel_character", "shop", source, {top = 35, ...})`. Nil for someone this

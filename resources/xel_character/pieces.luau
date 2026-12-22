@@ -28,7 +28,7 @@ local LIGHT = {
 }
 -- Jackets that take the place of a one-piece: worn together, nothing is left of it. One or the other.
 local ALONE = {}
-for hash in ("2a91a8d5 1d4a0e4a 2b98aae7 72a6b902 47656280 8e427039 1d030db8 7a57edec"):gmatch("%x+") do
+for hash in ("2a91a8d5 1d4a0e4a 2b98aae7 72a6b902 47656280 8e427039 1d030db8 7a57edec 123e172c 1a84ab75 b8865000 2fa16b45"):gmatch("%x+") do
 	ALONE[hash] = true
 end
 -- What is bought in a clothes shop.
@@ -89,6 +89,53 @@ for sex, one in Looks do
 	end
 end
 
+-- What only one of the game's street people has (street_m.luau, street_f.luau): offered when `Pieces.street` is on,
+-- which the server says. Worn already, a piece is known either way. Its text is searched as it is: reading them all
+-- into tables would take a slow computer too long.
+Pieces.street = false
+local people = {} -- sex -> the models of who has them, in their order
+
+-- Where a piece is in the text of its part. A state is written the same way, after a ":".
+local function find_street(sex: string, part: string, hash: any): (number?, string)
+	local text = type(Street) == "table" and Street[sex] and Street[sex][part]
+	if part == "donors" or type(text) ~= "string" or type(hash) ~= "string" or not hash:match("^%x%x%x%x%x%x%x%x$") then
+		return nil, ""
+	end
+	local at = text:find(hash, 1, true)
+	while at and text:sub(at - 1, at - 1) == ":" do
+		at = text:find(hash, at + 8, true)
+	end
+	return at, text
+end
+
+-- The model of who has this piece; nil for one everybody has.
+function Pieces.donor(sex: string, part: string, hash: string): string?
+	local at, text = nil, ""
+	if known[sex][part] and not known[sex][part][hash] then
+		at, text = find_street(sex, part, hash)
+	end
+	if not at then
+		return nil
+	end
+	if not people[sex] then
+		people[sex] = Street[sex].donors:split("\n")
+	end
+	-- The last one named before it. A line starts with one, and is never this long.
+	return people[sex][tonumber(text:sub(math.max(1, at - 1000), at):match(".*@(%d+)"))]
+end
+
+-- Who has to be there for this look to be made.
+function Pieces.donors(sex: string, look): { string }
+	local out = {}
+	for _, part in Pieces.garments do
+		local donor = look[part] and not (look.dress and (part == "top" or part == "legs")) and Pieces.donor(sex, part, look[part])
+		if donor and not table.find(out, donor) then
+			table.insert(out, donor)
+		end
+	end
+	return out
+end
+
 function Pieces.model(sex: string): string
 	return Looks[sex].model
 end
@@ -129,7 +176,7 @@ function Pieces.checked(sex: string, look, drop, last: string?)
 		out.skin = heads[sex][look.face][7]
 	end
 	for part, list in known[sex] do
-		if ok(look[part]) and list[look[part]] then
+		if ok(look[part]) and (list[look[part]] or Pieces.street and find_street(sex, part, look[part])) then
 			out[part] = look[part]
 		elseif Pieces.optional(part) then
 			out[part] = nil
@@ -137,6 +184,19 @@ function Pieces.checked(sex: string, look, drop, last: string?)
 	end
 	if out.dress and ALONE[out.jacket or ""] then
 		out[last == "dress" and "jacket" or "dress"] = nil
+	end
+	return out
+end
+
+-- The same person without the pieces of these people, or of any with nil. Still dressed.
+function Pieces.without(sex: string, look, gone: { [string]: boolean }?)
+	local out, first = table.clone(look), nil
+	for _, part in Pieces.garments do
+		local donor = look[part] and Pieces.donor(sex, part, look[part])
+		if donor and (not gone or gone[donor]) then
+			first = first or Pieces.first(sex)
+			out[part] = first[part]
+		end
 	end
 	return out
 end
@@ -161,11 +221,15 @@ end
 function Pieces.list(sex: string, look): { string }
 	local one, f = Looks[sex], heads[sex][look.face]
 	local out, have = {}, {}
-	local add = function(hash)
+	local add = function(hash, part: string?)
 		if hash and not have[hash] then
 			have[hash] = true
 			-- Some pieces are worn one way or another, tucked in or out, and have no plain state.
 			local state = one.states[hash]
+			if not state and part and known[sex][part] and not known[sex][part][hash] then
+				local at, text = find_street(sex, part, hash)
+				state = at and text:match("^:(%x+)", at + 8)
+			end
 			table.insert(out, state and `{hash}:{state}` or hash)
 		end
 	end
@@ -182,15 +246,15 @@ function Pieces.list(sex: string, look): { string }
 		-- A dress takes the place of a top and trousers, which are kept for when it comes off.
 		local under = look.dress and (part == "top" or part == "legs")
 		if part ~= "face" and not under and not (part == "beardcolor" and not look.beard) then
-			add(hash)
+			add(hash, part)
 		end
 	end
 	return out
 end
 
 -- The choices of these parts, for the page. A message to a page has a limit (32 KiB), so they go in
--- several: {part = text}, one choice after the other with "|" between. A choice is its hashes, then
--- ";colour" or ";;tag"; nothing for one nobody may choose, so that the others keep their picture.
+-- several: {part = text}, one choice after the other with "|" between; a part may go on in the next one. A choice is
+-- its hashes, then ";colour" or ";;tag"; nothing for one nobody may choose, so that the others keep their picture.
 local FULL = 24000
 function Pieces.stock(sex: string, parts: { string }, drop): { { [string]: string } }
 	local out, now, size = {}, {}, 0
@@ -209,14 +273,26 @@ function Pieces.stock(sex: string, parts: { string }, drop): { { [string]: strin
 				table.insert(texts, `{hash};{option[2]}`)
 			end
 		end
-		local text = table.concat(texts, "|")
-		if size > 0 and size + #text > FULL then
-			table.insert(out, now)
-			now, size = {}, 0
+		-- The street people's come after them, without who has them.
+		local street = Pieces.street and type(Street) == "table" and Street[sex][part] or ""
+		for line in street:gmatch("[^\n]+") do
+			local text = line:gsub("@%d+ ", ""):gsub(":%x+", "")
+			table.insert(texts, drop and drop[text:sub(1, 8)] and "" or text)
 		end
-		if #texts > 0 then
-			now[part] = text
-			size += #text + 24
+		local from, long = 1, 24
+		for i, text in texts do
+			if size + long + #text > FULL and size + long > 24 then
+				if i > from then
+					now[part] = table.concat(texts, "|", from, i - 1)
+				end
+				table.insert(out, now)
+				now, size, from, long = {}, 0, i, 24
+			end
+			long += #text + 1
+		end
+		if #texts >= from then
+			now[part] = table.concat(texts, "|", from)
+			size += long
 		end
 	end
 	if size > 0 then

@@ -2,7 +2,7 @@
 // Every resource together, as on an evening of play: an admin puts the map
 // together, people buy, sell, work, get hurt. `node tests/evening.test.mjs [part of a name]`
 import { Server, test, finish, until, sleep, root } from './harness.mjs';
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const ALL = ['xel_core', 'xel_chat', 'xel_banking', 'xel_garage', 'xel_shops', 'xel_society', 'xel_jobs', 'xel_emotes', 'xel_clothing', 'xel_character', 'xel_id', 'xel_radio', 'xel_report', 'xel_keys', 'xel_repair', 'xel_fuel', 'xel_fishing', 'xel_grow', 'xel_delivery', 'xel_bills', 'xel_jail', 'xel_taxi', 'xel_rope', 'xel_ads', 'xel_dice', 'xel_template', 'xel_loading'];
@@ -595,6 +595,43 @@ await test('a face of one\'s own: chosen once, checked by the server, worn again
   const worn = (await eve.next('xel_character:wear', () => true, 5000, from)).args;
   if (worn[0] !== 'f' || worn[1].face !== kept.face) throw new Error(JSON.stringify(worn));
   await eve.leave();
+});
+
+await test('clothes only one of the street people has: taken when the owner says so, never sent to the core, gone when it is off again', async () => {
+  const [, tops] = readFileSync(join(root, 'resources/xel_character/street_f.luau'), 'utf8').match(/\ttop = \[\[\n([\s\S]*?)\]\]/);
+  const piece = tops.match(/@[1-9]\d* ([0-9a-f]{8})/)[1], file = join(s.dir, 'resources/xel_character/config.luau');
+  const setting = async on => {
+    writeFileSync(file, readFileSync(file, 'utf8').replace(/\tstreet = \w+,/, `\tstreet = ${on},`));
+    await s.run('restart xel_character'); await sleep(1500);
+  };
+  const fay = await s.join('fay', at.bank);
+  await fay.hello(); await fay.create('Fay', 'Reed', { sex: 'f', model: 'face' });
+  let from;
+  const face = async () => {
+    from = fay.events.length; fay.emit('xel_character:hello', true); await sleep(1200);
+    if (!fay.events.slice(from).some(e => e.name === 'xel_character:open')) await s.run('face ' + fay.id);
+    const o = (await fay.next('xel_character:open', () => true, 5000, from)).args[0]; await sleep(1100); from = fay.events.length; return o;
+  };
+  const done = async look => { fay.emit('xel_character:done', look); return (await fay.next('xel_character:close', l => l[1], 5000, from)).args[1]; };
+  const off = await face();
+  if (off.street !== false) throw new Error('on by default');
+  const usual = off.look.top;
+  if ((await done({ ...off.look, top: piece })).top !== usual) throw new Error('taken while it is off');
+  await setting(true);
+  const on = await face();
+  if (on.street !== true || (await done({ ...on.look, top: piece })).top !== piece) throw new Error('not taken');
+  await until('it is kept', () => fay.data.metadata.look?.top === piece);
+  // What the core makes them from, in the list of characters: a whole person, without what it can't show.
+  fay.say('/logout'); await until('the list', () => fay.characters && !fay.data);
+  const { pieces } = fay.characters.list[0];
+  if (pieces.some(p => p.startsWith(piece)) || !pieces.some(p => p.startsWith(usual))) throw new Error('what the core makes: ' + pieces);
+  await sleep(1100); from = fay.events.length;
+  await fay.select(); fay.emit('xel_character:hello', true);
+  if ((await fay.next('xel_character:wear', () => true, 5000, from)).args[1].top !== piece) throw new Error('not worn after coming back');
+  await setting(false);
+  from = fay.events.length; fay.emit('xel_character:hello', true);
+  if ((await fay.next('xel_character:wear', () => true, 5000, from)).args[1].top !== usual) throw new Error('bare, or still worn, once it is off');
+  await fay.leave();
 });
 
 await test('a boss sees the company money, and a call to 911 reaches its caller on duty', async () => {

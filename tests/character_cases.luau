@@ -37,8 +37,10 @@ test("every choice gets there, in its place", function()
 		local got = {}
 		for _, parts in Pieces.stock(sex, names(sex)) do
 			for part, text in parts do
-				assert(not got[part], part .. " twice")
-				got[part] = text:split("|")
+				got[part] = got[part] or {} -- a part may come in several messages
+				for _, choice in text:split("|") do
+					table.insert(got[part], choice)
+				end
 			end
 		end
 		for part, list in Looks[sex].parts do
@@ -123,6 +125,111 @@ test("nothing over the hair while it is chosen, and nothing lost", function()
 	look.hat, look.glasses = Pieces.hash(Looks.m.parts.hat[1]), Pieces.hash(Looks.m.parts.glasses[1])
 	local bare = Pieces.bare(look)
 	assert(bare.hat == nil and bare.glasses == nil and bare.top == look.top and look.hat, "not bare")
+end)
+
+-- Every piece of the street people: sex, part, hash, state, model.
+local function street(fn)
+	for _, sex in { "m", "f" } do
+		local people = Street[sex].donors:split("\n")
+		for part, text in Street[sex] do
+			for line in part ~= "donors" and text:gmatch("[^\n]+") or function() end do
+				local donor = nil
+				for word in line:gmatch("%S+") do
+					if word:sub(1, 1) == "@" then
+						donor = people[tonumber(word:sub(2))]
+					else
+						fn(sex, part, word:sub(1, 8), word:sub(10), donor)
+					end
+				end
+			end
+		end
+	end
+end
+
+test("the street people's clothes: off unless the owner says so, and then each with who has it", function()
+	local n, everybody, seen = 0, {}, {}
+	for _, sex in { "m", "f" } do
+		for part, list in Looks[sex].parts do
+			for _, option in list do
+				for hash in (type(option) == "table" and option[1] or option):gmatch("%x+") do
+					everybody[hash] = true
+				end
+			end
+		end
+	end
+	street(function(sex, part, hash, state, donor)
+		n += 1
+		assert(#hash == 8 and (state == "" or #state == 8) and (donor == nil or #donor == 16), hash)
+		assert(not everybody[hash] and not seen[hash], hash .. " twice")
+		assert(table.find(Pieces.garments, part) and Looks[sex].parts[part], part)
+		seen[hash] = true
+		if n % 7 == 0 then -- all of them would take a minute
+			Pieces.street = false
+			assert(Pieces.checked(sex, { [part] = hash })[part] ~= hash, "taken while off")
+			Pieces.street = true
+			local look = Pieces.checked(sex, { [part] = hash })
+			assert(look[part] == hash and Pieces.donor(sex, part, hash) == donor, part .. hash)
+			assert(Pieces.donors(sex, look)[1] == donor, "who has to be there")
+			assert(table.find(Pieces.list(sex, look), state ~= "" and `{hash}:{state}` or hash), "not in the list")
+			assert(#Pieces.donors(sex, Pieces.without(sex, look)) == 0, "still needs somebody")
+		end
+	end)
+	Pieces.street = false
+	assert(n > 10000, `{n} pieces`)
+end)
+
+test("without them, or without one who didn't come, everybody is whole and dressed", function()
+	Pieces.street = true
+	local some = {}
+	street(function(sex, part, hash, _, donor)
+		some[sex] = some[sex] or {}
+		if donor and part ~= "dress" then
+			some[sex][part] = some[sex][part] or hash
+		end
+	end)
+	for _, sex in { "m", "f" } do
+		local look = Pieces.checked(sex, some[sex])
+		look.hair = Pieces.first(sex).hair
+		local need = Pieces.donors(sex, look)
+		assert(#need > 1 and #need <= 15, `{#need} people`)
+		local bare = Pieces.without(sex, look)
+		for _, part in { "top", "legs", "shoes" } do
+			assert(bare[part] == Pieces.first(sex)[part], "no " .. part)
+		end
+		assert(not bare.jacket and not bare.hat and bare.hair == look.hair, "too much or too little left")
+		local one = Pieces.without(sex, look, { [need[1]] = true })
+		assert(one[Pieces.garments[1]] ~= look[Pieces.garments[1]] and #Pieces.donors(sex, one) == #need - 1, "not only theirs")
+	end
+	Pieces.street = false
+	-- Kept from when it was on: the server reads it like anything it doesn't know.
+	assert(Pieces.checked("m", some.m).top == Pieces.first("m").top, "a look from before")
+	-- At work the clothes stay off.
+	assert(Pieces.without("m", Pieces.uniform(some.m, { "24323a74" })).top == nil, "a top under the uniform")
+end)
+
+test("they come after the others, in messages of the right size, without who has them", function()
+	Pieces.street = true
+	for _, sex in { "m", "f" } do
+		local got, now = {}, os.clock()
+		local messages = Pieces.stock(sex, names(sex))
+		local took = os.clock() - now
+		for _, parts in messages do
+			local size = 0
+			for part, text in parts do
+				size += #part + #text + 8
+				got[part] = got[part] and got[part] .. "|" .. text or text
+			end
+			assert(size < 32 * 1024 - 512, `{size} bytes`)
+		end
+		local last, count = got.top:split("|"), 0
+		assert(#last > #Looks[sex].parts.top and last[#Looks[sex].parts.top]:sub(1, 8) == Pieces.hash(Looks[sex].parts.top[#Looks[sex].parts.top]), "not after them")
+		for _, line in Street[sex].top:split("\n") do
+			count += line ~= "" and 1 or 0
+		end
+		assert(#last == #Looks[sex].parts.top + count and not got.top:find("[@:]"), "not all, or with who has them")
+		assert(took < 0.05, `{took} s`) -- the game stops a script after a tenth
+	end
+	Pieces.street = false
 end)
 
 HOST.print(`\n{passed} passed, {failed} failed`)

@@ -36,6 +36,28 @@ Weight, muscle, shoulders, chest, belly, arms, forearms, bottom, thighs and calv
 
 Someone with a face of their own who goes to a [clothes shop](xel_clothing.md) gets this screen, with the clothes and extras only. The prices are the shop's, and what is new is paid at the end. Who leaves without paying has their own clothes back.
 
+## Clothes of the street people
+
+The usual clothes are those every game can show on anybody. About 15,000 more exist, but each belongs to one of the people of the street, and the game knows it only while that person is near. With `street = true` they are in the same tabs, after the others, and in the clothes shop at the same prices.
+
+What to know before turning it on:
+
+- **The other players don't see them yet.** They see the character without that piece, or with something else. It takes a change in FasterMP.
+- They have no picture yet: an icon stands in for it. More than 1,200 new choices, each with its colours.
+- Choosing one takes a few seconds the first time. Somebody who has it is brought near, out of sight, and goes again.
+- The game made them for one person: some show the body through them, or go badly together. The player judges.
+- Work clothes are among them, police shirts too. [`drop`](#settings) takes a piece out.
+- On coming in, the character first wears an ordinary piece in its place, and their own a few seconds later.
+- **Random** never picks one.
+- With `world.set_cops(false)`, FasterMP takes away the police a script places: clothes only the police have may then be missing.
+- Turned off again, or when nobody could be brought, an ordinary piece takes its place. Nobody is ever undressed. What was bought comes back when it is turned on again, unless the character was changed in the meantime.
+
+Underwear, lingerie, swimwear and the clothes of the story's characters are never among them. Belts, badges, holsters and bags aren't either: the screen has no part for them.
+
+::: warning Not seen in the game yet
+The pieces were tried in the game, the screen with them wasn't.
+:::
+
 ## Barbers and tattoo parlours
 
 ```text
@@ -115,6 +137,7 @@ Opens the screen for a player, or for oneself. A character with another look get
 | `uniforms.ambulance.m.pieces` | list | see the file | What a man wears on duty in the job `ambulance`, 24 pieces at most |
 | `uniforms.ambulance.f.donor` | string | `"8eb4dcf5d5e5a2d4"` | The model whose clothes these are, for a woman. Left out: every game has the pieces |
 | `uniforms.ambulance.f.pieces` | list | see the file | What a woman wears on duty in the job `ambulance`, 24 pieces at most |
+| `street` | boolean | `false` | `true`: also the [clothes of the street people](#clothes-of-the-street-people). The other players don't see them yet |
 | `drop` | table | `{}` | Pieces nobody may choose, by their hash: `{ ["c83bab95"] = true }` |
 | `Config.text` | table | | Every text players read, by language |
 
@@ -129,7 +152,7 @@ XEL.registerCommand("bearded", { playersOnly = true }, function(ctx)
 end)
 ```
 
-The pieces are in `resources/xel_character/looks.luau`.
+The pieces are in `resources/xel_character/looks.luau`, those of the street people in `street_m.luau` and `street_f.luau`.
 
 The metadata `plainClothes` is `true` for someone who took their uniform off.
 
