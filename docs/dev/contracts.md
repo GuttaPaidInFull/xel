@@ -100,6 +100,11 @@ milliseconds (10000 at most), and the list waits out of sight until it is there;
 accent}`, `joined` true once the world was in sight since joining (the character list in its scene, or the character
 where they play).
 
+In the player's game, `call("xel_core", "inventoryScreen", name)` says that the resource `name` draws the inventory, for 3
+seconds. `xel:client:inventory` then goes to it with `call(name, "showInventory", view)`, and comes to the core's own page if
+that doesn't answer `true`. `inventoryAct` brings back what the player did, and `call(name, "closeInventory")` takes its page off.
+See [an inventory of your own look](../xel_core/client/functions.md#an-inventory-of-your-own-look).
+
 ## 4. The player mirror
 
 ```

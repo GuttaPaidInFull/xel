@@ -62,6 +62,8 @@
   another from a higher grade. It is kept through restarts; `/uniform <job> [grade] off` forgets it.
 - Fixed: with two items of the same weapon in the pockets, both were marked as out when one was taken out. Only the
   one used is now (else the first).
+- Another resource can draw the inventory: `call("xel_core", "inventoryScreen", "my_inventory")` in the player's game.
+  What is in it, and every rule about it, stays XEL's. When that resource stops, XEL's own inventory is back by itself.
 
 ## 1.1.1 - 2026-12-22
 
