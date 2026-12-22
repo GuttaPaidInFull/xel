@@ -200,10 +200,10 @@ local function catalogue(sex: string, words, prices)
 	local tabs, names, sheets = {}, {}, type(Sheets) == "table" and Sheets[sex] or {}
 	for _, tab in Pieces.tabs do
 		local parts = {}
-		for _, part in (not tab.only or tab.only == sex) and (not prices or tab.id == "outfit" or tab.id == "extras") and tab.parts or {} do
-			if part == "face" or Looks[sex].parts[part] then
+		for _, part in (not tab.only or tab.only == sex) and tab.parts or {} do
+			if (not prices or prices[part]) and (part == "face" or Looks[sex].parts[part]) then
 				table.insert(names, part)
-				table.insert(parts, { id = part, label = words[part], kind = Pieces.kind[part] or "tiles", none = Pieces.optional(part), focus = Pieces.low[part] and "body" or nil, side = Pieces.side[part], price = prices and (prices[part] or 0) or nil, sheet = sheets[part] })
+				table.insert(parts, { id = part, label = words[part], kind = Pieces.kind[part] or "tiles", none = Pieces.optional(part), focus = Pieces.low[part] and "body" or nil, side = Pieces.side[part], price = prices and prices[part] or nil, sheet = sheets[part] })
 			end
 		end
 		if #parts > 0 then

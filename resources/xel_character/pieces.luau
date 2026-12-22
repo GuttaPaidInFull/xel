@@ -33,6 +33,10 @@ for hash in ("2a91a8d5 1d4a0e4a 2b98aae7 72a6b902 47656280 8e427039 1d030db8 7a5
 end
 -- What is bought in a clothes shop.
 Pieces.garments = { "top", "jacket", "dress", "legs", "socks", "shoes", "gloves", "hat", "glasses", "mask", "neck", "piercing", "watch", "bracelet", "ring" }
+-- Whether a shop can sell it: anything but the head and its skin, which are who they are.
+function Pieces.part(part: string): boolean
+	return part ~= "face" and part ~= "skin" and (Looks.m.parts[part] ~= nil or Looks.f.parts[part] ~= nil)
+end
 -- Seen on the hands, not on the head.
 Pieces.low = { watch = true, bracelet = true, ring = true, nails = true, toenails = true }
 Pieces.kind = { skin = "tones", haircolor = "tones", browscolor = "tones", beardcolor = "tones", weight = "steps", muscle = "steps" }

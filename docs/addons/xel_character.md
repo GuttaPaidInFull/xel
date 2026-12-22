@@ -35,6 +35,19 @@ Weight, muscle, shoulders, chest, belly, arms, forearms, bottom, thighs and calv
 
 Someone with a face of their own who goes to a [clothes shop](xel_clothing.md) gets this screen, with the clothes and extras only. The prices are the shop's, and what is new is paid at the end. Who leaves without paying has their own clothes back.
 
+## Barbers and tattoo parlours
+
+```text
+/place add barber main
+/place add tattoo main
+```
+
+The same screen, with only what they change: hair, eyebrows, beard, make-up and nails at a barber's, tattoos at a parlour. One tries everything on, and pays at the end for what is new. Taking something off is free. Who leaves without paying is as they were.
+
+Only someone with a face of their own can use them. The others are told so.
+
+The prices are in `Config.shops`, one for each part. A part without a price isn't offered.
+
 ## Where it happens
 
 Where the character stands: for a new one, the place of a first arrival, set with [`/setspawn`](../xel_core/commands.md#setspawn). Pick an open spot, with three metres free in front of the player for the camera.
@@ -60,6 +73,27 @@ Opens the screen for a player, or for oneself. A character with another look get
 | `locale` | string | `nil` | `nil`: the language of `xel_core`. Or one of `Config.text` |
 | `onCreate` | boolean | `true` | The screen opens for a new character. `false`: only staff open it |
 | `everyone` | boolean | `false` | `true`: everyone makes their own face. New characters can't choose a ready-made look, and one that has one comes to this screen the next time it plays, once |
+| `shops.barber.hair` | number | `40` | Hair, each new one. `0`: free. Left out: not offered |
+| `shops.barber.haircolor` | number | `30` | Hair colour, each new one. `0`: free. Left out: not offered |
+| `shops.barber.brows` | number | `10` | Eyebrows, each new one. `0`: free. Left out: not offered |
+| `shops.barber.browscolor` | number | `10` | Eyebrow colour, each new one. `0`: free. Left out: not offered |
+| `shops.barber.beard` | number | `20` | Beard, each new one. `0`: free. Left out: not offered |
+| `shops.barber.beardcolor` | number | `15` | Beard colour, each new one. `0`: free. Left out: not offered |
+| `shops.barber.lips` | number | `15` | Lips, each new one. `0`: free. Left out: not offered |
+| `shops.barber.liner` | number | `15` | Eyeliner, each new one. `0`: free. Left out: not offered |
+| `shops.barber.shadow` | number | `15` | Eyeshadow, each new one. `0`: free. Left out: not offered |
+| `shops.barber.blush` | number | `15` | Blush, each new one. `0`: free. Left out: not offered |
+| `shops.barber.nails` | number | `25` | Nails, each new one. `0`: free. Left out: not offered |
+| `shops.barber.toenails` | number | `25` | Toenails, each new one. `0`: free. Left out: not offered |
+| `shops.tattoo.tattooneck` | number | `250` | Neck, each new one. `0`: free. Left out: not offered |
+| `shops.tattoo.tattooleft` | number | `300` | Left arm, each new one. `0`: free. Left out: not offered |
+| `shops.tattoo.tattooright` | number | `300` | Right arm, each new one. `0`: free. Left out: not offered |
+| `shops.tattoo.tattoohandl` | number | `150` | Left hand, each new one. `0`: free. Left out: not offered |
+| `shops.tattoo.tattoohandr` | number | `150` | Right hand, each new one. `0`: free. Left out: not offered |
+| `shops.tattoo.tattoochest` | number | `400` | Chest, each new one. `0`: free. Left out: not offered |
+| `shops.tattoo.tattooback` | number | `500` | Back, each new one. `0`: free. Left out: not offered |
+| `shops.tattoo.tattoolegl` | number | `300` | Left leg, each new one. `0`: free. Left out: not offered |
+| `shops.tattoo.tattoolegr` | number | `300` | Right leg, each new one. `0`: free. Left out: not offered |
 | `drop` | table | `{}` | Pieces nobody may choose, by their hash: `{ ["c83bab95"] = true }` |
 | `Config.text` | table | | Every text players read, by language |
 
