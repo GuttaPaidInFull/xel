@@ -21,6 +21,16 @@ Config = {
 			tattoolegl = 300, tattoolegr = 300 },
 	},
 
+	-- What people wear on duty, by job (xel_core/config/jobs.luau), man and woman: the part of the outfit and its piece, "hash" or
+	-- "hash:state". It takes the place of their top, jacket, one-piece, trousers, shoes, gloves and hat; what it leaves out of
+	-- top, trousers and shoes stays their own. Their own clothes are back off duty. {}: no uniforms.
+	uniforms = {
+		police = {
+			m = { top = "24323a74", legs = "7714ce5e", shoes = "e928138c", belt = "03b49e0f" },
+			f = { top = "91e61f50", legs = "70f67eb2", shoes = "1d5192cc", belt = "31b30392", vest = "cba8f54a" },
+		},
+	},
+
 	drop = {}, -- pieces nobody may choose, by their hash: { ["c83bab95"] = true }
 }
 
@@ -35,6 +45,7 @@ Config.text = {
 		extras = "Extras", hat = "Hat", glasses = "Glasses", mask = "Mask", neck = "Necklace", piercing = "Piercing", watch = "Watch", bracelet = "Bracelet", ring = "Ring", nails = "Nails", toenails = "Toenails",
 		barber = "Barber", barberPrompt = "Have your hair done", barberBought = "Barber",
 		tattoo = "Tattoo parlour", tattooPrompt = "Get a tattoo", tattooBought = "Tattoos",
+		uniform = "Put the uniform on or take it off", uniformOn = "In uniform.", uniformOff = "In your own clothes.",
 		notOurs = "They can only do this for someone with a face of their own. Choose Change look in the list of characters.",
 		page = {},
 	},
@@ -48,6 +59,7 @@ Config.text = {
 		extras = "Accessoires", hat = "Chapeau", glasses = "Lunettes", mask = "Masque", neck = "Collier", piercing = "Piercing", watch = "Montre", bracelet = "Bracelet", ring = "Bague", nails = "Ongles", toenails = "Ongles des pieds",
 		barber = "Coiffeur", barberPrompt = "Se faire coiffer", barberBought = "Coiffeur",
 		tattoo = "Salon de tatouage", tattooPrompt = "Se faire tatouer", tattooBought = "Tatouages",
+		uniform = "Mettre ou enlever l'uniforme", uniformOn = "En uniforme.", uniformOff = "Dans tes propres habits.",
 		notOurs = "Il faut un visage à toi pour ça. Choisis Changer d'apparence dans la liste des personnages.",
 		page = {
 			all = "Tous", none = "Aucun", undo = "Annuler", random = "Au hasard", before = "Avant", turn = "Tourner", zoom = "Zoomer", drag = "Glisser", wheel = "Molette",

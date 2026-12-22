@@ -561,6 +561,23 @@ await test('a face of one\'s own: chosen once, checked by the server, worn again
   const again = await done({ ...shaved, hair: kept.hair });
   if (again.hair !== kept.hair) throw new Error('no hair');
   await until('the hair is paid, not the shave', () => wealth() === left - 40);
+  // On duty they wear the uniform over their own clothes, off duty their own: what is kept never changes.
+  const own = eve.data.metadata.look, clothes = async () => (await eve.next('xel_character:wear', () => true, 5000, from)).args[1];
+  from = eve.events.length;
+  await s.run(`setjob ${eve.id} police 0`, /job police/);
+  if (!eve.data.job.onDuty) eve.say('/duty');
+  const uniform = await clothes();
+  if (uniform.top !== '91e61f50' || uniform.belt !== '31b30392' || uniform.hair !== own.hair || uniform.jacket) throw new Error(JSON.stringify(uniform));
+  await sleep(1100);
+  from = eve.events.length; eve.ui = {}; eve.emit('xel:jobmenu'); await eve.choose('uniform');
+  if ((await clothes()).top !== own.top) throw new Error('the uniform stays on');
+  await sleep(1100);
+  from = eve.events.length; eve.ui = {}; eve.emit('xel:jobmenu'); await eve.choose('uniform');
+  if ((await clothes()).top !== '91e61f50') throw new Error('no uniform any more');
+  from = eve.events.length;
+  await s.run(`setjob ${eve.id} unemployed`, /unemployed/);
+  const after = await clothes();
+  if (after.top !== own.top || after.belt || JSON.stringify(eve.data.metadata.look) !== JSON.stringify(own)) throw new Error('the uniform was kept');
   await go(eve, 'bank');
   // Nobody asked for the screen: nothing more is taken.
   await sleep(1100);

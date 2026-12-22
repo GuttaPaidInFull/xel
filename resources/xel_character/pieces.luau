@@ -37,6 +37,17 @@ Pieces.garments = { "top", "jacket", "dress", "legs", "socks", "shoes", "gloves"
 function Pieces.part(part: string): boolean
 	return part ~= "face" and part ~= "skin" and (Looks.m.parts[part] ~= nil or Looks.f.parts[part] ~= nil)
 end
+-- The same person at work: `uniform` is {part = "hash" or "hash:state"}, over what is left of their own clothes.
+function Pieces.uniform(look, uniform)
+	local out = table.clone(look)
+	for _, part in { "jacket", "dress", "gloves", "hat" } do
+		out[part] = nil
+	end
+	for part, piece in uniform do
+		out[part] = piece
+	end
+	return out
+end
 -- Seen on the hands, not on the head.
 Pieces.low = { watch = true, bracelet = true, ring = true, nails = true, toenails = true }
 Pieces.kind = { skin = "tones", haircolor = "tones", browscolor = "tones", beardcolor = "tones", weight = "steps", muscle = "steps" }

@@ -22,12 +22,70 @@ local function ours(player): boolean
 	return same_model(player.model, Pieces.model(sex_of(player)))
 end
 
+-- What they wear at work, or nil: on duty, in a job that has one, and not taken off.
+local uniforms = {} -- job -> sex -> {part = piece}
+for job, by_sex in type(Config.uniforms) == "table" and Config.uniforms or {} do
+	uniforms[job] = {}
+	for sex, pieces in by_sex do
+		uniforms[job][sex] = {}
+		for part, piece in pieces do
+			if type(piece) == "string" and (piece:match("^%x%x%x%x%x%x%x%x$") or piece:match("^%x%x%x%x%x%x%x%x:%x%x%x%x%x%x%x%x$")) then
+				uniforms[job][sex][part] = piece
+			else
+				print(`Config.uniforms.{job}.{sex}.{part}: a piece is 8 characters, 0 to 9 and a to f`)
+			end
+		end
+	end
+end
+local function uniform_of(player)
+	local of = player.job.onDuty and uniforms[player.job.name]
+	return of and not player:getMeta("plainClothes") and of[sex_of(player)] or nil
+end
+
+local wearing = {} -- player number -> the uniform they were last given
+-- `look`: as it is kept. With the uniform over it, when there is one to wear.
+local function dressed(player, look)
+	local uniform = uniform_of(player)
+	wearing[player.source] = uniform
+	return uniform and Pieces.uniform(look, uniform) or look
+end
+
 local function wear(player)
 	local look = player:getMeta("look")
 	if player.source and look and ours(player) then
 		local sex = sex_of(player)
-		net.emit(player.source, "xel_character:wear", sex, Pieces.checked(sex, look, Config.drop))
+		net.emit(player.source, "xel_character:wear", sex, dressed(player, Pieces.checked(sex, look, Config.drop)))
 	end
+end
+
+-- On or off duty, or another job: only when that changes what they wear. Their game listens to nothing while the screen is open.
+local function change(player)
+	if player.source and not choosing[player.source] and uniform_of(player) ~= wearing[player.source] then
+		wear(player)
+	end
+end
+XEL.on("jobChanged", function(player)
+	change(player)
+end)
+
+local at_work = {}
+for job in uniforms do
+	table.insert(at_work, job)
+end
+if #at_work > 0 then
+	XEL.registerAction("uniform", {
+		label = function() return say("uniform") end,
+		jobs = at_work,
+	}, function(player)
+		if not player:getMeta("look") or not ours(player) then
+			return player:notify(say("notOurs"), "info")
+		end
+		local plain = not player:getMeta("plainClothes")
+		if player:setMeta("plainClothes", plain or nil) then
+			change(player)
+			player:notify(say(plain and "uniformOff" or "uniformOn"), "success")
+		end
+	end)
 end
 
 -- The screen goes, and whoever stands at the place they are in may be seen again.
@@ -107,7 +165,7 @@ local function keep(source, look)
 		return net.emit(source, "xel_character:note", say("failed"))
 	end
 	choosing[source] = nil
-	shut(source, sex, kept)
+	shut(source, sex, dressed(player, kept))
 	player:notify(say("saved"), "success")
 end
 net.on("xel_character:done", function(source, look)
@@ -120,6 +178,7 @@ net.on("xel_character:leave", function(source)
 	if c and player and player:getMeta("look") then
 		choosing[source] = nil
 		shut(source)
+		change(player)
 	end
 end)
 
@@ -228,11 +287,11 @@ net.on("xel_character:hello", function(source, can)
 	end
 end)
 XEL.on("playerUnloaded", function(_, _, source)
-	choosing[source] = nil
+	choosing[source], wearing[source] = nil, nil
 	shut(source)
 end)
 on("player_left", function(p)
-	able[p.id], choosing[p.id] = nil, nil
+	able[p.id], choosing[p.id], wearing[p.id] = nil, nil, nil
 end)
 
 XEL.registerCommand("face", {
