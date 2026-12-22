@@ -1,7 +1,7 @@
 /* XEL framework (https://github.com/xel-framework/xel). Copyright (c) the XEL authors. LGPL-3.0-or-later: see LICENSE. */
 // xel_robbery: a clerk held up, registers, cases, a vault, the police told, cooldowns through restarts, a fence; and
 // the ways round them. `node tests/robbery.test.mjs [part of a name]`. The test player says what it holds ({do: 'hold'}).
-import { mkdirSync, writeFileSync, appendFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync, appendFileSync } from 'node:fs';
 import { Server, Player, test, finish, until, sleep } from './harness.mjs';
 
 const PISTOL = '362c337e', BARE = '5595784f';
@@ -477,10 +477,13 @@ await test('the game\'s own robbery far from any place of ours: a store there, a
   await go(rob, AWAY);
 });
 
+// One of the city's shops, by its position in xel_robbery/shops.luau.
+const STORE = readFileSync(new URL('../resources/xel_robbery/shops.luau', import.meta.url), 'utf8').match(/\n\t\{ (-?\d+), (-?\d+) \}/).slice(1).map(Number);
+
 // Open in 1.1.0: a changed game that says "a shop is robbed here" in an empty field, step after step, was paid each time.
 await test('robberies made up in empty fields: no more than one character\'s hour, kept through a restart; nothing by default', async () => {
   const file = s.dir + '/resources/xel_robbery/config.luau';
-  appendFileSync(file, '\nConfig.native.perHour = 2500\n');
+  appendFileSync(file, '\nConfig.native.perHour = 2500\nConfig.native.elsewhere = 0\n');
   await s.run('restart xel_robbery', /xel_robbery/);
   await sleep(2500);
   const before = bills(rob) + dirty(rob);
@@ -509,6 +512,22 @@ await test('robberies made up in empty fields: no more than one character\'s hou
   await sleep(2500);
   await field(3);
   same(bills(rob) + dirty(rob) - before, 2500, 'with native.money off');
+  // Nor does the alarm ring in one field after another: once, then only at the city's shops.
+  appendFileSync(file, '\nConfig.native.elsewhere = 3600\n');
+  await s.run('restart xel_robbery', /xel_robbery/);
+  await sleep(2500);
+  await field(4);
+  const made = [3500, 3000, 10], store = [STORE[0], STORE[1], 10];
+  await go(rob, made); await sleep(2100);
+  let at = rob.events.length, copFrom = cop.events.length;
+  rob.emit('xel_robbery:site', ...made);
+  await rob.told(/worth anything/, at);
+  await go(rob, store); await sleep(2100);
+  at = rob.events.length;
+  rob.emit('xel_robbery:site', ...store);
+  await rob.told(/Hold-up: Store/, at);
+  await cop.told(/Alarm: hold-up at Store/, copFrom);
+  same(cop.notices(copFrom).filter(n => /Alarm/.test(JSON.stringify(n))).length, 1, 'alarms');
   await go(rob, AWAY);
 });
 
