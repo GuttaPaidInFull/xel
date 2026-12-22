@@ -8,6 +8,9 @@
 - `xel_garage`: a garage can have several places where vehicles appear (`north`, `north-2`, `north-3`...): the free one nearest the
   player is used. Before, only the first was, taken or not. When all are taken the vehicle comes out in front of the player
   (`whenFull = "front"`), or they are told to wait (`"refuse"`).
+- Fishers and couriers have no duty to go on any more (`duty = false` in `xel_core/config/jobs.luau`): they are always at work, with
+  no duty point and no `/duty`. Their work pays them; the salary of a deckhand and of a courier is now 50, that of someone without
+  a job, so that waiting pays nothing more. The job center no longer tells them to type `/duty`.
 
 ## 1.1.1 - 2026-12-22
 
