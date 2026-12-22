@@ -187,6 +187,7 @@ local function open(player, fresh: boolean, prices, reason: string?, work): (boo
 		ready = say(fresh and "ready" or work and "uniformKeep" or prices and "leave" or "keep"),
 		leave = not fresh and say("leave") or nil,
 		prices = prices,
+		work = work ~= nil, -- a uniform: nothing to pay, and unchanged clothes are kept too
 		drop = Config.drop,
 		street = Pieces.street,
 	})

@@ -584,7 +584,7 @@ await test('a face of one\'s own: chosen once, checked by the server, worn again
   await sleep(1100);
   const compose = async line => { from = eve.events.length; eve.say(line); const o = (await eve.next('xel_character:open', () => true, 5000, from)).args[0]; await sleep(1100); from = eve.events.length; return o; };
   const bench = await compose('/uniform mechanic 1');
-  if (bench.prices.top !== 0 || bench.prices.glasses !== undefined || bench.prices.hair !== undefined) throw new Error(JSON.stringify(bench.prices));
+  if (!bench.work || bench.prices.top !== 0 || bench.prices.glasses !== undefined || bench.prices.hair !== undefined) throw new Error(JSON.stringify(bench.prices));
   const wealthy = wealth();
   eve.emit('xel_character:done', { ...bench.look, top: second, hair: undefined, glasses: undefined });
   await eve.told(/The uniform is kept/, from);
