@@ -8,9 +8,9 @@ Pieces = {}
 Pieces.tabs = {
 	{ id = "face", icon = "face", focus = "face", parts = { "face" } },
 	{ id = "skin", icon = "skin", focus = "face", parts = { "skin" } },
-	{ id = "hair", icon = "hair", focus = "face", parts = { "hair", "haircolor", "brows", "browscolor" } },
-	{ id = "beard", icon = "beard", focus = "face", parts = { "beard", "beardcolor" } },
-	{ id = "makeup", icon = "makeup", focus = "face", parts = { "lips", "liner", "shadow", "blush" }, only = "f" },
+	{ id = "hair", icon = "hair", focus = "face", bare = true, parts = { "hair", "haircolor", "brows", "browscolor" } },
+	{ id = "beard", icon = "beard", focus = "face", bare = true, parts = { "beard", "beardcolor" } },
+	{ id = "makeup", icon = "makeup", focus = "face", bare = true, parts = { "lips", "liner", "shadow", "blush" }, only = "f" },
 	{ id = "body", icon = "body", focus = "body", light = true, parts = { "weight", "muscle", "shoulders", "chest", "lift", "belly", "arms", "forearms", "hips", "butt", "thighs", "calves" } },
 	{ id = "tattoos", icon = "tattoo", focus = "body", light = true, short = true, parts = { "tattooneck", "tattooleft", "tattooright", "tattoohandl", "tattoohandr", "tattoochest", "tattooback", "tattoolegl", "tattoolegr" } },
 	{ id = "outfit", icon = "outfit", focus = "body", parts = { "top", "jacket", "dress", "legs", "socks", "shoes", "gloves" } },
@@ -33,6 +33,10 @@ for hash in ("2a91a8d5 1d4a0e4a 2b98aae7 72a6b902 47656280 8e427039 1d030db8 7a5
 end
 -- What is bought in a clothes shop.
 Pieces.garments = { "top", "jacket", "dress", "legs", "socks", "shoes", "gloves", "hat", "glasses", "mask", "neck", "piercing", "watch", "bracelet", "ring" }
+-- Whether a shop can sell it: anything but the head and its skin, which are who they are.
+function Pieces.part(part: string): boolean
+	return part ~= "face" and part ~= "skin" and (Looks.m.parts[part] ~= nil or Looks.f.parts[part] ~= nil)
+end
 -- Seen on the hands, not on the head.
 Pieces.low = { watch = true, bracelet = true, ring = true, nails = true, toenails = true }
 Pieces.kind = { skin = "tones", haircolor = "tones", browscolor = "tones", beardcolor = "tones", weight = "steps", muscle = "steps" }
@@ -132,6 +136,13 @@ function Pieces.light(sex: string, look)
 	for _, part in { "top", "jacket", "dress", "legs", "socks", "shoes", "gloves" } do
 		out[part] = LIGHT[sex][part]
 	end
+	return out
+end
+
+-- The same person with nothing over their hair and face, while these are chosen.
+function Pieces.bare(look)
+	local out = table.clone(look)
+	out.hat, out.mask, out.glasses = nil, nil, nil
 	return out
 end
 

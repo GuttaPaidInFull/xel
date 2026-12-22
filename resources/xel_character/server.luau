@@ -3,7 +3,7 @@
 -- what a player's game sends is read through Pieces.checked and never worn as it came.
 
 local able = {} -- player number -> their game can make faces; nil: not heard yet
-local choosing = {} -- player number -> {citizenid, prices: in a shop, what a new piece of each part costs}
+local choosing = {} -- player number -> {citizenid, prices: in a shop, what a new piece of each part it sells costs, reason: for the bank}
 
 local function texts()
 	return Config.text[XEL.language(Config.locale)] or Config.text.en
@@ -30,14 +30,14 @@ local function wear(player)
 	end
 end
 
--- The screen, for a player who is in the city. `prices`: only their clothes, to buy. True, or false and why.
 -- The screen goes, and whoever stands at the place they are in may be seen again.
 local function shut(source: number, ...)
 	net.emit(source, "xel:client:alone", false)
 	net.emit(source, "xel_character:close", ...)
 end
 
-local function open(player, fresh: boolean, prices): (boolean, string?)
+-- The screen, for a player who is in the city. `prices`: only the parts it names, to buy. True, or false and why.
+local function open(player, fresh: boolean, prices, reason: string?): (boolean, string?)
 	local source = player.source
 	if not source or able[source] ~= true then
 		return false, "old"
@@ -49,7 +49,7 @@ local function open(player, fresh: boolean, prices): (boolean, string?)
 			return false, why
 		end
 	end
-	choosing[source] = { citizenid = player.citizenid, prices = prices }
+	choosing[source] = { citizenid = player.citizenid, prices = prices, reason = reason or say("bought") }
 	local words = table.clone(Config.text.en)
 	for key, text in texts() do
 		words[key] = text
@@ -77,19 +77,19 @@ local function keep(source, look)
 	local kept = Pieces.checked(sex, look, Config.drop)
 	local total, account = 0, nil
 	if c.prices then
-		-- A shop changes clothes, whatever else was sent.
+		-- A shop changes what it sells, whatever else was sent.
 		local before = Pieces.checked(sex, player:getMeta("look"), Config.drop)
 		local bought = table.clone(before)
-		for _, part in Pieces.garments do
+		for part, price in c.prices do
 			bought[part] = kept[part]
 			if kept[part] and kept[part] ~= before[part] then
-				total += c.prices[part] or 0
+				total += price
 			end
 		end
 		kept = bought
 		if total > 0 then
 			for _, name in { "cash", "bank" } do
-				if not account and player:removeMoney(name, total, say("bought")) then
+				if not account and player:removeMoney(name, total, c.reason) then
 					account = name
 				end
 			end
@@ -102,7 +102,7 @@ local function keep(source, look)
 	if not ok then
 		print(`look of {player.citizenid} not saved: {why}`)
 		if account then
-			player:addMoney(account, total, say("bought"))
+			player:addMoney(account, total, c.reason)
 		end
 		return net.emit(source, "xel_character:note", say("failed"))
 	end
@@ -151,8 +151,46 @@ provide("shop", function(source, prices)
 	if not player or not player:getMeta("look") or not ours(player) then
 		return nil
 	end
-	return (open(player, false, type(prices) == "table" and prices or {}))
+	local sold = {}
+	for _, part in Pieces.garments do
+		local price = type(prices) == "table" and tonumber(prices[part])
+		if price and price >= 0 then
+			sold[part] = price
+		end
+	end
+	return (open(player, false, sold))
 end)
+
+-- A barber and a tattoo parlour: the same screen, with what they change.
+for kind, icon in { barber = "blip_store_barber", tattoo = "blip_store_tattoo" } do
+	local prices = {}
+	for part, price in type(Config.shops) == "table" and Config.shops[kind] or {} do
+		if Pieces.part(part) and type(price) == "number" and price >= 0 then
+			prices[part] = price
+		else
+			print(`Config.shops.{kind}.{part}: not a part of the screen, or not a price`)
+		end
+	end
+	if next(prices) then
+		XEL.registerPlaceType(kind, {
+			label = function() return say(kind) end,
+			prompt = function() return say(kind .. "Prompt") end,
+			icon = icon,
+			ped = "a_f_x_kl_genshopkeeper_00", -- who stands there, where FasterMP can show them
+			radius = 2,
+			group = "shops",
+		}, function(player)
+			if able[player.source] ~= true then
+				return player:notify(say("old"), "warning")
+			elseif not player:getMeta("look") or not ours(player) then
+				return player:notify(say("notOurs"), "info")
+			end
+			if not open(player, false, prices, say(kind .. "Bought")) then
+				player:notify(say("failed"), "error")
+			end
+		end)
+	end
+end
 
 local function begin(player)
 	if not player.source or able[player.source] == nil then

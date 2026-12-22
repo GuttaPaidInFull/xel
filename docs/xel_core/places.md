@@ -111,6 +111,8 @@ name.
 | [`repair_shop`](../addons/xel_repair.md#the-workshop) | `xel_repair` | Have their vehicle repaired, by a mechanic if there is one. Mechanics open their [job sheet](../addons/xel_mechanic.md) there |
 | [`shop`](../addons/xel_shops.md#places) | `xel_shops` | Buy items |
 | [`clothing`](../addons/xel_clothing.md) | `xel_clothing` | Try clothes on and buy them |
+| [`barber`](../addons/xel_character.md#barbers-and-tattoo-parlours) | `xel_character` | Hair, beard, make-up and nails, for a price |
+| [`tattoo`](../addons/xel_character.md#barbers-and-tattoo-parlours) | `xel_character` | Tattoos, for a price |
 | [`dealership`](../addons/xel_shops.md#places) | `xel_shops` | Buy vehicles. In `/place`, under the car dealer too |
 | [`office`](../addons/xel_society.md#places) | `xel_society` | Run their company |
 | [`duty`](../addons/xel_jobs.md#places) | `xel_jobs` | Go on or off duty |

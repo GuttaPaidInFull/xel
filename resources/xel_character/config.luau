@@ -12,6 +12,15 @@ Config = {
 	-- here the next time it plays, once. false: only who chooses it.
 	everyone = false,
 
+	-- What a barber and a tattoo parlour change, and what each new piece costs (0: free). A part left out isn't offered there.
+	-- Taking off is free. Open one with /place add barber <name>, or /place add tattoo <name>.
+	shops = {
+		barber = { hair = 40, haircolor = 30, brows = 10, browscolor = 10, beard = 20, beardcolor = 15, lips = 15, liner = 15, shadow = 15, blush = 15,
+			nails = 25, toenails = 25 },
+		tattoo = { tattooneck = 250, tattooleft = 300, tattooright = 300, tattoohandl = 150, tattoohandr = 150, tattoochest = 400, tattooback = 500,
+			tattoolegl = 300, tattoolegr = 300 },
+	},
+
 	drop = {}, -- pieces nobody may choose, by their hash: { ["c83bab95"] = true }
 }
 
@@ -24,6 +33,9 @@ Config.text = {
 		tattoos = "Tattoos", tattooneck = "Neck", tattooleft = "Left arm", tattooright = "Right arm", tattoohandl = "Left hand", tattoohandr = "Right hand", tattoochest = "Chest", tattooback = "Back", tattoolegl = "Left leg", tattoolegr = "Right leg",
 		outfit = "Outfit", top = "Top", jacket = "Jacket", dress = "One-piece", legs = "Trousers", socks = "Socks", shoes = "Shoes", gloves = "Gloves",
 		extras = "Extras", hat = "Hat", glasses = "Glasses", mask = "Mask", neck = "Necklace", piercing = "Piercing", watch = "Watch", bracelet = "Bracelet", ring = "Ring", nails = "Nails", toenails = "Toenails",
+		barber = "Barber", barberPrompt = "Have your hair done", barberBought = "Barber",
+		tattoo = "Tattoo parlour", tattooPrompt = "Get a tattoo", tattooBought = "Tattoos",
+		notOurs = "They can only do this for someone with a face of their own. Choose Change look in the list of characters.",
 		page = {},
 	},
 	fr = {
@@ -34,6 +46,9 @@ Config.text = {
 		tattoos = "Tatouages", tattooneck = "Cou", tattooleft = "Bras gauche", tattooright = "Bras droit", tattoohandl = "Main gauche", tattoohandr = "Main droite", tattoochest = "Torse", tattooback = "Dos", tattoolegl = "Jambe gauche", tattoolegr = "Jambe droite",
 		outfit = "Tenue", top = "Haut", jacket = "Veste", dress = "Une pièce", legs = "Bas", socks = "Chaussettes", shoes = "Chaussures", gloves = "Gants",
 		extras = "Accessoires", hat = "Chapeau", glasses = "Lunettes", mask = "Masque", neck = "Collier", piercing = "Piercing", watch = "Montre", bracelet = "Bracelet", ring = "Bague", nails = "Ongles", toenails = "Ongles des pieds",
+		barber = "Coiffeur", barberPrompt = "Se faire coiffer", barberBought = "Coiffeur",
+		tattoo = "Salon de tatouage", tattooPrompt = "Se faire tatouer", tattooBought = "Tatouages",
+		notOurs = "Il faut un visage à toi pour ça. Choisis Changer d'apparence dans la liste des personnages.",
 		page = {
 			all = "Tous", none = "Aucun", undo = "Annuler", random = "Au hasard", before = "Avant", turn = "Tourner", zoom = "Zoomer", drag = "Glisser", wheel = "Molette",
 			shaping = "Le visage prend forme", coloring = "La couleur prend", step = "{n} sur {max}", variant = "Coloris", natural = "Naturel", less = "Moins", more = "Plus", tag_young = "Jeune", tag_adult = "Adulte", tag_old = "Âgé",

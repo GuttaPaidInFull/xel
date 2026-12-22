@@ -76,7 +76,7 @@ end
 -- Who should be standing there.
 local function wanted(e)
 	local look = e.before and e.first or e.look
-	return e.light and Pieces.light(e.sex, look) or table.clone(look)
+	return e.light and Pieces.light(e.sex, look) or e.bare and Pieces.bare(look) or table.clone(look)
 end
 
 -- They follow the choices, one at a time and always towards the last one.
@@ -200,14 +200,14 @@ local function catalogue(sex: string, words, prices)
 	local tabs, names, sheets = {}, {}, type(Sheets) == "table" and Sheets[sex] or {}
 	for _, tab in Pieces.tabs do
 		local parts = {}
-		for _, part in (not tab.only or tab.only == sex) and (not prices or tab.id == "outfit" or tab.id == "extras") and tab.parts or {} do
-			if part == "face" or Looks[sex].parts[part] then
+		for _, part in (not tab.only or tab.only == sex) and tab.parts or {} do
+			if (not prices or prices[part]) and (part == "face" or Looks[sex].parts[part]) then
 				table.insert(names, part)
-				table.insert(parts, { id = part, label = words[part], kind = Pieces.kind[part] or "tiles", none = Pieces.optional(part), focus = Pieces.low[part] and "body" or nil, side = Pieces.side[part], price = prices and (prices[part] or 0) or nil, sheet = sheets[part] })
+				table.insert(parts, { id = part, label = words[part], kind = Pieces.kind[part] or "tiles", none = Pieces.optional(part), focus = Pieces.low[part] and "body" or nil, side = Pieces.side[part], price = prices and prices[part] or nil, sheet = sheets[part] })
 			end
 		end
 		if #parts > 0 then
-			table.insert(tabs, { id = tab.id, label = words[tab.id], icon = tab.icon, focus = tab.focus, light = tab.light, short = tab.short, parts = parts })
+			table.insert(tabs, { id = tab.id, label = words[tab.id], icon = tab.icon, focus = tab.focus, light = tab.light, bare = tab.bare, short = tab.short, parts = parts })
 		end
 	end
 	return tabs, names
@@ -329,7 +329,7 @@ if can then
 	end)
 	hear("focus", function(e, data)
 		e.view, e.zoom = VIEWS[data.on] and data.on or "face", 1
-		e.light = data.light == true
+		e.light, e.bare = data.light == true, data.bare == true
 		turn_to(e, tonumber(data.side) or 0)
 		look_at_them()
 		follow()
