@@ -116,7 +116,8 @@
     return el;
   }
   const tile = (part, o) => choice(part, o, (b) => {
-    b.className = 'tile';
+    b.className = 'tile'; b.option = o;
+    if (part.common) b.addEventListener('pointerenter', () => seen(o, 80));
     // What came after the pictures were taken has none yet, nor have the gaps.
     if (part.sheet && Number.isInteger(o?.at) && o.at < (part.sheet.count ?? Infinity) && !part.sheet.gaps?.includes(o.at)) b.append(piece(part.sheet, o.at));
     else if (o?.thumb) b.append(h('img', { src: o.thumb, alt: '', loading: 'lazy', draggable: 'false', onerror: (e) => e.target.replaceWith(icon(cat.icon)) }));
@@ -124,6 +125,29 @@
     b.append(h('span', { class: 'name' }, o ? label(part, o) : t('none')));
     return b;
   });
+  // The clothes only one person of the street has (from part.common on): the game brings that person first, which takes
+  // seconds. So those on the screen are said before anything is chosen: under the mouse, the colours of what is worn, the rest.
+  let looking = 0, said = '';
+  function seen(under, wait = 200) {
+    clearTimeout(looking);
+    looking = setTimeout(() => {
+      const ids = [];
+      if (open && tab?.common) {
+        const rare = (o) => o && o.at >= tab.common, box = $('scroll').getBoundingClientRect();
+        const worn = option(tab);
+        if (rare(under)) ids.push(under.id);
+        if (rare(worn)) ids.push(...(worn.all ?? [worn.id]).slice(0, 6));
+        for (const b of document.querySelectorAll('#scroll .tile')) {
+          const r = b.getBoundingClientRect();
+          if (rare(b.option) && r.bottom > box.top && r.top < box.bottom) ids.push(b.option.id);
+        }
+      }
+      const now = JSON.stringify([ids.length ? tab.id : '', ids]);
+      if (now === said) return;
+      said = now;
+      tell('seen', { part: tab?.id, ids: [...new Set(ids)] });
+    }, wait);
+  }
   const tones = (part) => h('div', { class: 'tones' }, part.options.map((o) => choice(part, o, (b) => {
     b.className = 'tone'; painted(b, o.color); b.append(icon('check')); return b;
   })));
@@ -186,6 +210,7 @@
     box.replaceChildren(tab.kind === 'tones' ? tones(tab) : h('div', { class: 'tiles' }, tab.none ? tile(tab, null) : null, shown.map((o) => tile(tab, o))));
     const at = box.querySelector('[aria-pressed="true"]');
     if (at) box.scrollTop = Math.max(0, at.offsetTop - box.offsetTop - box.clientHeight / 2);
+    seen();
   }
 
   // Under the tiles: the colours a hair or a beard can have, or those of the style that is worn.
@@ -203,6 +228,7 @@
   }
 
   function paint() {
+    if (tab?.common) seen();
     if (cat) extras(mains(cat).every((p) => p.kind === 'steps'));
     sync();
     for (const b of $('rail').children) {
@@ -233,6 +259,7 @@
 
   // ---------------------------------------------------------------- the character: turn, come closer
 
+  $('scroll').addEventListener('scroll', () => seen(), { passive: true });
   const stage = $('stage');
   let turning = null, turned = 0, queued = false;
   stage.addEventListener('pointerdown', (e) => { turning = e.clientX; stage.setPointerCapture(e.pointerId); stage.classList.add('turning'); });
@@ -275,7 +302,7 @@
     s = { ...STRINGS, ...(m.strings && typeof m.strings === 'object' ? m.strings : {}) };
     catalogue = list(m.catalogue).map((c) => ({ ...c, parts: list(c.parts).map((p) => ({ ...p, options: p.options ? list(p.options) : unpack(stock[p.id] ?? '') })).filter((p) => p.options.length) })).filter((c) => c.parts.length);
     stock = {};
-    look = { ...(m.look ?? {}) }; first = { ...look }; past = []; waiting = null; cat = null;
+    said = ''; look = { ...(m.look ?? {}) }; first = { ...look }; past = []; waiting = null; cat = null;
     for (const name of ['accent', 'surface']) if (HEX.test(m.theme?.[name])) document.documentElement.style.setProperty(`--${name}`, m.theme[name]);
     if (!catalogue.length) return;
     $('who').textContent = m.name || t('title');

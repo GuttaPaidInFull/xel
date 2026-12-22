@@ -301,6 +301,13 @@ try {
     const tiles = await page(`[...document.querySelectorAll('#scroll .tile')].map((b) => [b.title, Boolean(b.querySelector('.thumb')), Boolean(b.querySelector('svg'))])`);
     const want = [['1', true, false], ['2', true, false], ['3', false, true], ['4', false, true]];
     if (JSON.stringify(tiles) !== JSON.stringify(want)) throw new Error(JSON.stringify(tiles));
+    // What takes long to show is said as soon as it is on the page, what is under the mouse first.
+    const seen = () => page(`window.told.filter((t) => t.name === 'seen').at(-1)?.body`);
+    await sleep(200);
+    if (JSON.stringify(await seen()) !== '{"part":"top","ids":["bbbbbbb1","bbbbbbb3"]}') throw new Error(`seen: ${JSON.stringify(await seen())}`);
+    await page(`document.querySelectorAll('#scroll .tile')[3].dispatchEvent(new PointerEvent('pointerenter')), 0`);
+    await sleep(300);
+    if (JSON.stringify((await seen()).ids) !== '["bbbbbbb3","bbbbbbb1"]') throw new Error(`under the mouse: ${JSON.stringify(await seen())}`);
     for (let i = 0; i < 40; i++) await page(`document.getElementById('random').click(), 0`);
     const picked = await page(`window.told.filter((t) => t.name === 'change').map((t) => t.body.look.top)`);
     if (!picked.length || picked.some((id) => !/^a/.test(id))) throw new Error(`random: ${picked}`);

@@ -74,6 +74,10 @@ local den, spots = nil, {} -- where they are, and who has which spot there: move
 local came = {} -- model -> when they were first seen there
 local SETTLE = 3 -- seconds they have to be there first: the time their pieces were seen to come in, tried on 40 of them
 local ROOM = 15 -- with the stand-in, all that one resource may have
+local worn = {} -- those the stand-in needs for what they wear
+-- Who has the clothes on the page now: brought before anything of theirs is chosen, so that it is on at once.
+local ahead = {}
+local fetching = false
 
 local function here()
 	local self = me()
@@ -120,36 +124,85 @@ local function stand(e): boolean
 	return place()
 end
 
--- Waits until these people are there, beside whoever is already. Returns who didn't come.
-local function bring(models: { string }, still: () -> boolean): { [string]: boolean }
-	local function missing()
-		local states, gone = peds.states(), {}
-		for _, model in models do
-			local i = table.find(placed, model)
-			local state = i and states[i + (stood and 1 or 0)]
-			came[model] = state == "here" and (came[model] or now()) or nil
-			if state ~= "here" or now() - came[model] < SETTLE then
-				gone[model] = state == "failed" and state or "waiting"
-			end
+-- Who of these isn't ready: model -> "waiting" or "failed".
+local function missing(models: { string }): { [string]: any }
+	local states, gone = peds.states(), {}
+	for _, model in models do
+		local i = table.find(placed, model)
+		local state = i and states[i + (stood and 1 or 0)]
+		came[model] = state == "here" and (came[model] or now()) or nil
+		if state ~= "here" or now() - came[model] < SETTLE then
+			gone[model] = state == "failed" and state or "waiting"
 		end
-		return gone
 	end
-	local gone, at = missing(), here()
-	if not next(gone) or not at then
-		return gone
-	end
+	return gone
+end
+
+-- Under the ground where the player stands now.
+local function dig(at)
 	if not den or math.abs(den.x - at.x) + math.abs(den.y - at.y) + math.abs(den.z + 15 - at.z) > 60 then
 		den, spots = { x = at.x, y = at.y, z = at.z - 15 }, {}
 		came = {}
 	end
-	-- Those of what is worn now stay until something else is.
-	local all = table.clone(models)
-	for _, model in near do
-		if #all < ROOM and not table.find(all, model) then
-			table.insert(all, model)
+end
+
+-- These people, then those of what is worn and of what is on the page, then who is there already, as long as there is room.
+local function company(models: { string }): { string }
+	local all = {}
+	for _, list in { models, worn, ahead, near } do
+		for _, model in list do
+			if #all < ROOM and not table.find(all, model) then
+				table.insert(all, model)
+			end
 		end
 	end
-	near = all
+	return all
+end
+
+local function same_people(a, b): boolean
+	for _, model in a do
+		if not table.find(b, model) then
+			return false
+		end
+	end
+	return #a == #b
+end
+
+-- Brings who has what is on the page, all of them in one go: the list of people may change once a second at most, and
+-- what the player chooses goes first.
+local function fetch()
+	if fetching then
+		return
+	end
+	fetching = true
+	XEL.thread(function()
+		while editing and #ahead > 0 do
+			local at = here()
+			if not making and stood and at then
+				dig(at)
+				local want = company(worn)
+				if not same_people(want, near) then
+					near = want
+				end
+				if placed ~= near then
+					place()
+				end
+			end
+			missing(near) -- since when they are there
+			XEL.wait(100)
+		end
+		fetching = false
+	end)
+end
+
+-- Waits until these people are there, beside whoever is already. Returns who didn't come.
+local function bring(models: { string }, still: () -> boolean): { [string]: boolean }
+	local gone, at = missing(models), here()
+	if not next(gone) or not at then
+		return gone
+	end
+	dig(at)
+	near = company(models)
 	for _ = 1, 40 do
 		if place() then
 			break
@@ -162,7 +215,7 @@ local function bring(models: { string }, still: () -> boolean): { [string]: bool
 	local since = now()
 	repeat
 		XEL.wait(50)
-		gone = missing()
+		gone = missing(models)
 		local coming = false
 		for _, state in gone do
 			coming = coming or state ~= "failed"
@@ -227,7 +280,8 @@ local function follow()
 					continue
 				end
 			end
-			near = need
+			worn = need
+			near = company(need)
 			e.standing = Pieces.without(e.sex, want, e.gone)
 			-- One person a second at most: the last choice by then is the one that counts.
 			local other = false
@@ -270,6 +324,7 @@ end
 
 local function stand_down()
 	stood, near, placed, den, spots, came = nil, {}, {}, nil, {}, {}
+	worn, ahead = {}, {}
 	peds.clear()
 	ped.hide(false)
 end
@@ -369,7 +424,7 @@ local function close(kept: boolean?)
 	if not editing then
 		return
 	end
-	editing = nil
+	editing, ahead = nil, {}
 	if type(call) == "function" then
 		call("xel_core", "clearScreen", "xel_character", false)
 	end
@@ -466,6 +521,18 @@ if can then
 			turn_to(e, side)
 		end
 		follow()
+	end)
+	-- What the page shows now, the likeliest first.
+	hear("seen", function(e, data)
+		local models = {}
+		for i, id in type(data.ids) == "table" and data.ids or {} do
+			local donor = i <= 60 and Pieces.street and table.find(Pieces.garments, data.part) and type(id) == "string" and Pieces.donor(e.sex, data.part, id)
+			if donor and not e.gone[donor] and #models < ROOM and not table.find(models, donor) then
+				table.insert(models, donor)
+			end
+		end
+		ahead = models
+		fetch()
 	end)
 	hear("before", function(e, data)
 		e.before = data.on == true

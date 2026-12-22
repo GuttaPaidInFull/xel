@@ -171,6 +171,36 @@ case("somebody who never comes: the rest is worn, dressed, and their piece isn't
 	assert(made.ok and #people == 0 and table.concat(made.list, " "):find(Pieces.first("m").top), "not made") clean()
 end)
 
+case("who has what the page shows comes ahead: chosen after that, it is on at once, and again on the way back", function()
+	never, slow = {}, { [top_of] = 3 }
+	HOST.server("xel_character:close") HOST.wait(1)
+	HOST.look = Pieces.first("m")
+	open(table.clone(HOST.look)) HOST.wait(3)
+	local plain = HOST.look.top
+	HOST.route("seen", { part = "top", ids = { top, top2, plain, "nothing", 5 } }) HOST.wait(8)
+	assert(wears(plain) and #people == 3, `{#people} people`)
+	choose({ top = top }, "top") HOST.wait(1.8)
+	assert(wears(top), "still waited for") clean()
+	-- Another part of the page: they stay as long as there is room.
+	HOST.route("seen", { part = "hat", ids = { hat } }) HOST.wait(6)
+	choose({ top = top2 }, "top") HOST.wait(1.8)
+	assert(wears(top2), "gone too soon") clean()
+	-- A long page: never more than the game takes, and what is worn stays worn.
+	local ids = {}
+	for line in Street.m.top:gmatch("[^\n]+") do
+		table.insert(ids, line:gsub("@%d+ ", ""):sub(1, 8))
+	end
+	most = 0
+	for from = 1, 90, 30 do
+		HOST.route("seen", { part = "top", ids = table.move(ids, from, from + 29, 1, {}) }) HOST.wait(1.2)
+	end
+	HOST.wait(4)
+	assert(most == 16 and wears(top2), `{most} people`) clean()
+	HOST.route("seen", { part = {}, ids = "x" }) HOST.route("seen", {})
+	HOST.server("xel_character:close") HOST.wait(2)
+	assert(#people == 0, "somebody still there")
+end)
+
 case("the shop has a button to pay; for a uniform the same clothes are kept too, there is nothing to pay", function()
 	local function button(work)
 		local n = #HOST.page
