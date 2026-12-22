@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `xel_landmarks`: the shops, petrol stations and banks on the map stand where the game itself has them, and all of them do: 57
+  petrol stations instead of 15, 72 stores instead of 27, 24 gun shops instead of 6. Four more kinds wait in the menu: liquor stores,
+  jewellers, restaurants and bars. A server that changed its configuration keeps its own.
 - `xel_shops`: a bought vehicle stands outside at once at more dealerships. With no spot of its own free, it takes a free one
   of a garage within 80 metres (`dealership.spotReach`). When it goes to the garage all the same, the buyer is told why, and
   the log says which dealership has no spot.
@@ -17,6 +20,7 @@
 - `xel_clothing`: about 7,400 pieces in the shop instead of 4,000, and socks and gloves have a place and a price of their own
   (`prices.socks`, `prices.gloves`). A configuration without them keeps working: socks cost what `face` does, gloves what
   `wrist` does.
+
 - `xel_character`: barbers and tattoo parlours, with `/place add barber <name>` and `/place add tattoo <name>`. They open the
   character screen with only what they change, and one pays for what is new (`shops` in its configuration). While hair, a beard or
   make-up is chosen, the hat, mask and glasses are off.
