@@ -3,7 +3,7 @@
 // to choose, and hears what was chosen.
 //
 // To the page:    {action: 'open', catalogue, look, name, sub, strings, theme, ready}
-//                 {action: 'stock', parts: {part: text}}   the choices, in as many messages as it takes, before 'open':
+//                 {action: 'stock', parts: {part: text}}   the choices, in as many messages as it takes, before 'open'; a part may come in several:
 //                   'id;colour;tag' one after the other with '|' between, 'id id id' for the colours of a style
 //                 {action: 'look', look, waiting}   what the character wears now; waiting: a part being made
 //                 {action: 'note', text}   said above the button, for a few seconds
@@ -14,6 +14,7 @@
 // catalogue: [{id, label, icon, focus, light, parts: [{id, label, kind, none, side, options}]}]
 //   light: shown in light clothes, for the skin to be seen    side: how far to turn them, in degrees
 //   kind 'tiles': options {id, label, thumb, tag}    'tones': {id, color}    'steps': {id}, in order
+//   common: only the first so many are picked at random
 //   An option of 'tiles' may have {all: [ids]}: the colours of one style, its own id first.
 //   A part of kind 'tones' after a 'tiles' one is its colour. A part may have {sheet: {src, cols, rows}}: one
 //   picture with all its thumbnails, and then each option {at}: which one is its own, from 0.
@@ -89,7 +90,9 @@
     const changes = {};
     for (const c of cats) for (const p of c.parts) {
       if (!p.options.length || p.random === false) continue;
-      const o = p.options[Math.floor(Math.random() * p.options.length)], ids = o.all ?? [o.id];
+      const those = p.common ? p.options.filter((o) => o.at < p.common) : p.options; // the others take long to show
+      if (!those.length) continue;
+      const o = those[Math.floor(Math.random() * those.length)], ids = o.all ?? [o.id];
       changes[p.id] = p.none && Math.random() < 0.6 ? null : ids[Math.floor(Math.random() * ids.length)];
     }
     set(changes, null);
@@ -297,7 +300,7 @@
     if (!m || typeof m !== 'object') return;
     if (m.action === 'open') start(m);
     else if (m.action === 'note' && open) note(m.text);
-    else if (m.action === 'stock') Object.assign(stock, m.parts);
+    else if (m.action === 'stock') for (const [part, text] of Object.entries(m.parts)) stock[part] = part in stock ? `${stock[part]}|${text}` : text;
     else if (m.action === 'close') { open = false; before(false); $('creator').hidden = true; }
     else if (m.action === 'look' && open) {
       if (m.look && typeof m.look === 'object') look = { ...m.look };

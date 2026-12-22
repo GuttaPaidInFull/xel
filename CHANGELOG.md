@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `xel_character`: about 15,000 more clothes, which only the game's street people have, on the character screen and in the
+  clothes shop. Off unless `Config.street = true`: they have no pictures yet, and
+  [the other players don't see them](docs/addons/xel_character.md#clothes-of-the-street-people).
 - `xel_shops`: a bought vehicle stands outside at once at more dealerships. With no spot of its own free, it takes a free one
   of a garage within 80 metres (`dealership.spotReach`). When it goes to the garage all the same, the buyer is told why, and
   the log says which dealership has no spot.

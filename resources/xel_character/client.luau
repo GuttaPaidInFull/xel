@@ -65,12 +65,110 @@ end
 -- The one who stands in for them
 ---------------------------------------------------------------------------
 
+local stood = nil -- the one who stands in, as last asked for
+-- The game only knows the pieces of people who are there. Asked for one before, it says no and goes on saying so. So who has
+-- them is brought first, out of sight, and stays for as long as the stand-in wears them.
+local near = {} -- the models of these people
+local placed = {} -- the same, as the game was last asked for them
+local den, spots = nil, {} -- where they are, and who has which spot there: moved, they would have to be made again
+local came = {} -- model -> when they were first seen there
+local SETTLE = 3 -- seconds they have to be there first: the time their pieces were seen to come in, tried on 40 of them
+local ROOM = 15 -- with the stand-in, all that one resource may have
+
+local function here()
+	local self = me()
+	local p = self and player(self.id)
+	return p and p.pos, p and p.heading
+end
+
+local function place(): boolean
+	local people, free = { stood }, {}
+	for i = 0, ROOM - 1 do
+		free[i] = true
+	end
+	for model, spot in spots do
+		if table.find(near, model) then
+			free[spot] = nil
+		else
+			spots[model], came[model] = nil, nil
+		end
+	end
+	for _, model in near do
+		local spot = spots[model]
+		if not spot then
+			spot = 0
+			while not free[spot] do
+				spot += 1
+			end
+			free[spot], spots[model] = nil, spot
+		end
+		table.insert(people, { x = den.x + spot % 4 * 1.5, y = den.y + spot // 4 * 1.5, z = den.z, model = model })
+	end
+	local ok = peds.place(people)
+	if ok then
+		placed = near
+	end
+	return ok
+end
+
 -- Asks for the stand-in as they should be now. The same person facing another way is only turned.
-local function stand(e): (boolean, string?)
-	return peds.place({ {
+local function stand(e): boolean
+	stood = {
 		x = e.at.x, y = e.at.y, z = e.at.z, heading = e.yaw,
 		model = Pieces.model(e.sex), pieces = Pieces.list(e.sex, e.standing),
-	} })
+	}
+	return place()
+end
+
+-- Waits until these people are there, beside whoever is already. Returns who didn't come.
+local function bring(models: { string }, still: () -> boolean): { [string]: boolean }
+	local function missing()
+		local states, gone = peds.states(), {}
+		for _, model in models do
+			local i = table.find(placed, model)
+			local state = i and states[i + (stood and 1 or 0)]
+			came[model] = state == "here" and (came[model] or now()) or nil
+			if state ~= "here" or now() - came[model] < SETTLE then
+				gone[model] = state == "failed" and state or "waiting"
+			end
+		end
+		return gone
+	end
+	local gone, at = missing(), here()
+	if not next(gone) or not at then
+		return gone
+	end
+	if not den or math.abs(den.x - at.x) + math.abs(den.y - at.y) + math.abs(den.z + 15 - at.z) > 60 then
+		den, spots = { x = at.x, y = at.y, z = at.z - 15 }, {}
+		came = {}
+	end
+	-- Those of what is worn now stay until something else is.
+	local all = table.clone(models)
+	for _, model in near do
+		if #all < ROOM and not table.find(all, model) then
+			table.insert(all, model)
+		end
+	end
+	near = all
+	for _ = 1, 40 do
+		if place() then
+			break
+		end
+		XEL.wait(100)
+		if not still() then
+			return gone
+		end
+	end
+	local since = now()
+	repeat
+		XEL.wait(50)
+		gone = missing()
+		local coming = false
+		for _, state in gone do
+			coming = coming or state ~= "failed"
+		end
+	until not coming or not still() or now() - since > 8 + SETTLE + #models
+	return gone
 end
 
 -- Who should be standing there.
@@ -86,17 +184,52 @@ local function follow()
 	end
 	making = true
 	XEL.thread(function()
+		local told = false
 		while editing and not same(editing.shown or {}, wanted(editing)) do
 			local e = editing
 			local want = wanted(e)
-			e.standing = want
-			-- One person a second at most: the last choice by then is the one that counts.
-			while editing == e and not stand(e) do
-				XEL.wait(50)
-				want = wanted(e)
-				e.standing = want
+			local need = {}
+			for _, model in Pieces.donors(e.sex, want) do
+				if not e.gone[model] then
+					table.insert(need, model)
+				end
 			end
-			local since, told = now(), false
+			if #need > 0 then
+				local late = now()
+				local gone = bring(need, function()
+					if not told and editing == e and now() - late > 0.6 then
+						told = true
+						SendNUIMessage({ action = "look", waiting = "face" })
+					end
+					return editing == e
+				end)
+				if editing ~= e then
+					continue
+				end
+				for model in gone do
+					-- Not waited for again while the screen is open. What they have is still theirs to keep.
+					e.gone[model] = true
+					print(`{model} didn't come: their clothes can't be shown`)
+				end
+				if next(gone) then
+					SendNUIMessage({ action = "note", text = e.away })
+				end
+				if next(gone) or not same(wanted(e), want) then
+					continue
+				end
+			end
+			near = need
+			e.standing = Pieces.without(e.sex, want, e.gone)
+			-- One person a second at most: the last choice by then is the one that counts.
+			local other = false
+			while editing == e and not other and not stand(e) do
+				XEL.wait(50)
+				other = not same(wanted(e), want)
+			end
+			if other then
+				continue
+			end
+			local since = now()
 			while editing == e do
 				XEL.wait(50)
 				local states, missing = peds.states()
@@ -105,7 +238,7 @@ local function follow()
 				elseif states[1] == "failed" or now() - since > 12 then
 					print(`nobody to show: {missing[1] and table.concat(missing[1], " ") or states[1]}`)
 					break
-				elseif now() - since > 3 and not same(wanted(e), want) then
+				elseif #need == 0 and now() - since > 3 and not same(wanted(e), want) then
 					break -- something else was chosen meanwhile: that one may be quicker
 				elseif not told and now() - since > 0.6 then
 					told = true
@@ -113,59 +246,45 @@ local function follow()
 				end
 			end
 			if told then
+				told = false
 				SendNUIMessage({ action = "look" })
 			end
 			-- Here or not, they aren't asked for again for ever.
 			e.shown = want
+		end
+		if told and editing then
+			SendNUIMessage({ action = "look" })
 		end
 		making = false
 	end)
 end
 
 local function stand_down()
+	stood, near, placed, den, spots, came = nil, {}, {}, nil, {}, {}
 	peds.clear()
 	ped.hide(false)
 end
 
-local function here()
-	local self = me()
-	local p = self and player(self.id)
-	return p and p.pos, p and p.heading
-end
-
--- The game only knows the pieces of people who are there. Asked for one before, it says no and goes on saying so: this waits.
-local function bring(model: string)
-	local at = here()
-	if not at then
-		return
-	end
-	for _ = 1, 20 do
-		if peds.place({ { x = at.x, y = at.y, z = at.z - 15, model = model } }) then
-			break
-		end
-		XEL.wait(100)
-	end
-	local since = now()
-	repeat
-		XEL.wait(50)
-		local state = peds.states()[1]
-	until state == "here" or state == "failed" or now() - since > 8
-end
-
 -- Out of the screen: who they are, made whole.
--- `donor`: the model of whoever has some of the pieces, or nil.
+-- `donor`: the model of whoever has their uniform, or nil.
 local function become(sex: string, look, donor: string?)
 	dressed = { sex = sex, look = look, donor = donor }
 	local mine = dressed
 	local function still()
 		return dressed == mine and not editing
 	end
+	local need = Pieces.donors(sex, look)
+	if donor and not table.find(need, donor) then
+		table.insert(need, donor)
+	end
 	XEL.thread(function()
-		for _ = 1, 3 do
-			if donor then
-				bring(donor)
+		for try = 1, 3 do
+			local gone = #need > 0 and bring(need, still) or {}
+			if not still() then
+				break
 			end
-			if not still() or make(sex, look, still) then
+			-- Somebody didn't come: once more, and in the end without what they have.
+			if (try == 3 or not next(gone)) and make(sex, Pieces.without(sex, look, gone), still) then
 				break
 			end
 			XEL.wait(3000)
@@ -226,7 +345,7 @@ local function catalogue(sex: string, words, prices)
 		for _, part in (not tab.only or tab.only == sex) and tab.parts or {} do
 			if (not prices or prices[part]) and (part == "face" or Looks[sex].parts[part]) then
 				table.insert(names, part)
-				table.insert(parts, { id = part, label = words[part], kind = Pieces.kind[part] or "tiles", none = Pieces.optional(part), focus = Pieces.low[part] and "body" or nil, side = Pieces.side[part], price = prices and prices[part] or nil, sheet = sheets[part] })
+				table.insert(parts, { id = part, label = words[part], kind = Pieces.kind[part] or "tiles", none = Pieces.optional(part), focus = Pieces.low[part] and "body" or nil, side = Pieces.side[part], price = prices and prices[part] or nil, sheet = sheets[part], common = Pieces.street and part ~= "face" and #Looks[sex].parts[part] or nil })
 			end
 		end
 		if #parts > 0 then
@@ -265,7 +384,8 @@ net.on("xel_character:open", function(m)
 			return
 		end
 		dressed = nil
-		editing = { sex = m.sex, look = m.look, first = table.clone(m.look), at = at, view = "face", zoom = 1, yaw = heading or 0, from = heading or 0 }
+		Pieces.street = m.street == true
+		editing = { sex = m.sex, look = m.look, first = table.clone(m.look), at = at, view = "face", zoom = 1, yaw = heading or 0, from = heading or 0, gone = {}, away = m.words.away }
 		ped.hide(true)
 		look_at_them()
 		SetNuiPersistent(true)
@@ -297,7 +417,8 @@ end)
 
 net.on("xel_character:wear", function(sex, look, donor)
 	if can and not editing and Looks[sex] then
-		if whole and not look.uniform1 then -- the core made them in their own clothes
+		-- The core made them in their own clothes, without those of the street people.
+		if whole and not look.uniform1 and #Pieces.donors(sex, look) == 0 then
 			whole, dressed = false, { sex = sex, look = look, donor = donor }
 			return
 		end

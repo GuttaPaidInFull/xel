@@ -7,6 +7,10 @@
 //   xel_clothing/clothes.luau    written anew
 //   xel_character/looks.luau     colours added to the styles it has, then the styles it lacks, at the end of each part
 //   xel_character/sheets.luau    how many pictures a sheet has: what comes after has none yet
+//   node tools/clothes.mjs --street street.tsv
+// writes the clothes only one of the street people has (the setting `street` of xel_character), one column more:
+//   hash  type  m|f  style  state  donor     donor: the model of who has it, "-" when the body itself does
+//   xel_character/street_m.luau, street_f.luau     written anew
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -43,6 +47,21 @@ const ORDER = Object.keys(SLOTS);
 // The parts of xel_character that aren't called as the slots are, and what only it has.
 const PART = { whole: 'dress', eyes: 'glasses', face: 'mask' };
 const ONLY = { ring: ['ringsassort', 'ringssignet'], piercing: ['piercingsdangle', 'piercingsdrop', 'piercingshoop', 'piercingsmulti', 'piercingsstud'] };
+// What only the street people have, more kinds of the same parts. Belts, badges, holsters, bags and pads have no part yet.
+const STREET = {
+  top: ['shirtduty', 'shirttactical', 'tshirtscrubs'],
+  jacket: ['apronbib', 'apronwaist', 'armortorsolaw', 'armortorsomilitary', 'armortorsoswat', 'coatmedical', 'coatrain', 'coatturnout', 'gilethivis',
+    'giletlifevest', 'vestshawlcollar'],
+  dress: ['dressplaysuit', 'dresswrap', 'fullbodyflightsuit'],
+  legs: ['pantsduty', 'pantspyjama', 'pantsscrubs', 'pantstactical', 'pantsturnout'],
+  shoes: ['bootsriding', 'bootstactical', 'bootswinter', 'shoescovers', 'shoestactical'],
+  gloves: ['glovesheatresistant'],
+  hat: ['fittedshowercap', 'hatuniform', 'helmetfirefighter', 'helmetsafety', 'helmettactical', 'schelmetgeneric'],
+  glasses: ['specsaviators', 'specsbutterfly', 'specscateye'],
+  mask: ['masksdust', 'masksgas', 'maskstactical', 'wraphood', 'wrapscuba'],
+  neck: ['necklacechoker', 'necklacefestoon', 'necklacewoven', 'neckwearbowtie', 'neckwearpussybow', 'neckwearsailortie', 'neckwearstethoscope', 'towelneck'],
+  watch: ['watchmedici'], bracelet: ['braceletdiamond', 'braceletmulti'], ring: ['ringsbiker', 'ringsice', 'ringsmulti'],
+};
 const partOf = (type) => {
   const slot = ORDER.find((s) => SLOTS[s].includes(type));
   if (slot === 'wrist') return type.startsWith('watch') ? 'watch' : 'bracelet';
@@ -52,6 +71,7 @@ const HEAD = '-- XEL framework (https://github.com/xel-framework/xel). Copyright
 
 const at = (file) => join(dirname(fileURLToPath(import.meta.url)), '../resources', file);
 const read = (file) => readFileSync(at(file), 'utf8');
+if (process.argv[2] === '--street') { street(process.argv[3]); process.exit(); }
 const garments = readFileSync(process.argv[2], 'utf8').split('\n').filter(Boolean).map((line) => {
   const [hash, type, sex, style, state] = line.split('\t');
   if (!/^[0-9a-f]{8}$/.test(hash) || !/^[mf]$/.test(sex) || !/^(-|[0-9a-f]{8})$/.test(state)) throw new Error(`not a garment: ${line}`);
@@ -138,3 +158,52 @@ for (const sex of ['m', 'f']) {
 writeFileSync(at('xel_character/looks.luau'), `${looks.m}\n\tf = {${looks.f}`);
 writeFileSync(at('xel_character/sheets.luau'), `${sheets.m}\n\tf = {${sheets.f}`);
 console.log(`xel_character: ${added} pieces added`);
+
+// ---------------------------------------------------------------- what only the street people have
+
+// A text for each part, one style to a line: "@4 hash hash:state @7 hash", who has them (their place in `donors`, 0 for
+// nobody) before the pieces. The scripts search these texts as they are: nothing is read when the game starts.
+function street(file) {
+  const MOST = 40; // colours in one choice: more can't be told apart on the page
+  const have = new Set([read('xel_clothing/clothes.luau'), read('xel_character/looks.luau')].flatMap((text) => text.match(/\b[0-9a-f]{8}\b/g)));
+  const all = { m: new Map(), f: new Map() }, none = {};
+  for (const line of readFileSync(file, 'utf8').split('\n').filter(Boolean)) {
+    const [hash, type, sex, style, state, donor] = line.split('\t');
+    if (!/^[0-9a-f]{8}$/.test(hash) || !/^[mf]$/.test(sex) || !/^(-|[0-9a-f]{8})$/.test(state) || !/^(-|[0-9a-f]{16})$/.test(donor)) throw new Error(`not a garment: ${line}`);
+    const part = partOf(type) ?? Object.keys(STREET).find((p) => STREET[p].includes(type));
+    if (!part) { none[type] = (none[type] ?? 0) + 1; continue; }
+    if (have.has(hash)) continue;
+    have.add(hash);
+    const styles = all[sex].get(part) ?? all[sex].set(part, new Map()).get(part), key = `${type} ${style}`;
+    if (!styles.has(key)) styles.set(key, []);
+    styles.get(key).push({ donor, piece: state === '-' ? hash : `${hash}:${state}` });
+  }
+  for (const sex of ['m', 'f']) {
+    const donors = [], place = (donor) => { if (donor === '-') return 0; if (!donors.includes(donor)) donors.push(donor); return donors.indexOf(donor) + 1; };
+    let body = '', pieces = 0, choices = 0;
+    for (const [part, styles] of [...all[sex]].sort()) {
+      const lines = [];
+      for (const [, list] of [...styles].sort()) {
+        list.sort((a, b) => (a.donor + a.piece < b.donor + b.piece ? -1 : 1));
+        for (let i = 0; i < list.length; i += MOST) {
+          let last = null;
+          lines.push(list.slice(i, i + MOST).map((g) => { const who = g.donor === last ? '' : `@${place(g.donor)} `; last = g.donor; return who + g.piece; }).join(' '));
+        }
+        pieces += list.length;
+      }
+      choices += lines.length;
+      body += `\t${part} = [[\n${lines.join('\n')}\n]],\n`;
+    }
+    writeFileSync(at(`xel_character/street_${sex}.luau`), `${HEAD}-- Clothes only one of the game's street people has, for ${sex === 'm' ? 'men' : 'women'}: the setting \`street\`. Written by tools/clothes.mjs: change that, not this.
+
+Street = Street or {}
+Street.${sex} = {
+	donors = [[
+${donors.join('\n')}
+]],
+${body}}
+`);
+    console.log(`xel_character/street_${sex}.luau: ${pieces} pieces in ${choices} choices, of ${donors.length} people`);
+  }
+  console.log(`no part yet: ${Object.values(none).reduce((a, b) => a + b, 0)} (${Object.entries(none).map(([t, n]) => `${t} ${n}`).join(', ')})`);
+}
