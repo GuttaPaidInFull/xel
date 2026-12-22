@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- `/place`: the parking spots of a garage are put down one after another, with the menu open, until **That's all**; the menu of a
+  garage says how many it has and adds more. A spot always goes to its garage: when its number was taken by another garage or
+  dealership, it used to get a number of its own, and the garage never found it.
+- `xel_garage`: a garage with spots of its own no longer sends a vehicle to one of the same number elsewhere in the city.
 - `xel_landmarks`: the shops, petrol stations and banks on the map stand where the game itself has them, and all of them do: 57
   petrol stations instead of 15, 72 stores instead of 27, 24 gun shops instead of 6. Four more kinds wait in the menu: liquor stores,
   jewellers, restaurants and bars. A server that changed its configuration keeps its own.

@@ -235,6 +235,7 @@ function Places.register(type_: any, def: any, resource: string?)
 		description = type(def.description) == "string" and def.description or nil, -- what players do there, in /place
 		next = type(def.next) == "string" and def.next or nil, -- the type /place offers right after one, with its name
 		optional = def.optional == true, -- as the next of another: offered, never missing
+		series = def.series == true, -- several go with the place before it: its name, then its name-2, name-3
 		group = type(def.group) == "string" and def.group or nil, -- the activity /place shows it under
 		need = def.need == true, -- at least one is needed: /place says when there is none
 		jobs = jobs_of(def.jobs), -- tied to jobs: /place shows it in each of them
