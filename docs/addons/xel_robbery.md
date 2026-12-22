@@ -4,7 +4,7 @@ Robberies are **the game's own**, in its shops: a player threatens the clerk wit
 bundles of notes, as the game lets them. XEL adds two things. The police on duty get the alarm through
 [the dispatch of `xel_jobs`](xel_jobs.md#alerts-the-dispatch): a zone that flashes on their map, and a question answered
 with a key that sets their GPS route there (a robbery XEL refuses raises none). And the cash the game gives the robber
-there becomes **marked bills**, an item in their pockets that a fence buys for dirty money. The game's own cash is taken
+there becomes **dirty money** ([`native.money`](#a-robbery-of-the-games-step-by-step), off by default). The game's own cash is taken
 back, so that it is never money twice.
 
 XEL's own scripted hold-ups (a Hold up prompt, registers, cases, safes and vaults as points of XEL's, banks with a crew)
@@ -33,7 +33,7 @@ What each part needs from FasterMP:
 | Part | FasterMP |
 |---|---|
 | The robbery is one of XEL's: police, alarm, map mark, cooldown | p11.202 (build 197) and after: the robber's game hears `sixm:robbery` |
-| The cash taken becomes marked bills | Build 198 and after: `money_changed`, and `shop_robbery` on the server |
+| The cash taken becomes dirty money | Build 198 and after: `money_changed`, and `shop_robbery` on the server |
 | The game's cash is taken back | Build 198 and after: `wallet.add` |
 
 On p11.202 a robbery of the game's is told to the police and starts XEL's cooldown, but pays nothing: the game's
@@ -52,9 +52,9 @@ cash stays the game's, hidden.
    [N] no*. With `dispatch = false`, or without `xel_jobs`, a mark on the map as before; those who come on duty later
    get it within 15 seconds. The robbers read that the alarm went off.
 3. **The money.** Each time the game gives the robber cash there (`money_changed`), their game tells the server how
-   much. The server pays it in marked bills, one `markedbills` for each dollar, if all of this holds: a robbery of XEL's
+   much. The server pays it in dirty money (or in [marked bills](#marked-bills)) if all of this holds: a robbery of XEL's
    is under way there (or ended less than `native.grace` seconds ago), they are or were in its crew, they are near the
-   site, and the robbery has paid less than `native.max` so far. No room in the pockets: dirty money instead. Their
+   site, and the robbery has paid less than `native.max` so far. Their
    game then takes the same cash back from the game's wallet.
 4. **Leaving the shop's zone** (`zone` of the kind) ends the robbery for them. With nobody left it ends; the cooldown
    goes on, through restarts.
@@ -91,9 +91,12 @@ and XEL pays nothing for it either way.
 
 ## Marked bills
 
+The cash of a till is plain cash: it is paid straight to the dirty money account. With `native.pay = "item"` it is paid
+in marked bills instead, or in dirty money when there is no room in the pockets.
+
 `markedbills`, one for each dollar, 1 gram each. A `fence` buys them for dirty money (`Config.fence.markedbills`, 1 by
 default: one dollar of dirty money for each). Another resource can take them as it likes (`player:removeItem`), for a
-laundering job of its own. `native.pay = "dirty"` pays dirty money straight away instead.
+laundering job of its own.
 
 ## Scripted hold-ups
 
@@ -213,16 +216,16 @@ A robbery of the game's: no clerk or nothing told at all, look at `block_shops =
 | `native.elsewhere` | number | `3600` | With `anywhere`: seconds before a character can begin another robbery away from every shop of the city (`shops.luau`). 0: no wait |
 | `native.anywhere` | boolean | `true` | A robbery of the game's far from any place is one of XEL's at that shop, of `native.kind`. `false`: only at places |
 | `native.kind` | string | `"store"` | The kind of those: its police, alarm, cooldown, zone |
-| `native.money` | boolean | `false` | The cash the game gives in its robbery becomes marked bills (FasterMP after p11.202). [What it trusts](#a-robbery-of-the-games-step-by-step) |
-| `native.pay` | string | `"item"` | `"item"`: `native.item`, one for each dollar. `"dirty"`: dirty money |
+| `native.money` | boolean | `false` | The cash the game gives in its robbery becomes dirty money (FasterMP after p11.202). [What it trusts](#a-robbery-of-the-games-step-by-step) |
+| `native.pay` | string | `"dirty"` | `"dirty"`: dirty money. `"item"`: `native.item`, one for each dollar |
 | `native.item` | string | `"markedbills"` | The item of the marked bills |
 | `native.takeBack` | boolean | `true` | The robber's game takes the same cash back from the game's wallet (FasterMP after p11.202) |
 | `native.max` | number | `2000` | The most one robbery pays |
 | `native.perHour` | number | `4000` | The most one character is paid for the game's robberies in an hour, wherever they are. `0`: no limit |
 | `native.grace` | number | `20` | Seconds after a robbery ends that cash the game gives still counts |
 | `native.reports` | number | `10` | Claims of cash one player's game may make in 10 seconds |
-| `native.bundle` | list | `{ 60, 140 }` | With `shop_robbery` and `native.money`: marked bills for each bundle of notes taken, `{least, most}`. `{ 0, 0 }`: nothing |
-| `native.register` | list | `{ 0, 0 }` | With `shop_robbery` and `native.money`: marked bills for each register emptied |
+| `native.bundle` | list | `{ 60, 140 }` | With `shop_robbery` and `native.money`: dollars for each bundle of notes taken, `{least, most}`. `{ 0, 0 }`: nothing |
+| `native.register` | list | `{ 0, 0 }` | With `shop_robbery` and `native.money`: dollars for each register emptied |
 | `Config.kinds` | table | | The kinds of robbery (below) |
 | `Config.items` | table | | Things this resource makes: `markedbills`, `robbery_jewels`, `robbery_goldbar`, with their weight in grams |
 | `Config.fence` | table | | What a fence pays for each, in dirty money |
@@ -274,7 +277,7 @@ call("xel_robbery", "nativeRobbery", source, "loot", x, y, z, amount) -- they to
 ```
 
 `true` when it was taken in, `false` for wrong values. Then, in its own time: `"start"` is step 1 above, `"loot"` is step
-3 (marked bills, up to `native.max` for one robbery and `native.perHour` for one character, the same counts as the cash
+3 (paid as `native.pay` says, up to `native.max` for one robbery and `native.perHour` for one character, the same counts as the cash
 `xel_robbery` hears itself). It is paid even with `native.money = false`, which is only about what players' games say:
 check the amount before you pass it on. Anything else is ignored.
 

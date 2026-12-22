@@ -16,6 +16,7 @@ const s = new Server({
 Config.holdups = true
 Config.native.anywhere = false
 Config.native.money = true
+Config.native.pay = "item"
 Config.native.perHour = 0
 Config.native.bundle = { 300, 300 }
 Config.native.register = { 50, 50 }
@@ -559,7 +560,7 @@ await test('without xel_jobs running: the alarm and our own mark on the police\'
 });
 
 // FasterMP's server tells the game's own robberies itself (`shop_robbery`, traidy2222/FasterMP#1184): the start goes the
-// way of the game's signal, each thing taken is paid once in marked bills, and from then on the players' own cash claims
+// way of the game's signal, each thing taken is paid once in dirty money, and from then on the players' own cash claims
 // aren't paid (nothing twice). Only a server built with it can pass: skipped on one without (the pinned build, until it is
 // released). Last of the game's own robberies, since it ends those claims for the rest of the run.
 const shopRobbery = readFileSync(process.env.SIXM_SERVER).includes('shop_robbery');
@@ -586,12 +587,12 @@ if (shopRobbery) await test('as FasterMP\'s server tells it, with native.money o
   same(bills(rob) + dirty(rob), before, 'money');
   await go(rob, AWAY);
   await rob.told(/over for you/, from, 4000);
-  appendFileSync(s.dir + '/resources/xel_robbery/config.luau', '\nConfig.native.money = true\n'); // for the next one
+  appendFileSync(s.dir + '/resources/xel_robbery/config.luau', '\nConfig.native.money = true\nConfig.native.pay = "dirty"\n'); // for the next one, paid as it comes
   await s.run('restart xel_robbery', /xel_robbery/);
   await sleep(2500);
 });
 
-if (shopRobbery) await test('the game\'s own robbery, as FasterMP\'s server tells it: dispatch, notes and a register paid once each in bills', async () => {
+if (shopRobbery) await test('the game\'s own robbery, as FasterMP\'s server tells it: dispatch, notes and a register paid once each in dirty money', async () => {
   const SHOP8 = [0, 2400, 10];
   await go(ann, SHOP8);
   const mark = ann.events.length;
@@ -601,7 +602,7 @@ if (shopRobbery) await test('the game\'s own robbery, as FasterMP\'s server tell
   await go(rob, SHOP8);
   await hold(rob, PISTOL);
   await sleep(2100);
-  const before = bills(rob);
+  const before = dirty(rob), noBills = bills(rob);
   const from = rob.events.length, copFrom = cop.events.length;
   // What the robber's game tells the server, and the server checks: the shop where they threaten the clerk, then what they took.
   rob.emit('sixm:robbery', 'start', SHOP8[0] + 2, SHOP8[1], SHOP8[2], 5);
@@ -611,11 +612,12 @@ if (shopRobbery) await test('the game\'s own robbery, as FasterMP\'s server tell
   const till = ['a2', SHOP8[0] + 1, SHOP8[1] + 1, SHOP8[2], 2];
   const far = ['a1', SHOP8[0] + 3, SHOP8[1] + 200, SHOP8[2], 3];
   rob.emit('sixm:robbery', 'loot', [notes, till, far]);
-  await until('the notes and the register', () => bills(rob) === before + 350);
+  await until('the notes and the register', () => dirty(rob) === before + 350);
   rob.emit('sixm:robbery', 'loot', [notes]); // said again: not news, not paid
   rob.emit('xel_robbery:took', 400, SHOP8[0] + 1, SHOP8[1], SHOP8[2]); // the game's cash, claimed too: the server pays now
   await sleep(900);
-  same(bills(rob), before + 350, 'bills');
+  same(dirty(rob), before + 350, 'dirty money');
+  same(bills(rob), noBills, 'bills');
   await go(rob, AWAY);
   await rob.told(/over for you/, from, 4000);
 });
