@@ -89,6 +89,7 @@ const sidebar: DefaultTheme.SidebarItem[] = [
       { text: 'xel_banking', link: '/addons/xel_banking' },
       { text: 'xel_garage', link: '/addons/xel_garage' },
       { text: 'xel_keys', link: '/addons/xel_keys' },
+      { text: 'xel_trunk', link: '/addons/xel_trunk' },
       { text: 'xel_repair', link: '/addons/xel_repair' },
       { text: 'xel_mechanic', link: '/addons/xel_mechanic' },
       { text: 'xel_fuel', link: '/addons/xel_fuel' },
@@ -139,6 +140,7 @@ const sidebar: DefaultTheme.SidebarItem[] = [
     items: [
       { text: 'Architecture', link: '/dev/architecture' },
       { text: 'Testing', link: '/dev/testing' },
+      { text: 'Making a release', link: '/dev/release' },
       { text: 'Internal contracts', link: '/dev/contracts' },
       { text: 'Native bridge (plan)', link: '/dev/native-bridge' },
     ],

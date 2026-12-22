@@ -41,13 +41,17 @@ Config = {
 		reach = 15, -- metres from a "robbery" place or a shop that a robbery of the game's is that one's
 		anywhere = true, -- one far from any of them is a robbery of `kind` at that shop: police, alarm, cooldown
 		kind = "store",
-		money = true, -- the cash the game gives there becomes marked bills (FasterMP after p11.202)
+		-- true: the cash the game gives there becomes marked bills (FasterMP after p11.202). Off: the amount, and that there
+		-- is a shop at all, are only what the player's own game says, and a changed game can say anything. `max` and
+		-- `perHour` are then all that holds it back.
+		money = false,
 		pay = "item", -- "item": the `item` below, one for each dollar. "dirty": dirty money
 		item = "markedbills",
 		takeBack = true, -- the game's own cash is taken back in the robber's game (FasterMP after p11.202)
 		max = 2000, -- the most one robbery pays
-		-- A FasterMP server with `shop_robbery` (traidy2222/FasterMP#1184) tells what was taken itself, and then pays
-		-- instead of the cash claims: what each bundle of notes taken and each register emptied is worth, {least, most}
+		perHour = 4000, -- the most one character is paid for the game's robberies in an hour, wherever they are. 0: no limit
+		-- A FasterMP server with `shop_robbery` (traidy2222/FasterMP#1184) tells what was taken itself. With `money`
+		-- on it then pays, instead of the cash claims: what each bundle of notes taken and each register emptied is worth, {least, most}
 		bundle = { 60, 140 },
 		register = { 0, 0 },
 		grace = 20, -- seconds after the robbery that money the game gives still counts
@@ -144,6 +148,7 @@ Config.text = {
 		bills = "{money} in marked bills.",
 		billsNoRoom = "No room for the bills: {money} in dirty money.",
 		billsDirty = "{money} in dirty money.",
+		billsEnough = "You've taken all you can use for now. The rest is worth nothing.",
 		worthless = "Nothing you take here will be worth anything.",
 		notArmed = "You need a gun in your hand: {guns}.",
 		wrongWeapon = "That won't scare anyone: you need {guns} in your hand.",
@@ -207,6 +212,7 @@ Config.text = {
 		bills = "{money} en billets marqués.",
 		billsNoRoom = "Pas de place pour les billets : {money} en argent sale.",
 		billsDirty = "{money} en argent sale.",
+		billsEnough = "Vous avez pris tout ce que vous pouvez écouler pour l'instant. Le reste ne vaut rien.",
 		worthless = "Rien de ce que vous prendrez ici ne vaudra quoi que ce soit.",
 		notArmed = "Il vous faut une arme à feu en main : {guns}.",
 		wrongWeapon = "Ça ne fera peur à personne : il vous faut {guns} en main.",

@@ -15,6 +15,8 @@ const s = new Server({
     'xel_robbery/config.luau': t => t + `
 Config.holdups = true
 Config.native.anywhere = false
+Config.native.money = true
+Config.native.perHour = 0
 Config.native.bundle = { 300, 300 }
 Config.native.register = { 50, 50 }
 Config.pause = 0.2
@@ -478,6 +480,41 @@ await test('the game\'s own robbery far from any place of ours: a store there, a
   await go(rob, AWAY);
 });
 
+// Open in 1.1.0: a changed game that says "a shop is robbed here" in an empty field, step after step, was paid each time.
+await test('robberies made up in empty fields: no more than one character\'s hour, kept through a restart; nothing by default', async () => {
+  const file = s.dir + '/resources/xel_robbery/config.luau';
+  appendFileSync(file, '\nConfig.native.perHour = 2500\n');
+  await s.run('restart xel_robbery', /xel_robbery/);
+  await sleep(2500);
+  const before = bills(rob) + dirty(rob);
+  const field = async i => {
+    const at = [3000 + i * 100, 3000, 10];
+    await go(rob, at); await sleep(2100);
+    const from = rob.events.length;
+    rob.emit('xel_robbery:site', ...at);
+    await rob.told(/Hold-up: Store/, from);
+    rob.emit('xel_robbery:took', 2000, ...at);
+    await sleep(900);
+    return from;
+  };
+  await field(0);
+  same(bills(rob) + dirty(rob) - before, 2000, 'the first');
+  await field(1);
+  same(bills(rob) + dirty(rob) - before, 2500, 'the second');
+  await s.run('restart xel_robbery', /xel_robbery/);
+  await sleep(2500);
+  const from = await field(2);
+  await rob.told(/all you can use for now/, from);
+  same(bills(rob) + dirty(rob) - before, 2500, 'the third, after a restart');
+  // As it comes: what their game says it was given is worth nothing.
+  appendFileSync(file, '\nConfig.native.perHour = 0\nConfig.native.money = false\n');
+  await s.run('restart xel_robbery', /xel_robbery/);
+  await sleep(2500);
+  await field(3);
+  same(bills(rob) + dirty(rob) - before, 2500, 'with native.money off');
+  await go(rob, AWAY);
+});
+
 await test('without xel_jobs running: the alarm and our own mark on the police\'s map, as before', async () => {
   const SHOP7 = [0, 2100, 10];
   await go(ann, SHOP7);
@@ -508,6 +545,33 @@ await test('without xel_jobs running: the alarm and our own mark on the police\'
 // released). Last of the game's own robberies, since it ends those claims for the rest of the run.
 const shopRobbery = readFileSync(process.env.SIXM_SERVER).includes('shop_robbery');
 if (!shopRobbery) console.log('skip  the game\'s own robbery, as FasterMP\'s server tells it (this server has no shop_robbery)');
+// As it comes (`native.money` off, left so by the made-up robberies above): the start and the alarm stay, the things
+// taken are worth nothing, since that there is a shop at all is only their game's word.
+if (shopRobbery) await test('as FasterMP\'s server tells it, with native.money off: the alarm, and nothing paid', async () => {
+  const SHOP9 = [0, 2700, 10];
+  await go(ann, SHOP9);
+  const mark = ann.events.length;
+  ann.say('/place add robbery corner9 Last shop');
+  await ann.told(/^place \d+:/, mark);
+  await go(ann, [0, -900, 10]);
+  await go(rob, SHOP9);
+  await hold(rob, PISTOL);
+  await sleep(2100);
+  const before = bills(rob) + dirty(rob);
+  const from = rob.events.length, copFrom = cop.events.length;
+  rob.emit('sixm:robbery', 'start', SHOP9[0] + 2, SHOP9[1], SHOP9[2], 5);
+  await rob.told(/Hold-up: Last shop/, from);
+  await cop.told(/Alarm: hold-up at Last shop/, copFrom);
+  rob.emit('sixm:robbery', 'loot', [['b1', SHOP9[0] + 3, SHOP9[1], SHOP9[2], 3], ['b2', SHOP9[0] + 1, SHOP9[1] + 1, SHOP9[2], 2]]);
+  await sleep(1500);
+  same(bills(rob) + dirty(rob), before, 'money');
+  await go(rob, AWAY);
+  await rob.told(/over for you/, from, 4000);
+  appendFileSync(s.dir + '/resources/xel_robbery/config.luau', '\nConfig.native.money = true\n'); // for the next one
+  await s.run('restart xel_robbery', /xel_robbery/);
+  await sleep(2500);
+});
+
 if (shopRobbery) await test('the game\'s own robbery, as FasterMP\'s server tells it: dispatch, notes and a register paid once each in bills', async () => {
   const SHOP8 = [0, 2400, 10];
   await go(ann, SHOP8);

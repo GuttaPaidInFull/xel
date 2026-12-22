@@ -1,11 +1,72 @@
 # Changelog
 
 ## Unreleased
+
 - `xel_robbery` hears the game's own shop robberies from FasterMP's server itself, where it has `shop_robbery`
-  (traidy2222/FasterMP#1184): a start goes the way of the robber's game's signal (every check, the police dispatch), and
-  each bundle of notes taken pays marked bills (`native.bundle`, `native.register`), up to `native.max`. Once the server
-  tells, the players' own cash claims are no longer paid, so nothing is paid twice. Tested in the game on a server built
-  with it. `new Server({ ambient: true })` starts a test server with the game's people on.
+  (traidy2222/FasterMP#1184, after p11.202): a start goes the way of the robber's game's signal (every check, the police
+  dispatch). With `native.money` on, each bundle of notes taken pays marked bills (`native.bundle`, `native.register`), up to
+  `native.max` and `native.perHour`; off, as it comes, nothing. Once the server tells, the players' own cash claims are no
+  longer paid, so nothing is paid twice. `new Server({ ambient: true })` starts a test server with the game's people on.
+- `xel_landmarks`: the shops, petrol stations and banks on the map stand where the game itself has them, and all of them do: 57
+  petrol stations instead of 15, 72 stores instead of 27, 24 gun shops instead of 6. Four more kinds wait in the menu: liquor stores,
+  jewellers, restaurants and bars. A server that changed its configuration keeps its own.
+- `xel_shops`: a bought vehicle stands outside at once at more dealerships. With no spot of its own free, it takes a free one
+  of a garage within 80 metres (`dealership.spotReach`). When it goes to the garage all the same, the buyer is told why, and
+  the log says which dealership has no spot.
+- `xel_garage`: a garage can have several places where vehicles appear (`north`, `north-2`, `north-3`...): the free one nearest the
+  player is used. Before, only the first was, taken or not. When all are taken the vehicle comes out in front of the player
+  (`whenFull = "front"`), or they are told to wait (`"refuse"`).
+- Fishers and couriers have no duty to go on any more (`duty = false` in `xel_core/config/jobs.luau`): they are always at work, with
+  no duty point and no `/duty`. Their work pays them; the salary of a deckhand and of a courier is now 50, that of someone without
+  a job, so that waiting pays nothing more. The job center no longer tells them to type `/duty`.
+- `xel_shops`: dealerships sell 187 vehicles instead of 48: every car, motorcycle, bicycle and van the core knows by name, with
+  supercars as a category of their own (`super`). Boats, aircraft, buses, trucks and the vehicles of police and rescue stay
+  out. A server that changed its `vehicles.luau` keeps its own list.
+- `xel_clothing`: about 7,400 pieces in the shop instead of 4,000, and socks and gloves have a place and a price of their own
+  (`prices.socks`, `prices.gloves`). A configuration without them keeps working: socks cost what `face` does, gloves what
+  `wrist` does.
+- `xel_character`: 3,300 more clothes to choose from, and socks. Those that have no picture yet show an icon.
+
+## 1.1.1 - 2026-12-22
+
+- `xel_fishing`: the game's own fishing counts. Cast the rod anywhere there is water: the fish you hold up goes in your
+  pockets as what it is, and a fish market buys it. 43 more kinds, each with its price. New resource `xel_catch`: **copy it
+  too**. `game = nil` in the configuration turns it off.
+- Fixed: on a server whose disk is slow for a moment, the platform gives up a read that waited 5 seconds, and the core took
+  that for an answer: someone coming in just then stayed at the door. The read is asked again, three times.
+- `xel_jobs`, `/search`: someone who is neither in handcuffs, tied up nor on the ground is asked first, and may refuse. Before,
+  the police emptied anyone's pockets without a word. `search.consent = false` brings that back.
+- `xel_jobs`: the police armoury hands each character at most three times what one may carry of each thing in 12 hours
+  (`limit` in a list of `armouries`). It was free and endless: take, put away, take again. The ambulance has no limit
+  unless you give it one.
+- Fixed: someone in handcuffs (or tied up) could leave with `/logout`, or vanish by having their game say it was in story
+  mode; the same in a fight or on the ground for story mode. Both now wait until it is over.
+- Nobody stays in handcuffs for ever any more: with no police on duty within 60 m for 10 minutes they come off
+  (`cuffs.alone` in `xel_jobs`), and `/uncuff` works for staff, from Moderator (`command.uncuff`), from anywhere.
+- Fixed: the menus of a garage and of service vehicles, opened before going down or into handcuffs, still brought a vehicle out.
+- For scripts: `call("xel_core", "held", source)` says why someone may not leave at will: `"down"`, `"cuffed"`, `"fight"` or nil.
+- Fixed, `xel_grow`: "Sell everything" priced each stack as if it were sold alone, so 60 buds in 20 stacks brought 39 % more
+  than in one. And another stack put in the slot while the bar ran, at a drying table or a mixer, gave its batch the purity
+  and the effects of the first. Things that couldn't be saved as they were put down no longer count against their owner,
+  and the last save before a stop holds more than 64 of them.
+- `player:exchange` takes `metadata` beside a `slot` in `take`: exactly that stack, or `not_enough_items`.
+- Fixed, `xel_robbery`: a changed game could be paid up to $2,000 in marked bills, again and again, for robberies of shops
+  that don't exist. Paying the cash of the game's own robberies (`native.money`) is now **off by default**: on FasterMP
+  p11.202 it paid honest players nothing yet anyway. When it is on, `native.perHour` (4,000) bounds what one character is
+  paid in an hour, kept through restarts. The police are still told of the game's robberies as before. **If you changed
+  `xel_robbery/config.luau`, set `native.money = false` in your copy.**
+- Fixed, updating with `tools/install.mjs`: a server set up by hand or from the ready-to-play pack kept its old files, all of
+  them taken for the owner's ("63 files added, 0 updated"), and ended with two versions mixed. The installer now knows
+  what each file was in every release (`tools/releases.json`), so only what you really changed stays yours. **If you updated
+  to 1.1.0 that way, run the installer of this version: it puts everything right.** It also warns when code, not settings,
+  differs, and lists `.new` files again until they are dealt with.
+- The ready-to-play pack: unzipped over a server that has XEL already, it no longer replaces the database (the packs up to
+  1.1.0 did, with an empty one: don't unzip those over a server) nor `server.toml`; `preparer.cmd` puts the city in
+  place on a new server only, and there is a `preparer.sh` for Linux. The game's shops are open in it (`block_shops =
+  false`), without which no robbery could happen.
+- Docs: how to make a release; limits, installation and roadmap brought up to date with build 197.
+
+## 1.1.0 - 2026-12-21
 - Fixed: a vehicle bought at a dealership without a `vehiclespawn` place was made in front of the buyer, often indoors,
   where it could land on its roof. It now waits in the garage. Put a `vehiclespawn` place with the dealership's name
   down to keep the hand-over.
@@ -67,6 +128,10 @@
   `block_shops = false`. English and French. With thanks to
   GuttaPaidInFull, whose #45 showed the way. Not tried in the game yet.
 
+- Characters: **Change look** in the list of characters (or Space) plays one and opens `xel_character`'s screen once
+  they stand in the city, one time: a face of their own changed, or made in place of a ready-made look. A new character
+  chooses **Make my own** or **Ready-made**. `xel_character`'s `everyone = true` has every new character make their own
+  face, and sends those with a ready-made look to the screen once.
 - CI: a pull request runs only the fast `scripts` job and the `plan`, which lists the server suites of what it touches
   (`tools/ci-suites.mjs`, tested by `tests/ci-suites.test.mjs`); the author runs them locally before merging with
   `node tools/ci-suites.mjs --run --base origin/dev-server` (`--run --full` for all). The Windows `server` job runs every
@@ -305,6 +370,25 @@
 - Fix: the dispatch's question (*Alarm: ... Respond? [Y] yes / [N] no*) no longer stays on screen for its 20 s once the
   officer answers, it is taken back, it times out or they go off duty. New for any resource: a notice sent with a `tag`
   can be closed early, `call("xel_core", "closeNotice", tag)` on the player's own game.
+- Fix: a bat (or another melee weapon) thrown with the game's own throw could be had twice: the thrown one lay on the
+  ground while its item still said **Out**; put away and used again, a second one came. With `weapons.wheel`, a melee
+  weapon that leaves the hand without XEL (thrown, or dropped by the game) now leaves the pockets, and its item waits where
+  it went: the thrower who picks the game's one up gets the item back with it, marked as in the hand, wherever it went and
+  also when picked up at once; another player within 50 m of where it left the hand gets it (the item moves). Nobody within
+  `weapons.thrownMinutes` (10): it lies there as an XEL pile. Aiming stays the game's with a melee weapon in the hand
+  (keeping it from the game didn't stop the throw on p11.202, and took away melee lock-on).
+- New `weapons.worldPickup` (`"xel"`): what a weapon of the game picked up in the world becomes. `"xel"` keeps today's rule
+  (taken off, but for a weapon a player threw); `"melee"` makes a melee one an item of the pockets, with a serial; `"all"`
+  guns too. `weapons.worldPickupMax` (5) a character in 10 minutes; each one goes in the staff log.
+
+- New resource `xel_trunk`: the trunk and the glovebox of vehicles, as stashes of the core named after the plate
+  (`trunk:<plate>`, `glovebox:<plate>`), so what is inside goes with the vehicle through garages, the impound, sales and
+  restarts. The trunk from the back of the vehicle (**Open the trunk** on the game's targeting, **The trunk here** in the
+  actions menu, `/trunk`), the glovebox from the front seats (**The glovebox**, `/glovebox`). Sizes by kind of vehicle (car,
+  sports, SUV, van, bike, boat; none for bicycles and aircraft) and per model, in grams. Opened by the owner, who has a key
+  (`xel_keys`), the police on duty and staff; others read *It's locked, and you have no key.* Vehicles without papers get one
+  for as long as they exist, shut by the platform's lock. The boot opens in the game where FasterMP has `car.door`. English
+  and French. `xel_keys` provides `hasKey` for it. Not tried in the game yet.
 
 ## 1.0.1 - 2026-12-20
 
