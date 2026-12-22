@@ -59,8 +59,8 @@ cash stays the game's, hidden.
    goes on, through restarts.
 
 **`native.money` is off by default, and step 3 does nothing until you turn it on.** A player's game can lie about the
-cash, and about the shop: the server knows where the player stands, not whether one of the game's shops is there. With
-`native.anywhere`, a changed game could be paid for robberies in an empty field, one every few steps. What holds it back
+cash, and about the robbery: the server knows where the player stands, not whether they rob anyone there. With
+`native.anywhere`, a changed game could be paid for robberies in an empty field: one an hour (`native.elsewhere`), and more beside the city's shops. What holds it back
 when you turn `native.money` on: police on duty, a gun of theirs in hand, `native.max` for one robbery, and
 `native.perHour` for one character, kept through restarts. Set both to what you can live with. With `native.anywhere =
 false` it also takes a `robbery` place or a shop of `xel_shops` nearby, with its cooldown. At most `native.reports`
@@ -199,6 +199,7 @@ A robbery of the game's: no clerk or nothing told at all, look at `block_shops =
 | `reach` | number | `2` | Metres from a spot to work it |
 | `pause` | number | `1` | Seconds between two things one player does |
 | `native.reach` | number | `15` | Metres from a `robbery` place or a shop within which a robbery of the game's is that place's |
+| `native.elsewhere` | number | `3600` | With `anywhere`: seconds before a character can begin another robbery away from every shop of the city (`shops.luau`). 0: no wait |
 | `native.anywhere` | boolean | `true` | A robbery of the game's far from any place is one of XEL's at that shop, of `native.kind`. `false`: only at places |
 | `native.kind` | string | `"store"` | The kind of those: its police, alarm, cooldown, zone |
 | `native.money` | boolean | `false` | The cash the game gives in its robbery becomes marked bills (FasterMP after p11.202). [What it trusts](#a-robbery-of-the-games-step-by-step) |

@@ -37,6 +37,7 @@ end)
 | Shared accounts | [`society.balance`](#societybalance), [`society.add`](#societyadd), [`society.remove`](#societyremove), [`society.deposit`](#societydeposit), [`society.withdraw`](#societywithdraw), [`society.history`](#societyhistory), [`society.members`](#societymembers) |
 | Actions of jobs | [`registerAction`](../interaction.md#registeraction), [`removeAction`](../interaction.md#removeaction), [`registerJobAction`](../jobmenu.md#registerjobaction) |
 | Places | [`registerPlaceType`](../places.md#registerplacetype), [`addPlace`](../places.md#addplace), [`removePlace`](../places.md#removeplace), [`getPlaces`](../places.md#getplaces) |
+| Zones | [`zones.named`](../zones.md#zonesnamed), [`zones.names`](../zones.md#zonesnames), and [those made from coordinates](../shared/functions.md#zones) |
 | Vehicles | [`vehicles.get`](../vehicles.md#vehiclesget) and the rest of `XEL.vehicles` |
 | The core by name | [`call`](#call) |
 | On both sides | [`thread`, `wait`, `await`, `money`, `comma`, `distance`, `int`, `trim`](../shared/functions.md) |

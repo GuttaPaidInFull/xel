@@ -41,6 +41,9 @@ Config = {
 		reach = 15, -- metres from a "robbery" place or a shop that a robbery of the game's is that one's
 		anywhere = true, -- one far from any of them is a robbery of `kind` at that shop: police, alarm, cooldown
 		kind = "store",
+		-- With `anywhere`: seconds before the same character can begin another one away from every shop of the city
+		-- (shops.luau). A changed game can tell of a robbery in an empty field, only to send the police there. 0: no wait
+		elsewhere = 3600,
 		-- true: the cash the game gives there becomes marked bills (FasterMP after p11.202). Off: the amount, and that there
 		-- is a shop at all, are only what the player's own game says, and a changed game can say anything. `max` and
 		-- `perHour` are then all that holds it back.

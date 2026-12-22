@@ -621,6 +621,7 @@ local place_help = {
 	"/place alone, in the game: a menu for all of this",
 	"/place add <type> <name> [label]: a place where you stand",
 	"/place set <number> <setting> <value>: e.g. job police, radius 3, stock general (no value: removes it)",
+	"/place city [kind] [remove]: the city's own shops of a kind, all at once",
 	"/place list [type], /place remove <number>, /place goto <number>",
 }
 
@@ -628,7 +629,7 @@ XEL.registerCommand("place", {
 	help = "Put banks, garages, shops... on the map",
 	permission = "command.place",
 	args = {
-		{ name = "action", type = "string", optional = true, help = "add, set, list, remove or goto" },
+		{ name = "action", type = "string", optional = true, help = "add, set, list, remove, goto or city" },
 		{ name = "what", type = "string", optional = true },
 		{ name = "name", type = "string", optional = true },
 		{ name = "rest", type = "text", optional = true },
@@ -649,7 +650,7 @@ XEL.registerCommand("place", {
 			return ctx.reply("Stand where you want it.")
 		end
 		local name, heading, dealer, spot = a.name, nil, nil, 1
-		if a.what == "vehiclespawn" then
+		if a.what == "vehiclespawn" or a.what == "showroom" then
 			-- A spot keeps the way they face: vehicles appear pointing there.
 			local me = player(ctx.source)
 			heading = me and tonumber(me.heading)
@@ -669,7 +670,7 @@ XEL.registerCommand("place", {
 				for _, s in Core.places.list("vehiclespawn") do
 					taken[s.name] = true
 				end
-				if not taken[dealer] then
+				if a.what == "showroom" or not taken[dealer] then
 					name = dealer
 				elseif not taken[dealer .. "-2"] then
 					name, spot = dealer .. "-2", 2
@@ -679,7 +680,7 @@ XEL.registerCommand("place", {
 			end
 		end
 		local p, why = Core.places.add({ type = a.what, name = name, label = a.rest, x = at.x, y = at.y, z = at.z, heading = heading })
-		if p and dealer then
+		if p and dealer and a.what == "vehiclespawn" then
 			ctx.reply(L("done.dealer_spot", { spot = spot, name = dealer }))
 		end
 		if p then
@@ -721,10 +722,77 @@ XEL.registerCommand("place", {
 		end
 		return ctx.reply(`{#list} places. Types: {list_types()}`)
 	end
+	if a.action == "city" then
+		for _, kind in Core.cityShops.kinds() do
+			if kind.id == a.what then
+				if a.name == "remove" then
+					return answer(ctx, true, nil, L("done.city_removed", { count = Core.cityShops.remove(kind), kind = kind.id }))
+				end
+				return answer(ctx, true, nil, L("done.city_put", { count = Core.cityShops.put(kind), kind = kind.id }))
+			end
+		end
+		for _, kind in Core.cityShops.kinds() do
+			ctx.reply(`{kind.id}: {#kind.at - #Core.cityShops.look(kind)} of {#kind.at} have a place`)
+		end
+		return
+	end
 	for _, line in place_help do
 		ctx.reply(line)
 	end
 	ctx.reply("Types: " .. list_types())
+end)
+
+local zone_help = {
+	"/zone alone, in the game: a menu to draw zones and for all of this",
+	"/zone list, /zone show <name>, /zone hide",
+	"/zone rename <name> <new name>, /zone remove <name>",
+}
+
+XEL.registerCommand("zone", {
+	help = "Draw areas on the ground for scripts",
+	permission = "command.place", -- whoever puts places down draws zones
+	args = {
+		{ name = "action", type = "string", optional = true, help = "list, show, hide, rename or remove" },
+		{ name = "name", type = "string", optional = true },
+		{ name = "new", type = "string", optional = true },
+	},
+}, function(ctx, a)
+	if not Core.ready then
+		return
+	end
+	if not a.action and ctx.player then
+		return Core.admin.zones(ctx.player)
+	end
+	local z = a.name and Core.zones.byName(a.name:lower())
+	if a.action == "list" then
+		local list = Core.zones.list()
+		for i, one in list do
+			if i > 40 then
+				ctx.reply(`... and {#list - 40} more`)
+				break
+			end
+			local at = Core.zones.middle(one.zone)
+			ctx.reply(string.format("%s (%s) at %.0f, %.0f, %.0f", one.name, one.zone.kind, at.x, at.y, at.z))
+		end
+		return ctx.reply(`{#list} zones`)
+	elseif a.action == "hide" and not ctx.isConsole then
+		return Core.zones.show(ctx.source, nil)
+	elseif (a.action == "show" and not ctx.isConsole or a.action == "remove" or a.action == "rename" and a.new) and a.name then
+		if not z then
+			return ctx.reply(L("error.not_found"))
+		elseif a.action == "show" then
+			return Core.zones.show(ctx.source, z)
+		elseif a.action == "remove" then
+			local ok, why = Core.zones.remove(z.id)
+			return answer(ctx, ok, why, L("done.zone_removed", { name = z.name }))
+		end
+		local old = z.name
+		local ok, why = Core.zones.rename(z.id, a.new)
+		return answer(ctx, ok, why, L("done.zone_renamed", { old = old, name = z.name }))
+	end
+	for _, line in zone_help do
+		ctx.reply(line)
+	end
 end)
 
 ---------------------------------------------------------------------------

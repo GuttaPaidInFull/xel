@@ -18,6 +18,11 @@ Config = {
 		-- any free one it waits in the garage, and the buyer is told why. Its papers name a
 		-- garage all the same: the dealership's `garage` setting, else the nearest. false: it is stored there.
 		handOver = true,
+		-- Who picks a vehicle sees it before they pay: at the `showroom` place with the dealership's name, with
+		-- nobody else there. Without such a place, or with false: the price at once.
+		showroom = true,
+		showroomReach = 120, -- metres from the dealership to its showroom, at most
+		showroomTime = 180, -- seconds they may look at one vehicle without choosing anything
 		spotReach = 80,
 		-- A car dealer on duty sells to the person nearest him with a bill, at a price he sets. The buyer
 		-- pays it all; the company gets what is above the price of vehicles.luau, plus `share` of that
@@ -77,6 +82,38 @@ Config.stock = {
 			{ name = "bandage", price = 25 },
 			{ name = "medkit", price = 400, max = 3 },
 			{ name = "water", price = 4 },
+		},
+	},
+	electronics = {
+		items = {
+			{ name = "phone_classic", price = 280, max = 1 },
+			{ name = "phone", price = 330, max = 1 },
+			{ name = "phone_blue", price = 380, max = 1 },
+			{ name = "phone_slim", price = 520, max = 1 },
+			{ name = "phone_edge", price = 660, max = 1 },
+			{ name = "phone_pro", price = 900, max = 1 },
+			{ name = "radio", price = 170, max = 1 },
+			{ name = "flashlight", price = 45, max = 1 },
+		},
+	},
+	-- Second hand. A gold watch costs more anywhere than a fence of xel_robbery pays for it.
+	pawn = {
+		items = {
+			{ name = "goldwatch", price = 600, max = 1 },
+			{ name = "phone_classic", price = 220, max = 1 },
+			{ name = "binoculars", price = 90, max = 1 },
+			{ name = "fishingrod", price = 70, max = 1 },
+			{ name = "golfclub", price = 60, max = 1 },
+			{ name = "duffelbag", price = 90, max = 1 },
+			{ name = "crowbar", price = 45, max = 1 },
+		},
+	},
+	jewellery = {
+		items = {
+			{ name = "goldwatch", price = 950, max = 2 },
+			{ name = "earrings", price = 450, max = 2 },
+			{ name = "goldchain", price = 1400, max = 2 },
+			{ name = "diamondring", price = 4800, max = 1 },
 		},
 	},
 	guns = {
@@ -186,6 +223,13 @@ Config.text = {
 		noRoomHere = "Every parking spot here is taken, so it went to the garage.",
 		anotherOut = "Another vehicle of yours is in use, so it went to the garage.",
 		noGarage = "There is no garage to deliver to yet. Tell the staff.",
+		showroom = "Showroom",
+		showroomSpot = "Where vehicles are shown",
+		nextVehicle = "Next vehicle",
+		previousVehicle = "Previous vehicle",
+		buyVehicle = "Buy it",
+		notNow = "You can't look at vehicles right now.",
+		notShown = "The {label} can't be shown right now.",
 		-- Sales by a car dealer.
 		sell = "Sell a vehicle",
 		sellHelp = "The vehicles of the dealership you stand at, for you or for the person nearest you",
@@ -221,7 +265,7 @@ Config.text = {
 		saleReason = "Sale: {label} to {name}",
 		sellerReason = "Share of a sale: {label}",
 		-- Names of what is in Config.stock and vehicles.luau, and of the licences.
-		stock = { general = "General store", hardware = "Hardware store", clinic = "Clinic supplies", guns = "Gun shop" },
+		stock = { general = "General store", hardware = "Hardware store", clinic = "Clinic supplies", guns = "Gun shop", electronics = "Electronics shop", pawn = "Pawn shop", jewellery = "Jeweller" },
 		categories = {
 			sedans = "Coupes & sedans",
 			suvs = "SUVs & pickups",
@@ -275,6 +319,13 @@ Config.text = {
 		noRoomHere = "Toutes les places d'ici sont prises : il est parti au garage.",
 		anotherOut = "Un autre de vos véhicules est utilisé : il est parti au garage.",
 		noGarage = "Aucun garage où livrer pour l'instant. Prévenez l'équipe.",
+		showroom = "Salle d'exposition",
+		showroomSpot = "Où les véhicules sont exposés",
+		nextVehicle = "Véhicule suivant",
+		previousVehicle = "Véhicule précédent",
+		buyVehicle = "L'acheter",
+		notNow = "Vous ne pouvez pas regarder les véhicules maintenant.",
+		notShown = "Impossible de montrer : {label}.",
 		sell = "Vendre un véhicule",
 		sellHelp = "Les véhicules de la concession où vous êtes, pour vous ou pour la personne la plus proche",
 		sellTitle = "Vendre : {label}",
@@ -308,7 +359,7 @@ Config.text = {
 		busy = "{name} a déjà une autre facture sous les yeux.",
 		saleReason = "Vente : {label} à {name}",
 		sellerReason = "Part d'une vente : {label}",
-		stock = { general = "Épicerie", hardware = "Quincaillerie", clinic = "Fournitures médicales", guns = "Armurerie" },
+		stock = { general = "Épicerie", hardware = "Quincaillerie", clinic = "Fournitures médicales", guns = "Armurerie", electronics = "Électronique", pawn = "Prêteur sur gages", jewellery = "Bijouterie" },
 		categories = {
 			sedans = "Coupés et berlines",
 			suvs = "SUV et pick-up",

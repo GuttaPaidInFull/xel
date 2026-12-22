@@ -885,6 +885,18 @@ local function pay(p, r, n: number)
 	count_paid(citizen, -amount)
 end
 
+-- Whether one of the city's shops is there: its map marks the door, or the middle of the building.
+local BESIDE = 60
+local function at_shop(site): boolean
+	for _, s in Shops do
+		if (s[1] - site.x) ^ 2 + (s[2] - site.y) ^ 2 <= BESIDE * BESIDE then
+			return true
+		end
+	end
+	return false
+end
+local strayed = {} -- citizen id -> when they last began one away from every shop
+
 -- `"start"`: holds up the nearest place within `native.reach` of the site (or the game's shop there, `native.anywhere`),
 -- with every check. `"loot"`: money taken there, paid to someone who is or was in that robbery, near the site, during it
 -- or within `native.grace` seconds after it.
@@ -902,8 +914,24 @@ local function native(source: number, kind: string, site, amount: any)
 		end
 	end
 	if kind == "start" then
-		best = best or site_target(site)
-		return best and start(p, best, true, true)
+		if best then
+			return start(p, best, true, true)
+		end
+		best = site_target(site)
+		if not best then
+			return
+		elseif active[best] or at_shop(site) then
+			return start(p, best, true, true)
+		end
+		local wait = tonumber(Config.native.elsewhere or 3600) or 0
+		if now() - (strayed[p.citizenid] or -math.huge) < wait then
+			return p:notify(say("worthless"), "error", 10000)
+		end
+		start(p, best, true, true)
+		if active[best] then
+			strayed[p.citizenid] = now()
+		end
+		return
 	end
 	if best and refused[`{source}:{best}`] then
 		return -- a robbery we refused: what the game gave there is worth nothing

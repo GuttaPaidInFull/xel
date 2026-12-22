@@ -10,7 +10,7 @@ local has_people = type(peds) == "table" and type(peds.place) == "function"
 -- After build 196: a person can raise their hands or cower, and the game says who the player points a gun at.
 local has_acts = has_people and type(peds.act) == "function"
 local has_aim = has_people and type(peds.aimed) == "function"
-local MARKS, PEOPLE = 16, 16 -- what the game draws at once
+local MARKS, PEOPLE = 16, 16 -- what the game draws at once; a zone being shown takes some of the marks (client/zones.luau)
 
 local drawn = {} -- the ids of the marks on the ground
 local standing = "" -- who stands where, as one text
@@ -62,7 +62,7 @@ local function mark(list, at)
 	local style = Page.settings.markers
 	local wanted = {}
 	if style and style.enabled then
-		for _, place in nearest(list, at, style.distance, MARKS) do
+		for _, place in nearest(list, at, style.distance, MARKS - Zones.count) do
 			-- Where someone stands on the point, they are the mark. An admin may have turned this one's off, or made it its own.
 			local own = place.marker
 			if own ~= false and not (has_people and place.ped and not aside(place)) then

@@ -53,6 +53,9 @@ Config.items = {
 	weed = { label = "Weed", weight = 5 },
 	coke = { label = "Coke", weight = 5 },
 	goldwatch = { label = "Gold watch", weight = 150 },
+	earrings = { label = "Earrings", weight = 10 },
+	goldchain = { label = "Gold chain", weight = 60 },
+	diamondring = { label = "Diamond ring", weight = 10 },
 
 	-- Weapons and tools in hand. One per slot, each with a serial number. The guns and their rounds are in guns.luau.
 	bat = { label = "Baseball bat", weight = 900, stack = false, use = { weapon = "bat", keep = true } },

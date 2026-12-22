@@ -46,7 +46,7 @@ An item used that way is gone, unless `keep` is `true`. For anything else, write
 | With [`xel_keys`](../../addons/xel_keys.md) | `lockpick` |
 | With [`xel_repair`](../../addons/xel_repair.md) | `repairkit` |
 | With [`xel_rope`](../../addons/xel_rope.md) | `rope` |
-| For your scripts: nothing happens yet when they are used | `phone`, `lighter`, `evidencebag`, `fish`, `scrap`, `weed`, `coke`, `goldwatch` |
+| For your scripts: nothing happens yet when they are used | `phone`, `lighter`, `evidencebag`, `fish`, `scrap`, `weed`, `coke`, `goldwatch`, `earrings`, `goldchain`, `diamondring` |
 
 A weapon that doesn't stack gets a serial number of its own.
 
