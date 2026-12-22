@@ -14,6 +14,11 @@ Config = {
 	-- `block_atms` in server.toml.
 	gameAtms = true,
 	gameAtmReach = 2.5, -- metres: how far from where their game says the machine is a player may stand
+	-- An app in the game's own phone: the balance, their identifier for a transfer, and the last movements. To read only.
+	-- No page of ours: it is one of the phone's own screens. A phone FasterMP can't change shows nothing.
+	phoneApp = true,
+	phoneIcon = "0c727881", -- whose icon it has: a stock app's id (FasterMP's docs/modding/game-phone.md lists them). nil: none
+	phoneHide = {}, -- stock apps taken off the phone, by id: { "0c727881" } for the game's own bank
 }
 
 -- What players read. {words in braces} are filled in: keep them as they are.
@@ -44,6 +49,10 @@ Config.text = {
 		noMovements = "Nothing yet",
 		walkedAway = "You walked away.",
 		slowDown = "One moment.",
+		phoneApp = "Bank",
+		phoneCash = "Cash on you: {cash}",
+		phoneId = "Your ID: {id}",
+		phoneHistory = "Recent movements",
 		transferReason = "Transfer: {from} to {to}",
 		depositReason = "Deposit",
 		withdrawReason = "Withdrawal",
@@ -94,6 +103,10 @@ Config.text = {
 		noMovements = "Rien pour l'instant",
 		walkedAway = "Vous vous êtes éloigné.",
 		slowDown = "Un instant.",
+		phoneApp = "Banque",
+		phoneCash = "Liquide sur vous : {cash}",
+		phoneId = "Votre numéro : {id}",
+		phoneHistory = "Derniers mouvements",
 		transferReason = "Virement : {from} à {to}",
 		depositReason = "Dépôt",
 		withdrawReason = "Retrait",

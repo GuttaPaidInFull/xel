@@ -31,6 +31,15 @@ The server can't check that a machine is really where a player's game says it is
 money there, up to `atmLimit`, standing within `gameAtmReach` of that spot. A player with a changed game could use a
 cash machine anywhere they stand. Set `gameAtms = false` if that matters to you, and put `atm` places down instead.
 
+### An app in the game's phone
+
+With `phoneApp = true`, as it comes, the phone the game gives every player has one more app: what they have at the bank and on
+them, the identifier others need to send them money, and their last movements (11 at most, as many as `history` if that is less).
+It is to read only: money moves at a bank or a cash machine.
+
+It is not a page of ours but one of the phone's own screens with other words in it, so it uses FasterMP's
+`phone.app_add`. Where a game's phone can't be changed, nothing shows. The tile comes the next time the phone is opened.
+
 ## Configuration
 
 `resources/xel_banking/config.luau`. After a change: `restart xel_banking`.
@@ -46,6 +55,9 @@ cash machine anywhere they stand. Set `gameAtms = false` if that matters to you,
 | `pause` | number | `1` | Seconds between two operations |
 | `gameAtms` | boolean | `true` | The game's own cash machines open the `atm` menu. Needs FasterMP build 197 or later |
 | `gameAtmReach` | number | `2.5` | Metres a player may stand from the machine their game found |
+| `phoneApp` | boolean | `true` | An app in the game's phone |
+| `phoneIcon` | string | `"0c727881"` | Whose icon it has: the id of one of the phone's own apps. `nil`: none |
+| `phoneHide` | table | `{}` | Apps of the phone to take off, by id: `{ "0c727881" }` for the game's own bank |
 | `Config.text` | table | | Every text players read, by language |
 
 ## Good to know

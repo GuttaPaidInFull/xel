@@ -6,6 +6,8 @@
   taken off as before, and its price comes back.
   The server keeps the balance; what the game gives by itself is never added
   ([`money`](docs/xel_core/configuration/main.md#money)). It needs FasterMP's `wallet` resource, which a server with `empty_world` has to add; the console says so when it is missing.
+- `xel_banking`: an app in the game's own phone, with the balance, the identifier others send money to and the last movements
+  ([`phoneApp`](docs/addons/xel_banking.md#an-app-in-the-games-phone)). To read only.
 - `xel_character`: 198 more hairstyles, from the game's own barber shops: 114 for men and 84 for women, on the character screen and at
   the barber's. They have no picture yet: an icon stands in for it.
 - `xel_robbery`: with `native.money` on, what is taken in the game's own robberies is paid straight to the dirty money account (`native.pay = "dirty"`).
