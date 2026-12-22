@@ -108,6 +108,15 @@ local STEPS = {
 	-- A dealership's delivery point ("dealerdelivery") was a garage where nothing could be stored: now it is
 	-- one. Its steps depend on what is there, so they are worked out first: see `deliveries`.
 	"deliveries",
+	-- Zones drawn with /zone. That each name is there once is the core's to keep: two that swap names would
+	-- break a UNIQUE for a moment.
+	{
+		[[CREATE TABLE xel_zones(
+			id INTEGER PRIMARY KEY,
+			name TEXT NOT NULL,
+			shape TEXT NOT NULL,
+			created_at INTEGER NOT NULL)]],
+	},
 }
 
 -- Rows of a query, before the database is ready for anything else. Waits.

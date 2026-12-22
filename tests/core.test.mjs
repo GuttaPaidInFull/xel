@@ -1,8 +1,8 @@
 /* XEL framework (https://github.com/xel-framework/xel). Copyright (c) the XEL authors. LGPL-3.0-or-later: see LICENSE. */
 // The core, on a real server with real connections. `node tests/core.test.mjs [part of a name]`
-import { readFileSync, symlinkSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { Server, test, finish, until, sleep } from './harness.mjs';
+import { Server, test, finish, until, sleep, root } from './harness.mjs';
 
 const CONFIG = `
 Config.debug = true
@@ -901,6 +901,123 @@ await test('/place: a place duplicated here, again and again with the menu open,
   } finally { await t.remove(); }
 });
 
+await test('/zone: drawn by walking, followed by scripts, in and out once each, kept through restarts', async () => {
+  // Without FasterMP's chat, as beside xel_chat: that one has a /zone of its own, for worlds.
+  const t = new Server({ ours: ['xel_core'], stocks: ['weapons'] });
+  const d = t.dir + '/resources/zz_probe';
+  mkdirSync(d);
+  copyFileSync(root + '/resources/xel_core/sdk/xel.luau', d + '/xel.luau');
+  writeFileSync(d + '/resource.toml', 'server_scripts = ["xel.luau", "probe.luau"]\n');
+  writeFileSync(d + '/probe.luau', `
+    local zone = XEL.zones.named("Harbour", {
+      onEnter = function(p, z) print("ENTER " .. z.name .. " " .. p.firstname) end,
+      onLeave = function(p, z, why) print("LEAVE " .. z.name .. " " .. p.firstname .. " " .. why) end,
+    })
+    register_command("z_now", function() XEL.thread(function()
+      local names = {}
+      for _, p in zone:players() do table.insert(names, p.firstname) end
+      print("NOW " .. tostring(zone.kind) .. " [" .. table.concat(names, ",") .. "] of [" .. table.concat(XEL.zones.names(), ",") .. "]")
+    end) end)`);
+  await t.start();
+  try {
+    await t.line(/XEL .* ready/);
+    let a = await t.join('a'), b = await t.join('b', [50, 0, 10]);
+    for (const [p, name] of [[a, 'Ann'], [b, 'Bob']]) { await p.hello(); await p.create(name, 'Dale'); }
+    await t.run(`setgroup ${a.id} admin`, /admin/);
+    const menu = (title, check = () => true) => until(`the menu ${title}`, () => a.ui.kind === 'menu' && a.ui.def.title === title && check(a.ui.def) && a.ui.def);
+    const row = (def, label) => def.items.find(i => i.label === label);
+    const zone = () => a.events.filter(e => e.name === 'xel:client:zone').at(-1)?.args[0];
+    const walk = async at => { a.move(at); await sleep(300); };
+    const count = pattern => t.lines.filter(l => pattern.test(l)).length;
+    // An L, a corner at a time. What would cross is refused, and the last corner can be taken back.
+    a.say('/zone');
+    await a.choose('^Draw a new zone'); await a.choose('^Any shape');
+    let def = await menu('Any shape');
+    if (!row(def, 'Save it').disabled || !row(def, 'Undo the last corner').disabled) throw new Error(JSON.stringify(def.items));
+    let n = 0;
+    const corner = async at => { await walk(at); await a.choose('^Put a corner here'); n++; return menu('Any shape', d => row(d, 'Put a corner here').right === String(n)); };
+    await corner([0, 0, 10]); await corner([20, 0, 10]); await corner([20, 10, 11]);
+    if (zone().points.length !== 3) throw new Error('not seen at once: ' + JSON.stringify(zone()));
+    const from = a.events.length;
+    await walk([10, -5, 10]); await a.choose('^Put a corner here'); await a.told(/cross or touch/, from);
+    def = await menu('Any shape');
+    if (row(def, 'Put a corner here').right !== '3') throw new Error('a crossing side was kept');
+    await corner([5, 5, 10]);
+    await a.choose('^Undo the last'); n--;
+    await menu('Any shape', d => row(d, 'Put a corner here').right === '3');
+    if (zone().points.length !== 3) throw new Error('the corner taken back is still shown');
+    await corner([10, 10, 10]); await corner([10, 20, 10]); await corner([0, 20, 10]);
+    await a.choose('^Height'); await a.fill({ below: 1, above: 3 });
+    def = await menu('Any shape', d => row(d, 'Height').right === '-1 / +3 m');
+    if (!/6 corners, 20 × 20 m, 5 m high/.test(row(def, 'Save it').description)) throw new Error(JSON.stringify(def.items));
+    // Closed by accident: nothing left on the ground, the drawing waits.
+    await a.shut();
+    await until('the marks gone', () => zone() === false);
+    a.say('/zone'); await a.choose('^Go on drawing');
+    await menu('Any shape', d => row(d, 'Put a corner here').right === '6');
+    // A name scripts can't write is refused, and the drawing stays.
+    await a.choose('^Save it'); await a.fill({ name: 'the harbour!' });
+    await a.told(/plain letters/); await menu('Any shape');
+    await a.choose('^Save it'); await a.fill({ name: 'Harbour' });
+    await menu('Zones', d => row(d, 'harbour') && !row(d, 'Go on drawing'));
+    await a.shut();
+    if (zone() !== false) throw new Error('marks left after it was saved');
+    // Ann stands on its corner: in, once, though the script was there before the zone. Bob walks in and out.
+    await t.line(/ENTER harbour Ann/);
+    b.move([15, 5, 10]); await t.line(/ENTER harbour Bob/);
+    await t.run('z_now', /NOW poly \[Ann,Bob\] of \[harbour\]/);
+    await sleep(1600);
+    if (count(/ENTER/) !== 2 || count(/LEAVE/)) throw new Error(t.lines.filter(l => /ENTER|LEAVE/.test(l)).join());
+    b.move([15, 15, 10]); await t.line(/LEAVE harbour Bob moved/); // the missing corner of the L
+    b.move([5, 15, 20]); await sleep(1100); // over its top
+    b.move([5, 15, 10]); await until('Bob in again', () => count(/ENTER harbour Bob/) === 2);
+    b.say('/logout'); await t.line(/LEAVE harbour Bob left/);
+    if (count(/ENTER harbour Bob/) !== 2 || count(/LEAVE harbour Bob/) !== 2) throw new Error('not once each');
+    // Shown, moved, and drawn again as another kind: scripts and the marks follow.
+    a.say('/zone show harbour'); await until('it shown', () => zone()?.points?.length === 6);
+    await walk([110, 110, 10]); await t.line(/LEAVE harbour Ann moved/);
+    a.say('/zone'); await a.choose('^harbour$'); await a.choose('^Move it here');
+    await until('Ann in it again', () => count(/ENTER harbour Ann/) === 2);
+    await until('the marks moved', () => zone().points.some(p => Math.abs(p.x - 100) < 0.01 && Math.abs(p.y - 100) < 0.01));
+    await a.choose('^Draw it again'); await a.choose('^Sphere');
+    await a.choose('^The centre is here'); await walk([110, 130, 10]); await a.choose('^The edge is here');
+    await menu('Sphere', d => row(d, 'Radius in metres').right === '20 m');
+    await a.choose('^Save it');
+    await menu('harbour', d => /^Sphere, 20 m/.test(d.items[0].description));
+    await t.run('z_now', /NOW sphere \[Ann\]/);
+    // A box beside it, whose name is taken, then not.
+    await a.back('harbour'); await a.choose('^Draw a new zone'); await a.choose('^Rectangle');
+    await a.choose('^Put a corner here'); await walk([140, 150, 10]); await a.choose('^Put a corner here');
+    def = await menu('Rectangle', d => row(d, 'Put a corner here').right === '2');
+    if (!row(def, 'Put a corner here').disabled || zone().points.length !== 4) throw new Error(JSON.stringify(def.items));
+    await a.choose('^Save it'); await a.fill({ name: 'HARBOUR' }); await a.told(/Another zone has that name/);
+    await a.choose('^Save it'); await a.fill({ name: 'yard' });
+    await menu('Zones', d => row(d, 'yard')); await a.shut();
+    await t.run('zone rename yard harbour', /Another zone has that name/);
+    await t.run('zone rename yard depot', /zone yard is now depot/);
+    await t.run('zone list', /2 zones/);
+    // The core alone starts again, then the whole server, with Ann inside.
+    await walk([110, 120, 10]); await until('Ann back in it', () => count(/ENTER harbour Ann/) === count(/LEAVE harbour Ann/) + 1);
+    await t.run('restart xel_core', /XEL .* ready/);
+    a.data = null; a.characters = null; a.emit('xel:hello:player', false); await until('Ann to go on', () => a.data);
+    await until('Ann in it again', () => count(/ENTER harbour Ann/) === count(/LEAVE harbour Ann/) + 1);
+    await t.run('z_now', /NOW sphere \[Ann\] of \[depot,harbour\]/);
+    await sleep(1100);
+    if (count(/ENTER harbour Ann/) !== count(/LEAVE harbour Ann/) + 1) throw new Error('in and out are not in pairs');
+    if (t.errors().length) throw new Error(t.errors().join('\n'));
+    await t.stop(); await t.start(); await t.line(/XEL .* ready/);
+    a = await t.join('a', [110, 125, 10]); await a.hello(); await a.select(0);
+    await t.line(/ENTER harbour Ann/);
+    await t.run('z_now', /NOW sphere \[Ann\] of \[depot,harbour\]/);
+    // Renamed or removed: nobody is in what has no such name.
+    await t.run('zone rename harbour quay', /zone harbour is now quay/); await t.line(/LEAVE harbour Ann moved/);
+    await t.run('zone rename quay harbour', /now harbour/); await until('Ann in it again', () => count(/ENTER harbour Ann/) === 2);
+    await t.run('zone remove harbour', /zone harbour removed/); await until('Ann out', () => count(/LEAVE harbour Ann/) === 2);
+    await t.run('z_now', /NOW nil \[\] of \[depot\]/);
+    if (t.errors().length) throw new Error(t.errors().join('\n'));
+  } finally { await t.remove(); }
+});
+
 await test('a job without duty: always on duty, /duty says so, and /place asks no duty point for it', async () => {
   const t = await new Server({ ours: ['xel_core', 'xel_jobs'], files: { 'xel_core/config/jobs.luau': j => j.replace('label = "Taxi",', 'label = "Taxi",\n\t\tduty = false,') } }).start();
   try {
@@ -962,11 +1079,13 @@ await test('the job dealer becomes cardealer in the database; its checklist has 
         INSERT INTO xel_places(type, name, label, x, y, z, heading, data, created_at) VALUES ('vehiclespawn', '1', '', 24, 5, 10, 0, '{}', 0);
         INSERT INTO xel_vehicles(plate, citizenid, model, label, garage, state, created_at) SELECT 'OLD 1', citizenid, '3d45e1e69ec09232', 'Tulip', '1', 'stored', 0 FROM xel_characters LIMIT 1;
         INSERT INTO xel_vehicles(plate, citizenid, model, label, garage, state, created_at) SELECT 'OLD 2', citizenid, '3d45e1e69ec09232', 'Tulip', 'south', 'stored', 0 FROM xel_characters LIMIT 1;
+        DROP TABLE xel_zones;
         UPDATE xel_meta SET value = '4' WHERE key = 'schema';`);
       db.close();
       await t.start();
       await t.line(/now at schema 5/);
       await t.line(/now at schema 6/);
+      await t.line(/now at schema 7/);
       await t.line(/XEL .* ready/);
       const disk = await t.disk();
       // Delivery points are garages, none removed. One with an unrelated garage's name (names are counters) gets the

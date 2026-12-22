@@ -1808,7 +1808,298 @@ function Admin.blips(p)
 end
 
 ---------------------------------------------------------------------------
--- Map: places, blips, and where people start
+-- Zones: areas drawn by walking round them, with this menu open. Kept by server/zones.luau, used by scripts
+-- (XEL.zones.named). Who may use /place may use this.
+---------------------------------------------------------------------------
+
+-- What someone is drawing: {kind, points, radius?, below, above, redo?}, kept when the menu closes by accident.
+-- `points`: where they stood, two at most for a box, the centre alone for a sphere. `redo`: the zone it is for.
+local drafts = {}
+on("xel:playerUnloaded", function(source)
+	drafts[source] = nil
+end)
+
+local ZONE_KINDS = { "poly", "box", "sphere" }
+local ZONE_CORNERS = { poly = 64, box = 2, sphere = 1 }
+
+-- What is drawn so far as a zone, or nil and why it isn't one yet.
+local function zone_of(d)
+	if #d.points < (if d.kind == "poly" then 3 else ZONE_CORNERS[d.kind]) then
+		return nil, "zone_unfinished"
+	end
+	local first = d.points[1]
+	if d.kind == "sphere" then
+		return XEL.zones.sphere({ x = first.x, y = first.y, z = first.z, radius = d.radius })
+	end
+	local low, high = math.huge, -math.huge
+	for _, at in d.points do
+		low, high = math.min(low, at.z), math.max(high, at.z)
+	end
+	return XEL.zones[d.kind]({ points = d.points, from = first, to = d.points[2], bottom = low - d.below, top = high + d.above })
+end
+
+local function zone_about(zone): string
+	if zone.kind == "sphere" then
+		return L("admin.zone_sphere_is", { radius = string.format("%.0f", zone.radius) })
+	end
+	local box = zone._box
+	return L("admin.zone_poly_is", {
+		count = #zone.points,
+		size = string.format("%.0f × %.0f", box[2] - box[1], box[4] - box[3]),
+		height = string.format("%.0f", zone.top - zone.bottom),
+	})
+end
+
+local function ask_height(p, below: number, above: number)
+	return p:input({ title = L("admin.zone_height"), text = L("admin.zone_height_about"), fields = {
+		{ name = "below", label = L("admin.zone_below"), type = "number", decimals = true, min = 0, max = 500, default = below, required = true },
+		{ name = "above", label = L("admin.zone_above"), type = "number", decimals = true, min = 0, max = 500, default = above, required = true },
+	} })
+end
+
+local function ask_radius(p, radius: number)
+	return ask(p, L("admin.zone_radius"), { name = "radius", label = L("admin.zone_radius"), type = "number", decimals = true, min = 1, max = 1000, default = radius, required = true })
+end
+
+local function ask_zone_name(p, name: string?)
+	return ask(p, L("admin.zone_name"), { name = "name", label = L("admin.zone_name_field"), type = "text", min = 1, max = 40, default = name or "", required = true })
+end
+
+local function zone_said(p, ok, why, done: string)
+	if ok then
+		said(p, done)
+		return p:notify(L("admin.place_saved"), "success")
+	end
+	p:notify(L("error." .. tostring(why)), "error")
+end
+
+local function draw_zone(p, d)
+	local source = p.source
+	local sphere = d.kind == "sphere"
+	-- Still theirs to change, after a wait?
+	local function mine(): boolean
+		return drafts[source] == d and may(p, "place")
+	end
+	loop(p, L("admin.zone_" .. d.kind), function()
+		if not mine() then
+			return {}
+		end
+		local zone, why = zone_of(d)
+		Core.zones.show(source, "draft", zone and { points = zone.points, x = zone.x, y = zone.y, z = zone.z, radius = zone.radius } or { points = d.points })
+		local lines = {}
+		table.insert(lines, {
+			label = L(if sphere then "admin.zone_centre" else "admin.zone_corner"), icon = "plus", right = not sphere and tostring(#d.points) or nil,
+			disabled = not sphere and #d.points >= ZONE_CORNERS[d.kind],
+			run = function()
+				local at = mine() and p:position()
+				if not at then
+					return
+				end
+				if sphere then
+					d.points = { at }
+					return
+				end
+				local points = table.clone(d.points)
+				table.insert(points, at)
+				if XEL.zones.crosses(points, true) then
+					return p:notify(L("error.crossing_sides"), "error")
+				end
+				d.points = points
+			end,
+		})
+		if sphere then
+			table.insert(lines, { label = L("admin.zone_edge"), disabled = #d.points == 0, run = function()
+				local at = mine() and p:position()
+				if at then
+					d.radius = math.clamp(XEL.distance(at, d.points[1]), 1, 1000)
+				end
+			end })
+			table.insert(lines, { label = L("admin.zone_radius"), right = string.format("%.0f m", d.radius), run = function()
+				d.radius = ask_radius(p, d.radius) or d.radius
+			end })
+		else
+			table.insert(lines, { label = L("admin.zone_undo"), icon = "left", disabled = #d.points == 0, run = function()
+				table.remove(d.points)
+			end })
+			table.insert(lines, { label = L("admin.zone_height"), right = string.format("-%g / +%g m", d.below, d.above), run = function()
+				local form = ask_height(p, d.below, d.above)
+				if form then
+					d.below, d.above = form.below, form.above
+				end
+			end })
+		end
+		table.insert(lines, {
+			label = L("admin.zone_save"), icon = "check", disabled = zone == nil,
+			description = if zone then zone_about(zone) else L("error." .. tostring(why)),
+			run = function()
+				local old = d.redo and Core.zones.get(d.redo)
+				local name = d.redo == nil and ask_zone_name(p)
+				if not mine() or (d.redo == nil and not name) then
+					return nil
+				end
+				local ready, no = zone_of(d)
+				local ok = ready
+				if ready and d.redo then
+					ok, no = Core.zones.change(d.redo, ready)
+				elseif ready then
+					ok, no = Core.zones.add(name, ready)
+				end
+				local kept = if d.redo then old else ok
+				zone_said(p, ok, no, L("done.zone", { name = kept and kept.name }))
+				if not ok then
+					return nil
+				end
+				drafts[source] = nil
+				return "close"
+			end,
+		})
+		table.insert(lines, { label = L("admin.zone_give_up"), icon = "cross", run = function()
+			if drafts[source] == d then
+				drafts[source] = nil
+			end
+			return "close"
+		end })
+		return lines
+	end, L(if sphere then "admin.zone_sphere_sub" else "admin.zone_sub"))
+	-- Out of the menu: nothing stays on the ground.
+	if p.source and not Core.zones.shown(source) then
+		Core.zones.show(source, nil)
+	end
+end
+
+local function new_zone(p, redo: number?)
+	local items = {}
+	for i, kind in ZONE_KINDS do
+		items[i] = { label = L("admin.zone_" .. kind), description = L("admin.zone_" .. kind .. "_about"), value = kind }
+	end
+	local kind = pick(p, L("admin.zone_new"), items)
+	if kind and may(p, "place") then
+		local d = { kind = kind, points = {}, radius = 10, below = 2, above = 4, redo = redo }
+		drafts[p.source] = d
+		draw_zone(p, d)
+	end
+end
+
+local function one_zone(p, id: number)
+	local first = Core.zones.get(id)
+	if not first then
+		return
+	end
+	local function change(zone, why, done: string)
+		local ok = zone
+		if zone then
+			ok, why = Core.zones.change(id, zone)
+		end
+		zone_said(p, ok, why, L(done, { name = first.name }))
+	end
+	loop(p, first.name, function()
+		local z = Core.zones.get(id)
+		if not z or not may(p, "place") then
+			return {}
+		end
+		local zone = z.zone
+		local looking = Core.zones.shown(p.source) == z
+		local lines = {
+			{ label = L(if looking then "admin.zone_hide" else "admin.zone_show"), description = zone_about(zone), icon = "search", run = function()
+				Core.zones.show(p.source, if looking then nil else Core.zones.get(id))
+			end },
+			{ label = L("admin.place_goto"), run = function()
+				if may(p, "place") then
+					-- A corner is where someone stood: the middle may be inside a wall.
+					Core.life.teleport(p.source, if zone.kind == "sphere" then Core.zones.middle(zone) else zone.points[1])
+				end
+			end },
+			{ label = L("admin.zone_rename"), description = L("admin.zone_rename_about"), run = function()
+				local name = ask_zone_name(p, z.name)
+				if name and may(p, "place") then
+					local old = z.name
+					local ok, why = Core.zones.rename(id, name)
+					zone_said(p, ok, why, L("done.zone_renamed", { old = old, name = z.name }))
+				end
+			end },
+			{ label = L("admin.place_move"), description = L("admin.zone_move_about"), run = function()
+				local at = may(p, "place") and p:position()
+				if at then
+					local moved, why = Core.zones.moved(zone, at)
+					change(moved, why, "done.zone_changed")
+				end
+			end },
+		}
+		if zone.kind == "sphere" then
+			table.insert(lines, { label = L("admin.zone_radius"), right = string.format("%.0f m", zone.radius), run = function()
+				local radius = ask_radius(p, zone.radius)
+				if radius and may(p, "place") then
+					local new, why = XEL.zones.sphere({ x = zone.x, y = zone.y, z = zone.z, radius = radius })
+					change(new, why, "done.zone_changed")
+				end
+			end })
+		else
+			local low, high = math.huge, -math.huge
+			for _, at in zone.points do
+				low, high = math.min(low, at.z), math.max(high, at.z)
+			end
+			local below, above = math.round((low - zone.bottom) * 10) / 10, math.round((zone.top - high) * 10) / 10
+			table.insert(lines, { label = L("admin.zone_height"), right = string.format("-%g / +%g m", below, above), run = function()
+				local form = ask_height(p, below, above)
+				if form and may(p, "place") then
+					local new, why = XEL.zones.poly({ points = zone.points, bottom = low - form.below, top = high + form.above })
+					change(new, why, "done.zone_changed")
+				end
+			end })
+		end
+		table.insert(lines, { label = L("admin.zone_redo"), description = L("admin.zone_redo_about"), run = function()
+			new_zone(p, id)
+		end })
+		table.insert(lines, { label = L("admin.place_remove"), run = function()
+			if p:confirm(L("admin.place_remove"), z.name) and may(p, "place") then
+				local ok, why = Core.zones.remove(id)
+				zone_said(p, ok, why, L("done.zone_removed", { name = z.name }))
+				return "close"
+			end
+			return nil
+		end })
+		return lines
+	end)
+end
+
+function Admin.zones(p)
+	if not may(p, "place") then
+		return
+	end
+	loop(p, L("admin.zones"), function()
+		local at, lines = p:position(), {}
+		for _, z in Core.zones.list() do
+			local far = at and XEL.distance(Core.zones.middle(z.zone), at) or 0
+			table.insert(lines, { far = far, label = z.name, description = zone_about(z.zone), right = far < 10000 and string.format("%d m", far) or "", run = function()
+				one_zone(p, z.id)
+			end })
+		end
+		table.sort(lines, function(a, b)
+			return a.far < b.far
+		end)
+		local looking = p.source and Core.zones.shown(p.source)
+		if looking then
+			table.insert(lines, 1, { label = L("admin.zone_hide_name", { name = looking.name }), icon = "search", run = function()
+				Core.zones.show(p.source, nil)
+			end })
+		end
+		table.insert(lines, 1, { label = L("admin.zone_new"), description = L("admin.zone_new_about"), icon = "plus", run = function()
+			new_zone(p)
+		end })
+		local d = drafts[p.source]
+		if d then
+			table.insert(lines, 1, { label = L("admin.zone_go_on"), description = L("admin.zone_" .. d.kind), icon = "move", run = function()
+				if drafts[p.source] == d then
+					draw_zone(p, d)
+				end
+			end })
+		end
+		return lines
+	end)
+end
+
+---------------------------------------------------------------------------
+-- Map: places, blips, zones, and where people start
 ---------------------------------------------------------------------------
 
 local MAP = { "place", "setspawn", "startspot", "startwait" }
@@ -1823,6 +2114,9 @@ local function map(p)
 			end })
 			table.insert(lines, { label = L("admin.blips"), icon = "pin", right = tostring(blips), run = function()
 				Admin.blips(p)
+			end })
+			table.insert(lines, { label = L("admin.zones"), icon = "move", right = tostring(#Core.zones.list()), run = function()
+				Admin.zones(p)
 			end })
 		end
 		if may(p, "setspawn") then

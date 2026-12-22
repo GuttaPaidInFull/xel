@@ -65,7 +65,7 @@ const reference = pages.filter(p => p.startsWith('docs/xel_core/'));
 {
   const known = new Set(Object.values(sides).flatMap(functionsIn));
   const fields = new Set(['source', 'player']);
-  for (const m of text['AGENTS.md'].matchAll(/\b(player:|XEL\.)((?:society\.|vehicles\.)?\w+)(?=\()/g)) {
+  for (const m of text['AGENTS.md'].matchAll(/\b(player:|XEL\.)((?:society\.|vehicles\.|zones\.)?\w+)(?=\()/g)) {
     if (!known.has(m[1] + m[2]) && !fields.has(m[2])) problem(`AGENTS.md names ${m[1] + m[2]}, which isn't in the SDK`);
   }
 }
@@ -87,7 +87,7 @@ for (const side of Object.keys(places)) {
 const everything = new Set(Object.values(sides).flatMap(functionsIn));
 const fields = new Set([...sdk.matchAll(/^\s*XEL\.(\w+) = /gm), ...sdk.slice(sdk.indexOf('XEL = {'), sdk.indexOf('\n}\n')).matchAll(/^\t(\w+) = /gm)].map(m => m[1]));
 for (const page of pages) {
-  for (const m of text[page].matchAll(/\bXEL\.((?:society|vehicles)\.\w+|\w+)|\bplayer:(\w+)\(/g)) {
+  for (const m of text[page].matchAll(/\bXEL\.((?:society|vehicles|zones)\.\w+|\w+)|\bplayer:(\w+)\(/g)) {
     if (m[2] ? !everything.has(`player:${m[2]}`) && !text[page].includes(`XEL.Player:${m[2]}`) : !everything.has(`XEL.${m[1]}`) && !fields.has(m[1])) {
       problem(`${page}: the SDK has no ${m[0].replace('(', '')}`);
     }

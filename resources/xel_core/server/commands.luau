@@ -727,6 +727,59 @@ XEL.registerCommand("place", {
 	ctx.reply("Types: " .. list_types())
 end)
 
+local zone_help = {
+	"/zone alone, in the game: a menu to draw zones and for all of this",
+	"/zone list, /zone show <name>, /zone hide",
+	"/zone rename <name> <new name>, /zone remove <name>",
+}
+
+XEL.registerCommand("zone", {
+	help = "Draw areas on the ground for scripts",
+	permission = "command.place", -- whoever puts places down draws zones
+	args = {
+		{ name = "action", type = "string", optional = true, help = "list, show, hide, rename or remove" },
+		{ name = "name", type = "string", optional = true },
+		{ name = "new", type = "string", optional = true },
+	},
+}, function(ctx, a)
+	if not Core.ready then
+		return
+	end
+	if not a.action and ctx.player then
+		return Core.admin.zones(ctx.player)
+	end
+	local z = a.name and Core.zones.byName(a.name:lower())
+	if a.action == "list" then
+		local list = Core.zones.list()
+		for i, one in list do
+			if i > 40 then
+				ctx.reply(`... and {#list - 40} more`)
+				break
+			end
+			local at = Core.zones.middle(one.zone)
+			ctx.reply(string.format("%s (%s) at %.0f, %.0f, %.0f", one.name, one.zone.kind, at.x, at.y, at.z))
+		end
+		return ctx.reply(`{#list} zones`)
+	elseif a.action == "hide" and not ctx.isConsole then
+		return Core.zones.show(ctx.source, nil)
+	elseif (a.action == "show" and not ctx.isConsole or a.action == "remove" or a.action == "rename" and a.new) and a.name then
+		if not z then
+			return ctx.reply(L("error.not_found"))
+		elseif a.action == "show" then
+			return Core.zones.show(ctx.source, z)
+		elseif a.action == "remove" then
+			local ok, why = Core.zones.remove(z.id)
+			return answer(ctx, ok, why, L("done.zone_removed", { name = z.name }))
+		end
+		local old = z.name
+		local ok, why = Core.zones.rename(z.id, a.new)
+		return answer(ctx, ok, why, L("done.zone_renamed", { old = old, name = z.name }))
+	end
+	for _, line in zone_help do
+		ctx.reply(line)
+	end
+end)
+
 ---------------------------------------------------------------------------
 -- The server's owner
 ---------------------------------------------------------------------------
