@@ -3,7 +3,7 @@
 //   node tools/clothes.mjs garments.tsv
 //   hash  type  m|f  style  state     state: how it is worn when it has no plain way, else "-"
 // The lines of a style are its colours, in order. What is there already keeps its place, in both: the pictures of
-// xel_character go by it. Run again, it changes nothing.
+// xel_character go by it (a style in EMPTY goes out: take its picture out of the sheet too). Run again, it changes nothing.
 //   xel_clothing/clothes.luau    written anew
 //   xel_character/looks.luau     colours added to the styles it has, then the styles it lacks, at the end of each part
 //   xel_character/sheets.luau    how many pictures a sheet has: what comes after has none yet
@@ -62,6 +62,9 @@ const STREET = {
   neck: ['necklacechoker', 'necklacefestoon', 'necklacewoven', 'neckwearbowtie', 'neckwearpussybow', 'neckwearsailortie', 'neckwearstethoscope', 'towelneck'],
   watch: ['watchmedici'], bracelet: ['braceletdiamond', 'braceletmulti'], ring: ['ringsbiker', 'ringsice', 'ringsmulti'],
 };
+// The game takes these and draws nothing: seen in game, in several colours, up to 12 seconds after they were put on.
+const EMPTY = ['f pantsleggings 001', 'f pantsleggings 002', 'f pantsleggings 005', 'f pantsleggings 008', 'f dressjumpsuit 000', 'f fullbodyboilersuit 000'];
+const HOLE = ['b6776ef6']; // takes the hips away with the underwear, and shows a hole
 const partOf = (type) => {
   const slot = ORDER.find((s) => SLOTS[s].includes(type));
   if (slot === 'wrist') return type.startsWith('watch') ? 'watch' : 'bracelet';
@@ -72,11 +75,13 @@ const HEAD = '-- XEL framework (https://github.com/xel-framework/xel). Copyright
 const at = (file) => join(dirname(fileURLToPath(import.meta.url)), '../resources', file);
 const read = (file) => readFileSync(at(file), 'utf8');
 if (process.argv[2] === '--street') { street(process.argv[3]); process.exit(); }
-const garments = readFileSync(process.argv[2], 'utf8').split('\n').filter(Boolean).map((line) => {
+const listed = readFileSync(process.argv[2], 'utf8').split('\n').filter(Boolean).map((line) => {
   const [hash, type, sex, style, state] = line.split('\t');
   if (!/^[0-9a-f]{8}$/.test(hash) || !/^[mf]$/.test(sex) || !/^(-|[0-9a-f]{8})$/.test(state)) throw new Error(`not a garment: ${line}`);
   return { hash, type, sex, style, state };
 });
+const empty = (g) => EMPTY.includes(`${g.sex} ${g.type} ${g.style}`);
+const garments = listed.filter((g) => !empty(g) && !HOLE.includes(g.hash)), gone = new Set([...HOLE, ...listed.filter(empty).map((g) => g.hash)]);
 const byHash = new Map(garments.map((g) => [g.hash, g]));
 const styles = { m: new Map(), f: new Map() }; // "type style" -> its hashes
 for (const g of garments) {
@@ -88,6 +93,7 @@ const keyOf = (hash) => { const g = byHash.get(hash); return g && `${g.type} ${g
 
 // What `texts` ("hash hash ...", one to a style) has already, with the colours it lacks. `used`: the styles met.
 function grown(sex, texts, used, wanted) {
+  texts = texts.map((text) => text.split(' ').filter((hash) => !gone.has(hash)).join(' ')).filter(Boolean);
   const have = new Set(texts.join(' ').split(' '));
   return texts.map((text) => {
     const all = text.split(' ');
@@ -172,7 +178,7 @@ function street(file) {
     if (!/^[0-9a-f]{8}$/.test(hash) || !/^[mf]$/.test(sex) || !/^(-|[0-9a-f]{8})$/.test(state) || !/^(-|[0-9a-f]{16})$/.test(donor)) throw new Error(`not a garment: ${line}`);
     const part = partOf(type) ?? Object.keys(STREET).find((p) => STREET[p].includes(type));
     if (!part) { none[type] = (none[type] ?? 0) + 1; continue; }
-    if (have.has(hash)) continue;
+    if (have.has(hash) || HOLE.includes(hash) || EMPTY.includes(`${sex} ${type} ${style}`)) continue;
     have.add(hash);
     const styles = all[sex].get(part) ?? all[sex].set(part, new Map()).get(part), key = `${type} ${style}`;
     if (!styles.has(key)) styles.set(key, []);

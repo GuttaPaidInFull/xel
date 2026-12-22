@@ -232,4 +232,15 @@ test("they come after the others, in messages of the right size, without who has
 	Pieces.street = false
 end)
 
+test("trousers that are no longer sold give way to plain ones, and the rest of the look stays", function()
+	local look = Pieces.first("f")
+	local top = Looks.f.parts.top[3]:sub(1, 8)
+	look.top = top
+	for _, old in { "68aae0d2", "1e38a1be", "b6776ef6" } do
+		look.legs = old
+		local now = Pieces.checked("f", look)
+		assert(now.legs == Pieces.first("f").legs and now.top == top, "still worn, or the top went too")
+	end
+end)
+
 HOST.print(`\n{passed} passed, {failed} failed`)

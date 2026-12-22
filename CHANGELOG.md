@@ -14,6 +14,9 @@
 - `xel_character`: about 15,000 more clothes, which only the game's street people have, on the character screen and in the
   clothes shop. Off unless `Config.street = true`: they have no pictures yet, and
   [the other players don't see them](docs/addons/xel_character.md#clothes-of-the-street-people).
+- `xel_clothing`, `xel_character`: six women's clothes that the game takes and doesn't draw are no longer for sale: four leggings, a
+  jumpsuit and a boiler suit left their owner in underwear. So is a pair of trousers that showed a hole at the hips. Who wears
+  one has plain trousers instead at the next change of clothes.
 - `xel_landmarks`: the shops, petrol stations and banks on the map stand where the game itself has them, and all of them do: 57
   petrol stations instead of 15, 72 stores instead of 27, 24 gun shops instead of 6. Four more kinds wait in the menu: liquor stores,
   jewellers, restaurants and bars. A server that changed its configuration keeps its own.
