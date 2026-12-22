@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `xel_shops`: a showroom. Who picks a vehicle at a dealership sees it before they pay, alone, with a camera that goes round
+  it, and can go on to the next one. It needs a place: stand where the vehicle should be shown and type
+  `/place add showroom dealer`. New settings: `dealership.showroom`, `showroomReach`, `showroomTime`.
 - `xel_shops`: a bought vehicle stands outside at once at more dealerships. With no spot of its own free, it takes a free one
   of a garage within 80 metres (`dealership.spotReach`). When it goes to the garage all the same, the buyer is told why, and
   the log says which dealership has no spot.

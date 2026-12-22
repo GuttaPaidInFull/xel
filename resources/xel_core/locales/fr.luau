@@ -163,6 +163,7 @@ Locales.fr = {
 	["place.about.garage"] = "Ranger leur véhicule, en sortir un",
 	["place.about.impound"] = "Payer pour récupérer un véhicule",
 	["place.about.vehiclespawn"] = "Sans touche : où apparaissent les véhicules du garage ou de la fourrière du même nom",
+	["place.about.showroom"] = "Sans touche : où la concession du même nom montre ses véhicules",
 	["place.about.driving_school"] = "Passer le code, puis la conduite",
 	["place.about.driving_check"] = "Sans touche : un point du parcours de l'examen",
 	["place.about.driving_start"] = "Sans touche : où attendent les véhicules de l'examen",

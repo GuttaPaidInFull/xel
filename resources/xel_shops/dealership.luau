@@ -359,7 +359,15 @@ local function browse(player, place, category): boolean?
 		if not choice or not Shop.here(player, place) then
 			return nil
 		end
-		if confirm(player, place, category.vehicles[choice]) then
+		-- With a showroom they see it first, and may have gone on to another. Not a dealer at work: he is
+		-- there for his customer, who stays in the world they are both in.
+		if Shop.showroom.at(place) and not seller(player) then
+			choice = Shop.showroom.show(player, place, category, choice)
+			if choice and not Shop.here(player, place) then
+				return nil
+			end
+		end
+		if choice and confirm(player, place, category.vehicles[choice]) then
 			return true
 		end
 	end
@@ -399,6 +407,7 @@ XEL.registerPlaceType("dealership", {
 	label = function() return say("dealership") end,
 	prompt = function() return say("dealershipPrompt") end,
 	icon = "blip_tips_car",
+	next = "showroom",
 	ped = "s_m_x_aa_shopkeepercarsales_00",
 	radius = 3,
 	group = "garages",

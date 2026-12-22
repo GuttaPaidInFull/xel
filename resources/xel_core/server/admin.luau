@@ -1270,7 +1270,7 @@ local function entries(scope, all)
 					need_it = need_it or #places_in(parent, scope, all) > 0
 				end
 			end
-			add(next_, need_it)
+			add(next_, need_it and not Core.places.types[next_].optional)
 		end
 	end
 	for _, type_ in roots do
