@@ -859,7 +859,25 @@ local function site_target(site): number?
 	return id
 end
 
--- Pays `n` taken in the game's own robbery `r` to `p`: dirty money or marked bills (`native.pay`), never more than `native.max` for
+-- A robbery of one of the game's banks: at a "robbery" place of the kind bank, or where the city has a bank and no other
+-- shop is nearer. The notes themselves don't say: a shop's till and a bank's drawer hold the same ones.
+local BANK = 60 -- metres: its map marks the middle of the building
+local function in_bank(r): boolean
+	if r.kind == "bank" then
+		return true
+	end
+	local function nearest(list): number
+		local least = math.huge
+		for _, s in list do
+			least = math.min(least, (s[1] - r.place.x) ^ 2 + (s[2] - r.place.y) ^ 2)
+		end
+		return least
+	end
+	local d = nearest(Banks)
+	return d <= BANK * BANK and d <= nearest(Shops)
+end
+
+-- Pays `n` taken in the game's own robbery `r` to `p`: dirty money or marked bills (`native.pay`, `native.payBank`), never more than `native.max` for
 -- one robbery and `native.perHour` for one character. No room in the pockets: dirty money, so that nothing is lost.
 local function pay(p, r, n: number)
 	local citizen, left = p.citizenid, left_for(p.citizenid)
@@ -874,7 +892,8 @@ local function pay(p, r, n: number)
 	r.native = (r.native or 0) + amount -- counted before the wait: two at once can't both pay
 	count_paid(citizen, amount)
 	local why = "Robbery: " .. r.place.label
-	local bills = Config.native.pay == "item" and XEL.shared.items[Config.native.item] ~= nil
+	local how = if in_bank(r) then Config.native.payBank or "item" else Config.native.pay
+	local bills = how == "item" and XEL.shared.items[Config.native.item] ~= nil
 	if bills and p:addItem(Config.native.item, amount) then
 		return p:notify(say("bills", { money = XEL.money(amount) }), "success")
 	end

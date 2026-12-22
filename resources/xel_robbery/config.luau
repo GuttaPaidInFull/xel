@@ -49,6 +49,7 @@ Config = {
 		-- `perHour` are then all that holds it back.
 		money = false,
 		pay = "dirty", -- "dirty": dirty money. "item": the `item` below, one for each dollar, that a fence buys
+		payBank = "item", -- the same for a bank's: the game itself calls the notes in its drawers marked bills
 		item = "markedbills",
 		takeBack = true, -- the game's own cash is taken back in the robber's game (FasterMP after p11.202)
 		max = 2000, -- the most one robbery pays
