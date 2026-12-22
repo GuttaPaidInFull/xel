@@ -340,6 +340,7 @@ case("the Map tab: every kind of blip, what is chosen shows at once, is kept whe
 	local offer = { { id = "stores", label = "Stores", icon = "blip_store_food", colour = "teal", count = 9, now = "always" }, { id = "bad id", label = "x" }, { label = "y" } }
 	local first = HOST.provided.blipKinds("city", "Around the city", offer)
 	eq(next(first.kinds), nil, "nothing chosen yet") eq(first.nearest, true)
+	eq(#first.places, 4, "ours on the map now") eq(type(first.places[1].x), "number")
 	eq(HOST.provided.blipKinds("bad owner", "x", offer), nil) eq(HOST.provided.blipKinds("city", "x", "rubbish"), nil)
 	HOST.server("xel:client:edit", "map")
 	local tab = HOST.shown("edit")

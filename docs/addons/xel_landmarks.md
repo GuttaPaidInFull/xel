@@ -2,7 +2,7 @@
 
 The game's own shops, petrol stations and the like on the map, for a server that [hides the game's
 icons](#hide-the-games-own-icons-first): these come back without its missions, houses and impounds. They only show where something is. What players can use is
-what stands there by [`/place`](../xel_core/commands.md#place).
+what stands there by [`/place`](../xel_core/commands.md#place). Where such a place of the same sort shows on the map, within 30 metres, this one leaves its blip out.
 
 Every player chooses for themself which kinds they see, with [`/blips`](../xel_core/commands.md#blips). The settings say how it is
 until they do: petrol stations, car customs, stores, gun shops and car dealers show, and banks, clothes shops, hospitals,

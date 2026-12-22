@@ -247,15 +247,16 @@ end
 
 -- A resource with blips of its own puts their kinds in the Map tab: {{id, label, icon?, colour?, count?, now}}, where
 -- `now` is how it has them without a choice: "off", "on" or "always". Said again every few seconds, and gone after 10.
--- It hears what the player chose: {kinds = {[id] = "off" | "on" | "always"}, nearest = boolean}, now and from its own
--- "blipsChosen" when that changes.
+-- It hears what the player chose: {kinds = {[id] = "off" | "on" | "always"}, nearest = boolean, places}, now and from its own
+-- "blipsChosen" when that changes. `places`: ours that are on the map now, {{x, y, icon}}, so that nothing is there twice.
 local STATES = { off = true, on = true, always = true }
+local drawn = {}
 local function chosen(owner: string)
 	local c, out = choices(), {}
 	for _, kind in groups[owner].kinds do
 		out[kind.id] = c.kinds[kind.key]
 	end
-	return { kinds = out, nearest = c.nearest }
+	return { kinds = out, nearest = c.nearest, places = drawn }
 end
 if type(provide) == "function" then
 	provide("blipKinds", function(owner, title, kinds)
@@ -342,9 +343,11 @@ function draw_blips()
 	table.sort(nearby, closer)
 	table.move(nearby, 1, math.min(#nearby, tonumber(blips.max) or 0), #always + 1, always)
 	local marks, ids, order, by = {}, {}, {}, {}
+	drawn = {}
 	for i = 1, math.min(#always, most) do
 		local p = always[i].place
 		marks[i] = mark(p, blips.style)
+		drawn[i] = { x = p.x, y = p.y, icon = p.icon }
 		by[i] = painter(p, blips.style)
 		ids[i] = p.id .. p.label .. (by[i] or "")
 		order[i] = i
