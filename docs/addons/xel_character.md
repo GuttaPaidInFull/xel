@@ -22,6 +22,7 @@ It uses `skin.make`, `peds.place` with `pieces` and `ped.hide`, which no release
 - The look stays with the character: after a death, after coming back, on every restart.
 - Nobody is ever undressed: underwear, a top, trousers and shoes are always there. A dress takes the place of the top and the trousers.
 - In the **Tattoos** and **Body** tabs the person wears light clothes, so that the skin shows, and turns to the side of the tattoo. Their own clothes are back in the other tabs.
+- 173 hairstyles for men and 148 for women. The last 114 and 84 have no picture yet: an icon stands in for it.
 - In the **Hair**, **Beard** and **Make-up** tabs they take off their hat, mask and glasses, and have them back in the others.
 - One women's jacket can't be worn with a one-piece: the last of the two that is chosen stays.
 - A garment has one picture, for its style. When it has other colours, a bar at the bottom offers them.
