@@ -47,6 +47,7 @@ The core itself keeps to the events for its own copy of the SDK.
 | `xel:jobChanged` / `xel:gangChanged` | `src, new, old` |
 | `xel:itemUsed` | `src, {name, slot, count, metadata}` |
 | `xel:placeUsed` | `src, place` |
+| `xel:zoneChanged` | `name, shape` (`{kind = "poly", points, bottom, top}`, `{kind = "sphere", x, y, z, radius}`, or false: no zone has that name now) |
 | `xel:jobAction` | `src, resource, name, target?`: an action was chosen, in the job menu or on the game's targeting; only `resource`'s SDK runs it. `target`: a player's number, or `{kind, car?, npc?, model?, x, y, z}` |
 | `xel:playerDown` / `xel:playerRevived` | `src, {killer?, weapon}` / `src` |
 | `xel:vehicleEntered` / `xel:vehicleLeft` | `src, vehicle, isDriver` / `src, vehicle` |
@@ -80,6 +81,9 @@ to nobody: `{id, label, icon, kind, jobs, types, grade, reach, model?, zone?, np
 with the character, and again a moment after an action is registered or removed. `client/interaction.luau` puts on
 the platform's `target` those of the player's job, grade and duty, if the platform has it. `xel:target` (client to
 server) with `id, what` says one was picked; `server/interaction.luau` checks it all again before `xel:jobAction`.
+
+`xel:client:zone` (server to client) has the marks of a zone drawn on the ground for a member of the staff: `{points}` or
+`{x, y, z, radius}`, and false for none.
 
 `xel:client:again` tells every game that the core has started: each says hello (`xel:hello:player`) again.
 

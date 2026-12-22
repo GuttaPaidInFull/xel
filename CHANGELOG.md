@@ -12,6 +12,11 @@
 - `xel_shops`: a showroom. Who picks a vehicle at a dealership sees it before they pay, alone, with a camera that goes round
   it, and can go on to the next one. It needs a place: stand where the vehicle should be shown and type
   `/place add showroom dealer`. New settings: `dealership.showroom`, `showroomReach`, `showroomTime`.
+- **Zones.** Staff draw areas in the game by walking round them: `/zone`, or `/admin`, **Map**, **Zones**. Any shape, a
+  rectangle or a sphere, seen on the ground as it is drawn, with its height and a name; shown, moved, drawn again, renamed
+  or removed later. Scripts use them by name and are told who goes in and out (`XEL.zones.named`), or make their own from
+  coordinates (`XEL.zones.poly`, `box`, `sphere`). See [Zones](docs/xel_core/zones.md). The database goes to schema 7 by
+  itself. On a server that kept FasterMP's own `chat`, `/zone` stays that chat's: use `/admin`.
 - `xel_shops`: a bought vehicle stands outside at once at more dealerships. With no spot of its own free, it takes a free one
   of a garage within 80 metres (`dealership.spotReach`). When it goes to the garage all the same, the buyer is told why, and
   the log says which dealership has no spot. A garage with the same number as the dealership, somewhere else in the city, no

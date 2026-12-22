@@ -5,8 +5,8 @@ import { mkdirSync, writeFileSync, copyFileSync, readFileSync } from 'node:fs';
 import { Server, test, finish, until, sleep, root } from './harness.mjs';
 
 // A server, with a resource of the test's own beside the framework's if `probe` is given.
-async function boot({ config = '', ours = ['xel_core'], probe, files } = {}) {
-  const s = new Server({ ours, files, config: 'Config.debug = true\n' + config });
+async function boot({ config = '', ours = ['xel_core'], stocks, probe, files } = {}) {
+  const s = new Server({ ours, stocks, files, config: 'Config.debug = true\n' + config });
   if (probe) {
     const d = s.dir + '/resources/zz_probe';
     mkdirSync(d);
@@ -506,6 +506,40 @@ register_command("t_duty", function(_, w) XEL.thread(function() print("t_duty", 
   await until('bob tipped', () => bob.data.money.cash === before[1] + 100);
   await sleep(300);
   same(cash(), [before[0], before[1] + 100, before[2]], 'cash');
+}));
+
+await test('/zone: nothing for who may not use it, and a game can\'t say where its player is', on({ stocks: ['weapons'], probe: `
+XEL.zones.box({ name = "vault", from = { x = 100, y = 0, z = 10 }, to = { x = 110, y = 10, z = 10 }, onEnter = function(p) print("IN " .. p.firstname) end })
+` }, async s => {
+  const ann = await play(s, 'ann'), eve = await play(s, 'eve');
+  const shown = p => p.events.filter(e => e.name === 'xel:client:zone').at(-1)?.args[0];
+  let from = eve.events.length;
+  eve.say('/zone'); await eve.told(/not allowed to use \/zone/, from);
+  for (const line of ['/zone list', '/zone show yard', '/zone remove yard']) {
+    from = eve.events.length; eve.say(line); await eve.told(/not allowed/, from);
+  }
+  if (eve.ui.kind) throw new Error('a menu for eve');
+  // Whoever may use /place may use it, until they no longer may: with the menu open, nothing is drawn or kept.
+  await s.run(`setgroup ${ann.id} admin`, /group admin/);
+  ann.say('/zone'); await ann.choose('^Draw a new zone'); await ann.choose('^Rectangle');
+  await ann.choose('^Put a corner here'); ann.move([10, 10, 10]); await sleep(300); await ann.choose('^Put a corner here');
+  await until('the shape', () => shown(ann)?.points?.length === 4);
+  if (eve.events.some(e => e.name === 'xel:client:zone')) throw new Error('eve sees it');
+  const ui = await until('the menu', () => ann.ui.kind === 'menu' && ann.ui.def.items.some(i => i.label === 'Save it' && !i.disabled) && ann.ui);
+  await ann.choose('^Save it'); await until('the form', () => ann.ui.kind === 'dialog');
+  await s.run(`setgroup ${ann.id} user`, /group user/);
+  await until('the marks gone', () => shown(ann) === false);
+  await ann.fill({ name: 'yard' }); await sleep(500);
+  await s.run('zone list', /0 zones/);
+  if (shown(ann) !== false) throw new Error('drawn again');
+  // The events between resources and those to a game, sent by a game; an answer to a menu that is gone.
+  for (const name of ['xel:zoneChanged', 'xel:client:zone', 'xel:rpc']) eve.emit(name, 'vault', { kind: 'sphere', x: 0, y: 0, z: 10, radius: 50 });
+  eve.emit('xel:ui:result', ui.id, 1);
+  await sleep(1200);
+  same(s.lines.filter(l => /IN /.test(l)).length, 0, 'people in the vault');
+  eve.move([105, 5, 10]);
+  await s.line(/IN Eve/);
+  same(s.errors(), [], 'errors');
 }));
 
 await test('a game that says its player aims at a clerk: nobody there, from afar, bare hands, cuffed', on({ probe: `

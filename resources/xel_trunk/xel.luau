@@ -241,6 +241,231 @@ function XEL.int(value: any, min: number?, max: number?): number?
 end
 
 ---------------------------------------------------------------------------
+-- Zones, both sides: an area, and who goes in and out of it
+---------------------------------------------------------------------------
+
+-- local zone = XEL.zones.poly({points={{x=, y=, z=}, ...}, onEnter=function(player, zone) end, onLeave=function(player, zone, why) end})
+-- zone:contains(point or player), zone:remove(). Those staff draw with /zone: XEL.zones.named, on the server.
+XEL.zones = {}
+local Zone = {}
+Zone.__index = Zone
+
+-- Each side has its own: everyone there is now, key -> {who, at}, or nil when that can't be told; and one player's position.
+local people_now, position_of
+
+local function between(n: any, min: number, max: number): boolean
+	return type(n) == "number" and n >= min and n <= max -- no NaN passes
+end
+
+-- Above 0: `p` is to the left of the line from `a` to `b`. Below: to the right.
+local function left_of(a, b, p): number
+	return (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x)
+end
+
+-- Whether `p` is on the side from `a` to `b`, to a centimetre.
+local function on_side(a, b, p): boolean
+	local dx, dy = b.x - a.x, b.y - a.y
+	local long = dx * dx + dy * dy
+	local t = if long > 0 then math.clamp(((p.x - a.x) * dx + (p.y - a.y) * dy) / long, 0, 1) else 0
+	local ex, ey = a.x + t * dx - p.x, a.y + t * dy - p.y
+	return ex * ex + ey * ey <= 0.0001
+end
+
+-- Whether sides through these corners, in this order, cross, touch or turn back on themselves. `open`: without the
+-- side from the last corner to the first, for a shape still being drawn.
+function XEL.zones.crosses(points, open: boolean?): boolean
+	local n = #points
+	local sides = if open then n - 1 else n
+	for i = 1, sides do
+		local a, b = points[i], points[i % n + 1]
+		if on_side(a, a, b) then
+			return true -- two corners in the same spot
+		end
+		for j = i + 1, sides do
+			local c, d = points[j], points[j % n + 1]
+			local after, before = j == i + 1, i == 1 and j == n
+			if after or before then
+				-- They share a corner, and may meet nowhere else.
+				if (after and (on_side(a, b, d) or on_side(c, d, a))) or (before and (on_side(c, d, b) or on_side(a, b, c))) then
+					return true
+				end
+			elseif (left_of(a, b, c) * left_of(a, b, d) < 0 and left_of(c, d, a) * left_of(c, d, b) < 0)
+				or on_side(a, b, c) or on_side(a, b, d) or on_side(c, d, a) or on_side(c, d, b)
+			then
+				return true
+			end
+		end
+	end
+	return false
+end
+
+-- One timer for all the zones of this resource with a function to call; none while there are none.
+local LOOK = if CLIENT then 200 else 500 -- milliseconds
+local watched_zones = {}
+local look_timer = nil
+
+local function gone(zone, key, why: string)
+	local who = zone._in[key]
+	zone._in[key] = nil
+	if who and zone.onLeave then
+		XEL.thread(zone.onLeave, who, zone, why)
+	end
+end
+
+local function look()
+	local people = people_now()
+	if not people then
+		return
+	end
+	for zone in table.clone(watched_zones) do
+		for key, who in table.clone(zone._in) do
+			local p = people[key]
+			if not p or p.who.citizenid ~= who.citizenid then
+				gone(zone, key, "left") -- no longer there at all, or someone else by now
+			end
+		end
+		for key, p in people do
+			if not watched_zones[zone] then
+				break -- one of its functions removed it
+			end
+			if not zone:contains(p.at) then
+				gone(zone, key, "moved")
+			else
+				local new = not zone._in[key]
+				zone._in[key] = p.who
+				if new and zone.onEnter then
+					XEL.thread(zone.onEnter, p.who, zone)
+				end
+			end
+		end
+	end
+end
+
+local function pulse()
+	if next(watched_zones) and not look_timer then
+		look_timer = set_interval(LOOK, look)
+	elseif not next(watched_zones) and look_timer then
+		clear_timer(look_timer)
+		look_timer = nil
+	end
+end
+
+local function new_zone(def, name: any)
+	local zone = setmetatable({ name = name, onEnter = def.onEnter, onLeave = def.onLeave, _in = {} }, Zone)
+	if zone.onEnter or zone.onLeave then
+		watched_zones[zone] = true
+		pulse()
+	end
+	return zone
+end
+
+-- Gives a zone its shape: that of another zone, or none.
+local function shape_as(zone, from)
+	for _, key in { "kind", "points", "bottom", "top", "x", "y", "z", "radius", "_box" } do
+		zone[key] = from and from[key]
+	end
+	return zone
+end
+
+-- Any shape, walked round corner by corner: 3 to 64 of them. `bottom` and `top` are heights; without them, from 2 metres
+-- under the lowest corner to 4 over the highest.
+function XEL.zones.poly(def)
+	local given = type(def) == "table" and def.points
+	if type(given) ~= "table" or #given < 3 or #given > 64 then
+		return nil, "invalid_zone"
+	end
+	local points, low, high = {}, math.huge, -math.huge
+	local box = { math.huge, -math.huge, math.huge, -math.huge }
+	for i, p in ipairs(given) do
+		if type(p) ~= "table" or not between(p.x, -100000, 100000) or not between(p.y, -100000, 100000) or (p.z ~= nil and not between(p.z, -100000, 100000)) then
+			return nil, "invalid_zone"
+		end
+		points[i] = { x = p.x, y = p.y, z = p.z }
+		low, high = math.min(low, p.z or math.huge), math.max(high, p.z or -math.huge)
+		-- A centimetre more: as far as a side reaches.
+		box[1], box[2] = math.min(box[1], p.x - 0.01), math.max(box[2], p.x + 0.01)
+		box[3], box[4] = math.min(box[3], p.y - 0.01), math.max(box[4], p.y + 0.01)
+	end
+	if #points ~= #given then
+		return nil, "invalid_zone" -- a hole in the list
+	end
+	local bottom = if def.bottom == nil then low - 2 else def.bottom
+	local top = if def.top == nil then high + 4 else def.top
+	if not between(bottom, -100000, 100000) or not between(top, -100000, 100000) or top <= bottom then
+		return nil, "invalid_zone"
+	end
+	if XEL.zones.crosses(points) then
+		return nil, "crossing_sides"
+	end
+	return shape_as(new_zone(def, def.name), { kind = "poly", points = points, bottom = bottom, top = top, _box = box })
+end
+
+-- Its sides go north-south and east-west: `from` and `to` are two opposite corners. Heights as for poly.
+function XEL.zones.box(def)
+	local a, b = type(def) == "table" and def.from, type(def) == "table" and def.to
+	if type(a) ~= "table" or type(b) ~= "table" then
+		return nil, "invalid_zone"
+	end
+	local z = if type(a.z) == "number" and type(b.z) == "number" then (a.z + b.z) / 2 else nil
+	local corners = table.clone(def)
+	corners.points = { a, { x = b.x, y = a.y, z = z }, b, { x = a.x, y = b.y, z = z } }
+	return XEL.zones.poly(corners)
+end
+
+function XEL.zones.sphere(def)
+	if type(def) ~= "table" or not between(def.x, -100000, 100000) or not between(def.y, -100000, 100000)
+		or not between(def.z, -100000, 100000) or not between(def.radius, 0.1, 100000)
+	then
+		return nil, "invalid_zone"
+	end
+	return shape_as(new_zone(def, def.name), { kind = "sphere", x = def.x, y = def.y, z = def.z, radius = def.radius })
+end
+
+-- Whether a point ({x, y, z}), or where a player is now, is in it. A side is part of it.
+function Zone:contains(what: any): boolean
+	local at = what
+	if type(what) == "table" and what.citizenid then
+		at = position_of(what)
+	end
+	if not self.kind or not at then
+		return false
+	end
+	local x, y, z = at.x, at.y, at.z
+	if self.kind == "sphere" then
+		local dx, dy, dz = x - self.x, y - self.y, z - self.z
+		return dx * dx + dy * dy + dz * dz <= self.radius * self.radius
+	end
+	local box = self._box
+	if x < box[1] or x > box[2] or y < box[3] or y > box[4] or z < self.bottom or z > self.top then
+		return false
+	end
+	-- A line from there to the east crosses the sides an odd number of times.
+	local inside, a = false, self.points[#self.points]
+	for _, b in self.points do
+		if on_side(a, b, at) then
+			return true
+		end
+		if (a.y > y) ~= (b.y > y) and x < (b.x - a.x) * (y - a.y) / (b.y - a.y) + a.x then
+			inside = not inside
+		end
+		a = b
+	end
+	return inside
+end
+
+local named_zones = {} -- those that follow what staff draw (server)
+
+-- It is nowhere from now on. Whoever is in it leaves it.
+function Zone:remove()
+	watched_zones[self], named_zones[self] = nil, nil
+	pulse()
+	shape_as(self, nil)
+	for key in table.clone(self._in) do
+		gone(self, key, "removed")
+	end
+end
+
+---------------------------------------------------------------------------
 -- Client
 ---------------------------------------------------------------------------
 
@@ -290,6 +515,17 @@ if CLIENT then
 			fire("playerUnloaded", old)
 		end
 	end)
+
+	-- Zones made here follow this player alone. For what is shown or heard: what counts is decided on the server.
+	function position_of(_)
+		local self = me()
+		local p = self and player(self.id)
+		return p and p.pos
+	end
+	function people_now()
+		local at = XEL.player and position_of(XEL.player)
+		return { at and { who = XEL.player, at = at } or nil }
+	end
 
 	-- XEL.callback("name", ...): asks this resource's server side, or another's
 	-- with "resource/name". Waits for the answer, or calls back with it.
@@ -1483,6 +1719,85 @@ end
 function XEL.vehicles.delete(id: number, cb)
 	return call("vehicle.delete", id, cb)
 end
+
+---------------------------------------------------------------------------
+-- Server: zones, by where the server has everyone
+---------------------------------------------------------------------------
+
+-- Someone in a world of their own, as while they make a character, is in no zone.
+function position_of(p)
+	local who = p.source and player(p.source)
+	return who and who.zone == 0 and who.pos or nil
+end
+
+function people_now()
+	if not XEL.isReady then
+		return nil -- the core is starting again: it says in a moment who is there
+	end
+	local list = {}
+	for source, p in online do
+		local at = position_of(p)
+		if at then
+			list[source] = { who = p, at = at }
+		end
+	end
+	return list
+end
+
+-- Who is in it now, as player objects.
+function Zone:players()
+	local list = {}
+	for _, p in XEL.getPlayers() do
+		if self:contains(p) then
+			table.insert(list, p)
+		end
+	end
+	return list
+end
+
+local function reshape(zone, shape)
+	local made = type(shape) == "table" and XEL.zones[shape.kind](shape)
+	if named_zones[zone] then
+		shape_as(zone, made or nil)
+	end
+end
+
+local function read_zone(zone)
+	send("zone.get", function(shape, reason)
+		if not reason then
+			reshape(zone, shape)
+		end
+	end, nil, { n = 1, zone.name })
+end
+
+-- XEL.zones.named("harbour", {onEnter=..., onLeave=...}): the zone staff drew under that name with /zone. It follows what
+-- they change, and is nowhere (zone.kind is nil) until there is one.
+function XEL.zones.named(name: string, def)
+	local zone = new_zone(def or {}, string.lower(name))
+	named_zones[zone] = true
+	if XEL.isReady then
+		read_zone(zone)
+	end
+	return zone
+end
+
+-- The names of all the zones staff drew. Waits.
+function XEL.zones.names(cb)
+	return call("zone.names", cb)
+end
+
+on("xel:zoneChanged", function(name, shape)
+	for zone in named_zones do
+		if zone.name == name then
+			reshape(zone, shape)
+		end
+	end
+end)
+XEL.on("ready", function()
+	for zone in named_zones do
+		read_zone(zone)
+	end
+end)
 
 ---------------------------------------------------------------------------
 -- Server: keeping up with the core
