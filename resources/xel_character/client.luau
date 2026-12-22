@@ -174,7 +174,7 @@ end
 -- Who should be standing there.
 local function wanted(e)
 	local look = e.before and e.first or e.look
-	return e.light and Pieces.light(e.sex, look) or table.clone(look)
+	return e.light and Pieces.light(e.sex, look) or e.bare and Pieces.bare(look) or table.clone(look)
 end
 
 -- They follow the choices, one at a time and always towards the last one.
@@ -207,12 +207,21 @@ local function follow()
 					continue
 				end
 				for model in gone do
-					-- Not waited for again while the screen is open. What they have is still theirs to keep.
+					-- Not waited for again while the screen is open.
 					e.gone[model] = true
 					print(`{model} didn't come: their clothes can't be shown`)
 				end
 				if next(gone) then
+					-- What was just chosen goes back to what it was: nobody pays for what they never saw. What was theirs stays theirs.
+					for _, part in Pieces.garments do
+						local donor = e.look[part] and Pieces.donor(e.sex, part, e.look[part])
+						if donor and e.gone[donor] then
+							e.look[part] = e.first[part]
+						end
+					end
+					SendNUIMessage({ action = "look", look = e.look })
 					SendNUIMessage({ action = "note", text = e.away })
+					told = false
 				end
 				if next(gone) or not same(wanted(e), want) then
 					continue
@@ -349,7 +358,7 @@ local function catalogue(sex: string, words, prices)
 			end
 		end
 		if #parts > 0 then
-			table.insert(tabs, { id = tab.id, label = words[tab.id], icon = tab.icon, focus = tab.focus, light = tab.light, short = tab.short, parts = parts })
+			table.insert(tabs, { id = tab.id, label = words[tab.id], icon = tab.icon, focus = tab.focus, light = tab.light, bare = tab.bare, short = tab.short, parts = parts })
 		end
 	end
 	return tabs, names
@@ -474,7 +483,7 @@ if can then
 	end)
 	hear("focus", function(e, data)
 		e.view, e.zoom = VIEWS[data.on] and data.on or "face", 1
-		e.light = data.light == true
+		e.light, e.bare = data.light == true, data.bare == true
 		turn_to(e, tonumber(data.side) or 0)
 		look_at_them()
 		follow()

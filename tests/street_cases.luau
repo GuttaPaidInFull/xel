@@ -158,9 +158,15 @@ case("somebody who never comes: the rest is worn, dressed, and their piece isn't
 	assert(wears(top2), "not as they came")
 	choose({ top = top }, "top") HOST.wait(20)
 	assert(HOST.shown("note").text == "away", "not told")
-	assert(wears(Pieces.first("m").top) and wears(hat), "bare, or nobody") clean()
+	assert(wears(top2) and wears(hat), "not as before") clean()
+	local back
+	for i = #HOST.page, 1, -1 do back = back or HOST.page[i].action == "look" and HOST.page[i].look or nil end
+	assert(back.top == top2 and back.legs == legs, "still chosen on the page: they would pay for it")
+	HOST.look = table.clone(back)
 	choose({ hat = false }, "hat") HOST.wait(4)
 	assert(not wears(hat) and wears(legs), "waits for them again")
+	-- Theirs already, and nobody comes: kept, and an ordinary one is worn.
+	HOST.look.top = top
 	HOST.server("xel_character:close", "m", table.clone(HOST.look)) HOST.wait(60)
 	assert(made.ok and #people == 0 and table.concat(made.list, " "):find(Pieces.first("m").top), "not made") clean()
 end)

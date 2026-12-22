@@ -5,6 +5,9 @@
 - `xel_character`: about 15,000 more clothes, which only the game's street people have, on the character screen and in the
   clothes shop. Off unless `Config.street = true`: they have no pictures yet, and
   [the other players don't see them](docs/addons/xel_character.md#clothes-of-the-street-people).
+- `xel_landmarks`: the shops, petrol stations and banks on the map stand where the game itself has them, and all of them do: 57
+  petrol stations instead of 15, 72 stores instead of 27, 24 gun shops instead of 6. Four more kinds wait in the menu: liquor stores,
+  jewellers, restaurants and bars. A server that changed its configuration keeps its own.
 - `xel_shops`: a bought vehicle stands outside at once at more dealerships. With no spot of its own free, it takes a free one
   of a garage within 80 metres (`dealership.spotReach`). When it goes to the garage all the same, the buyer is told why, and
   the log says which dealership has no spot.
@@ -20,10 +23,12 @@
 - `xel_clothing`: about 7,400 pieces in the shop instead of 4,000, and socks and gloves have a place and a price of their own
   (`prices.socks`, `prices.gloves`). A configuration without them keeps working: socks cost what `face` does, gloves what
   `wrist` does.
+
 - `xel_character`: the police and the ambulance wear a uniform on duty, and have their own clothes back after. A line in the job
   menu takes it off or puts it on. `uniforms` in its configuration has one for each job.
 - `xel_character`: barbers and tattoo parlours, with `/place add barber <name>` and `/place add tattoo <name>`. They open the
-  character screen with only what they change, and one pays for what is new (`shops` in its configuration).
+  character screen with only what they change, and one pays for what is new (`shops` in its configuration). While hair, a beard or
+  make-up is chosen, the hat, mask and glasses are off.
 - `xel_character`: 3,300 more clothes to choose from, and socks. Those that have no picture yet show an icon.
 
 ## 1.1.1 - 2026-12-22
