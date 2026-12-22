@@ -574,6 +574,7 @@ Locales.fr = {
 	["ui.edit_tab_hud"] = "Affichage",
 	["ui.edit_tab_map"] = "Carte",
 	["ui.map_help"] = "Choisissez ce que vous voulez voir. Seule votre carte change.",
+	["ui.options_help"] = "Seul votre écran change. Terminé le garde.",
 	["ui.map_here"] = "Sur ce serveur",
 	["ui.map_off"] = "Non",
 	["ui.map_on"] = "Oui",

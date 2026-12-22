@@ -143,6 +143,32 @@ end)
 
 `"my_shops"` is the name of your resource. An `id` is up to 30 letters, digits, `_` and `-`. What a player chose is kept by XEL.
 
+## A tab of your own in /ui
+
+A client script can put its own settings in `/ui`, as a tab beside Inventory, HUD and Map: `xel_chat` does, for the size
+of the chat. Give the fields, and say them again every few seconds: the tab goes after ten.
+
+```lua
+local fields = {
+	{ id = "size", label = "Text size", kind = "range", min = 70, max = 150, step = 10, now = 100, unit = "%" },
+	{ id = "sound", label = "Sound", kind = "check", now = true },
+}
+local function use(values)
+	-- values.size: a number from min to max, values.sound: true or false. `now` while they have not chosen.
+end
+provide("screenChosen", use) -- called as soon as the player changes something, and again if they cancel
+set_interval(3000, function()
+	local values = call("xel_core", "screenOptions", "my_radio", "Radio", fields)
+	if values then
+		use(values)
+	end
+end)
+```
+
+`"my_radio"` is the name of your resource, `"Radio"` the name of the tab. A field is a `range` (a number, with the `step`
+the + and - buttons take, and the `unit` shown after it) or a `check` (on or off); 20 at most, ten tabs in all. What a
+player chose is kept by XEL, with the rest of their screen.
+
 ## A prompt and a task of your own
 
 A round of work, a race: what your script asks of a player can look like the rest of XEL. On FasterMP build 193 or later,
