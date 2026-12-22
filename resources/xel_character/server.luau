@@ -43,9 +43,27 @@ end
 for job, by_sex in type(Config.uniforms) == "table" and Config.uniforms or {} do
 	uniforms[job] = { m = read_uniform(`Config.uniforms.{job}.m`, by_sex.m), f = read_uniform(`Config.uniforms.{job}.f`, by_sex.f) }
 end
+-- Those the staff put together in the game (/uniform): job -> sex -> list of {grade, parts}. They come before the
+-- configuration's, each from its grade up to the next one's. Kept in this resource's store.
+local made = store.get("uniforms")
+made = type(made) == "table" and made or {}
+local function made_for(job: string, sex: string, grade: number)
+	local best
+	for _, one in made[job] and made[job][sex] or {} do
+		if one.grade <= grade and (not best or one.grade > best.grade) then
+			best = one
+		end
+	end
+	return best
+end
+local function uniform_for(job: string, sex: string, grade: number)
+	return made_for(job, sex, grade) or uniforms[job] and uniforms[job][sex] or nil
+end
 local function uniform_of(player)
-	local of = player.job.onDuty and uniforms[player.job.name]
-	return of and not player:getMeta("plainClothes") and of[sex_of(player)] or nil
+	if not player.job.onDuty or player:getMeta("plainClothes") then
+		return nil
+	end
+	return uniform_for(player.job.name, sex_of(player), player.job.grade.level)
 end
 
 local wearing = {} -- player number -> the uniform they were last given
@@ -55,6 +73,9 @@ local function dressed(player, look): (any, string?)
 	wearing[player.source] = uniform
 	if not uniform then
 		return look
+	end
+	if uniform.parts then
+		return Pieces.checked(sex_of(player), Pieces.dress(look, uniform.parts), Config.drop)
 	end
 	return Pieces.uniform(look, uniform.pieces), uniform.donor
 end
@@ -77,11 +98,19 @@ XEL.on("jobChanged", function(player)
 	change(player)
 end)
 
-local at_work = {}
-for job in uniforms do
-	table.insert(at_work, job)
-end
-if #at_work > 0 then
+-- The line of the job menu, for the jobs that have a uniform now.
+local function offer()
+	local at_work = {}
+	for _, list in { uniforms, made } do
+		for job in list do
+			if not table.find(at_work, job) then
+				table.insert(at_work, job)
+			end
+		end
+	end
+	if #at_work == 0 then
+		return XEL.removeAction("uniform")
+	end
 	XEL.registerAction("uniform", {
 		label = function() return say("uniform") end,
 		jobs = at_work,
@@ -96,6 +125,33 @@ if #at_work > 0 then
 		end
 	end)
 end
+offer()
+
+-- Keeps the uniform of a job from a grade up, or forgets it with nil. False when it couldn't be saved.
+local function set_made(job: string, sex: string, grade: number, parts): boolean
+	local new = table.clone(made)
+	local by_sex = table.clone(new[job] or {})
+	local list = {}
+	for _, one in by_sex[sex] or {} do
+		if one.grade ~= grade then
+			table.insert(list, one)
+		end
+	end
+	if parts then
+		table.insert(list, { grade = grade, parts = parts })
+	end
+	by_sex[sex] = #list > 0 and list or nil
+	new[job] = next(by_sex) and by_sex or nil
+	if not pcall(store.set, "uniforms", new) then
+		return false
+	end
+	made = new
+	offer()
+	for _, player in XEL.getPlayers() do
+		change(player)
+	end
+	return true
+end
 
 -- The screen goes, and whoever stands at the place they are in may be seen again.
 local function shut(source: number, ...)
@@ -104,7 +160,8 @@ local function shut(source: number, ...)
 end
 
 -- The screen, for a player who is in the city. `prices`: only the parts it names, to buy. True, or false and why.
-local function open(player, fresh: boolean, prices, reason: string?): (boolean, string?)
+-- `work`: {job, grade, look}, a uniform to put together instead of their own clothes.
+local function open(player, fresh: boolean, prices, reason: string?, work): (boolean, string?)
 	local source = player.source
 	if not source or able[source] ~= true then
 		return false, "old"
@@ -116,7 +173,7 @@ local function open(player, fresh: boolean, prices, reason: string?): (boolean, 
 			return false, why
 		end
 	end
-	choosing[source] = { citizenid = player.citizenid, prices = prices, reason = reason or say("bought") }
+	choosing[source] = { citizenid = player.citizenid, prices = prices, reason = reason or say("bought"), work = work }
 	local words = table.clone(Config.text.en)
 	for key, text in texts() do
 		words[key] = text
@@ -124,10 +181,10 @@ local function open(player, fresh: boolean, prices, reason: string?): (boolean, 
 	net.emit(source, "xel:client:alone", true)
 	net.emit(source, "xel_character:open", {
 		sex = sex,
-		look = Pieces.checked(sex, player:getMeta("look"), Config.drop),
+		look = Pieces.checked(sex, work and work.look or player:getMeta("look"), Config.drop),
 		name = `{player.firstname} {player.lastname}`,
 		words = words,
-		ready = say(fresh and "ready" or prices and "leave" or "keep"),
+		ready = say(fresh and "ready" or work and "uniformKeep" or prices and "leave" or "keep"),
 		leave = not fresh and say("leave") or nil,
 		prices = prices,
 		drop = Config.drop,
@@ -143,6 +200,19 @@ local function keep(source, look)
 	end
 	local sex = sex_of(player)
 	local kept = Pieces.checked(sex, look, Config.drop)
+	if c.work then
+		local parts = {}
+		for _, part in Pieces.work do
+			parts[part] = kept[part]
+		end
+		if not set_made(c.work.job, sex, c.work.grade, parts) then
+			return net.emit(source, "xel_character:note", say("failed"))
+		end
+		choosing[source] = nil
+		shut(source, sex, dressed(player, Pieces.checked(sex, player:getMeta("look"), Config.drop)))
+		print(`{player.fullname} {player.citizenid} made the uniform of {c.work.job} ({sex}), from grade {c.work.grade}`)
+		return player:notify(say("uniformKept"), "success")
+	end
 	local total, account = 0, nil
 	if c.prices then
 		-- A shop changes what it sells, whatever else was sent.
@@ -316,6 +386,44 @@ XEL.registerCommand("face", {
 	if player then
 		ok, why = open(player, false)
 	end
+	if not ok then
+		ctx.reply(say(why == "old" and "old" or "failed"))
+	end
+end)
+
+-- The staff put a uniform together on the same screen: only clothes, for nothing, and their own don't change.
+XEL.registerCommand("uniform", {
+	help = function() return say("uniformCommand") end,
+	group = "admin",
+	playersOnly = true,
+	args = { { name = "job", type = "string" }, { name = "grade", type = "number", optional = true }, { name = "off", type = "string", optional = true } },
+}, function(ctx, args)
+	local player = ctx.player
+	local job = XEL.shared.jobs[args.job]
+	local grade = args.grade or 0
+	local known = false
+	for _, one in job and job.grades or {} do
+		known = known or one.level == grade
+	end
+	if not known then
+		return ctx.reply(say("uniformNoJob"))
+	end
+	local sex = sex_of(player)
+	if args.off then
+		if args.off ~= "off" then
+			return ctx.reply(say("uniformCommand"))
+		end
+		return ctx.reply(say(set_made(args.job, sex, grade, nil) and "uniformForgotten" or "failed"))
+	elseif not player:getMeta("look") or not ours(player) then
+		return ctx.reply(say("notOurs"))
+	end
+	local look = Pieces.checked(sex, player:getMeta("look"), Config.drop)
+	local now_ = made_for(args.job, sex, grade)
+	local free = {}
+	for _, part in Pieces.work do
+		free[part] = 0
+	end
+	local ok, why = open(player, false, free, nil, { job = args.job, grade = grade, look = now_ and Pieces.dress(look, now_.parts) or look })
 	if not ok then
 		ctx.reply(say(why == "old" and "old" or "failed"))
 	end

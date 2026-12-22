@@ -55,6 +55,8 @@
   have the licence in seconds.
 - `xel_robbery`: a changed game can no longer send the police from one empty field to the next. Away from every shop of the city,
   a character begins one robbery an hour (`native.elsewhere`). At the city's 450 or so shops and banks nothing changes.
+- `xel_character`: `/uniform <job> [grade]` puts together what a job wears on duty, on the character screen. Any job can have one, and
+  another from a higher grade. It is kept through restarts; `/uniform <job> [grade] off` forgets it.
 
 ## 1.1.1 - 2026-12-22
 

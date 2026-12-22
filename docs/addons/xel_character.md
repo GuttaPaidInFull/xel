@@ -79,6 +79,10 @@ On duty, the police and the ambulance wear a uniform instead of their clothes; g
 
 Only someone with a face of their own wears it. `Config.uniforms` has one for each job, and any job can be added. `Config.uniforms = {}` turns them off.
 
+Or put one together in the game, with [`/uniform`](#uniform): the character screen opens with only clothes, for nothing, and what you
+keep there is what that job wears on duty, from the grade you name up. Your own clothes don't change. A uniform made this way comes
+before the one of the configuration. Men and women have one each, so do it once with a character of each.
+
 ::: warning What the others see
 The uniforms are clothes that only some of the game's own people have. On FasterMP p11.202 the others may see someone in uniform without a part of it.
 :::
@@ -98,6 +102,17 @@ Where the character stands: for a new one, the place of a first arrival, set wit
 Opens the screen for a player, or for oneself. A character with another look gets a new body.
 
 - **Who:** `admin`.
+
+### /uniform
+
+```text
+/uniform <job> [grade] [off]
+```
+
+Puts together what a job wears on duty, for the sex of your character: `/uniform mechanic` for all of them, `/uniform mechanic 1` from
+grade 1 up. With `off` that one is forgotten: `/uniform mechanic 1 off`.
+
+- **Who:** `admin`, with a face of their own.
 
 ## Settings
 
