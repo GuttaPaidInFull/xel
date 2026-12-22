@@ -38,7 +38,7 @@ Someone with a face of their own who goes to a [clothes shop](xel_clothing.md) g
 
 ## Clothes of the street people
 
-The usual clothes are those every game can show on anybody. About 15,000 more exist, but each belongs to one of the people of the street, and the game knows it only while that person is near. With `street = true` they are in the same tabs, after the others, and in the clothes shop at the same prices.
+The usual clothes are those every game can show on anybody. About 16,700 more exist, but each belongs to one of the people of the street, and the game knows it only while that person is near. With `street = true` they are in the same tabs, after the others, and in the clothes shop at the same prices.
 
 What to know before turning it on:
 
@@ -52,7 +52,8 @@ What to know before turning it on:
 - With `world.set_cops(false)`, FasterMP takes away the police a script places: clothes only the police have may then be missing.
 - Turned off again, or when nobody could be brought, an ordinary piece takes its place. Nobody is ever undressed. What was bought comes back when it is turned on again, unless the character was changed in the meantime.
 
-Underwear, lingerie, swimwear and the clothes of the story's characters are never among them. Belts, badges, holsters and bags aren't either: the screen has no part for them.
+Swimwear and underwear are among them, as a top, as trousers or as a dress: the plain underwear every character has stays beneath, so
+nobody is ever bare. The clothes of the story's characters are never among them. Belts, badges, holsters and bags aren't either: the screen has no part for them.
 
 ::: warning Not seen in the game yet
 The pieces were tried in the game, the screen with them wasn't.
