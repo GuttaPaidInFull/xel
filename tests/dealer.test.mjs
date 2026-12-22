@@ -1,6 +1,7 @@
 /* XEL framework (https://github.com/xel-framework/xel). Copyright (c) the XEL authors. LGPL-3.0-or-later: see LICENSE. */
 // Sales by a car dealer (xel_shops): to the nearest person by a bill at a price he sets, or to himself at the
 // list price; and the ways round it. `node tests/dealer.test.mjs [part of a name]`
+import { readFileSync } from 'node:fs';
 import { test, finish, until, sleep } from './harness.mjs';
 import { boot, play, usePlace } from './cars.mjs';
 
@@ -21,7 +22,7 @@ const cars = async p => (await s.run(`t_cars ${p.id}`, /t_cars: (.*)/))[1];
 const states = async p => (await s.run(`t_states ${p.id}`, /t_states: (.*)/))[1];
 const money = p => [p.data.money.cash, p.data.money.bank];
 const menu = (p, title) => until(`${p.name} to see ${title}`, () => p.ui.kind === 'menu' && new RegExp(title).test(p.ui.def.title) && p.ui);
-// The dealership's catalogue, to the Emperor ($6,500, the first of the sedans).
+// The dealership's catalogue, to the Emperor ($6,500).
 const emperor = async p => {
   // A sale done, the catalogue is in front of them again: closed first.
   await sleep(300);
@@ -44,6 +45,24 @@ await s.run('t_place dealership north 0 2 central', /t_place: true/);
 const dan = await play(s, 'dan', [0, 0, 10]), bea = await play(s, 'bea', [2, 0, 10]), tom = await play(s, 'tom', [200, 0, 10]);
 await s.run(`setmoney ${bea.id} bank 100000`);
 await until('her money', () => bea.data.money.bank === 100000);
+
+await test('what is for sale: known models, each once, cheapest first, in a category with a name in each language', async () => {
+  const read = f => readFileSync(new URL('../resources/' + f, import.meta.url), 'utf8');
+  const known = new Set([...read('xel_core/config/vehicles.luau').matchAll(/model = "([0-9a-f]{16})"/g)].map(m => m[1]));
+  const list = read('xel_shops/vehicles.luau'), text = read('xel_shops/config.luau'), seen = new Set();
+  const parts = list.split(/\n\t\tid = "/).slice(1);
+  if (parts.length < 9) throw new Error(`${parts.length} categories`);
+  for (const part of parts) {
+    const id = part.match(/^\w+/)[0], names = text.match(new RegExp(`\\n\\t\\t\\t${id} = "`, 'g')) ?? [];
+    if (names.length < 2) throw new Error(`${id} has no name in each language`);
+    let last = 0;
+    for (const [, label, model, price] of part.matchAll(/label = "([^"]+)", model = "([^"]+)", price = (\d+)/g)) {
+      if (!known.has(model) || seen.has(model) || Number(price) < last || Number(price) <= 0) throw new Error(`${id}: ${label} ${model} ${price}`);
+      seen.add(model); last = Number(price);
+    }
+  }
+  if (seen.size !== (list.match(/label = /g) ?? []).length || seen.size < 180) throw new Error(`${seen.size} vehicles read`);
+});
 
 await test('a customer at the counter: the list price, the share to the company, as before', async () => {
   await emperor(bea);

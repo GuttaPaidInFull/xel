@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- `xel_shops`: dealerships sell 188 vehicles instead of 48: every car, motorcycle, bicycle and van the core knows by name, with
+  supercars as a category of their own (`super`). Boats, aircraft, buses, trucks and the vehicles of police and rescue stay
+  out. A server that changed its `vehicles.luau` keeps its own list.
+
 ## 1.1.1 - 2026-12-22
 
 - `xel_fishing`: the game's own fishing counts. Cast the rod anywhere there is water: the fish you hold up goes in your
