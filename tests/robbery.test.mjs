@@ -622,6 +622,25 @@ if (shopRobbery) await test('the game\'s own robbery, as FasterMP\'s server tell
   await rob.told(/over for you/, from, 4000);
 });
 
+// The notes in the drawers of the game's banks are marked, and those of its shops aren't: by where it is.
+if (shopRobbery) await test('the game\'s own robbery of one of the city\'s banks: marked bills, where a shop\'s is dirty money', async () => {
+  const BANK = [...readFileSync(new URL('../resources/xel_robbery/shops.luau', import.meta.url), 'utf8').split('Banks = {')[1].match(/\{ (-?\d+), (-?\d+) \}/).slice(1).map(Number), 10];
+  appendFileSync(s.dir + '/resources/xel_robbery/config.luau', '\nConfig.native.anywhere = true\n');
+  await s.run('restart xel_robbery', /xel_robbery/);
+  await sleep(2500);
+  await go(rob, BANK);
+  await hold(rob, PISTOL);
+  await sleep(2100);
+  const before = bills(rob), noDirty = dirty(rob), from = rob.events.length;
+  rob.emit('sixm:robbery', 'start', ...BANK, 5);
+  await rob.told(/Hold-up: /, from);
+  rob.emit('sixm:robbery', 'loot', [['a1', BANK[0] + 1, BANK[1], BANK[2], 3]]);
+  await until('the notes', () => bills(rob) === before + 300);
+  same(dirty(rob), noDirty, 'dirty money');
+  await go(rob, AWAY);
+  await rob.told(/over for you/, from, 4000);
+});
+
 await test('a fence buys the jewels and the marked bills for dirty money', async () => {
   await go(rob, FENCE);
   const jewels = count(rob, 'robbery_jewels'), notes = bills(rob), before = dirty(rob);

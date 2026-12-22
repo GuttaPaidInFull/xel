@@ -91,8 +91,10 @@ and XEL pays nothing for it either way.
 
 ## Marked bills
 
-The cash of a till is plain cash: it is paid straight to the dirty money account. With `native.pay = "item"` it is paid
-in marked bills instead, or in dirty money when there is no room in the pockets.
+The cash of a till is plain cash: it is paid straight to the dirty money account. A bank's notes are marked, as the game
+itself calls them: they are paid in marked bills (`native.payBank`). A bank is one of the city's (`Banks` in `shops.luau`),
+or a `robbery` place of the kind `bank`. For the shops, with `native.pay = "item"` it is paid
+in marked bills too. With no room in the pockets, it is dirty money either way.
 
 `markedbills`, one for each dollar, 1 gram each. A `fence` buys them for dirty money (`Config.fence.markedbills`, 1 by
 default: one dollar of dirty money for each). Another resource can take them as it likes (`player:removeItem`), for a
@@ -218,6 +220,7 @@ A robbery of the game's: no clerk or nothing told at all, look at `block_shops =
 | `native.kind` | string | `"store"` | The kind of those: its police, alarm, cooldown, zone |
 | `native.money` | boolean | `false` | The cash the game gives in its robbery becomes dirty money (FasterMP after p11.202). [What it trusts](#a-robbery-of-the-games-step-by-step) |
 | `native.pay` | string | `"dirty"` | `"dirty"`: dirty money. `"item"`: `native.item`, one for each dollar |
+| `native.payBank` | string | `"item"` | The same in one of the game's banks, whose notes the game itself calls marked bills |
 | `native.item` | string | `"markedbills"` | The item of the marked bills |
 | `native.takeBack` | boolean | `true` | The robber's game takes the same cash back from the game's wallet (FasterMP after p11.202) |
 | `native.max` | number | `2000` | The most one robbery pays |
