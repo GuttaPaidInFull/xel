@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `xel_landmarks`: the shops, petrol stations and banks on the map stand where the game itself has them, and all of them do: 57
+  petrol stations instead of 15, 72 stores instead of 27, 24 gun shops instead of 6. Four more kinds wait in the menu: liquor stores,
+  jewellers, restaurants and bars. A server that changed its configuration keeps its own.
 - `xel_shops`: a bought vehicle stands outside at once at more dealerships. With no spot of its own free, it takes a free one
   of a garage within 80 metres (`dealership.spotReach`). When it goes to the garage all the same, the buyer is told why, and
   the log says which dealership has no spot.
