@@ -847,4 +847,7 @@ staff("xel", "The state of the framework", {}, function(ctx)
 	ctx.reply(`XEL {Core.version}: {playing} playing, {choosing} joining or choosing`)
 	ctx.reply(`Database: {Core.db.healthy and "working" or "NOT SAVING"}, {Core.db.waiting()} changes waiting, {Core.db.lost} given up`)
 	ctx.reply(`{#Core.places.list()} places. Place types: {list_types()}`)
+	for _, line in Core.versions.news() do
+		ctx.reply(line)
+	end
 end)

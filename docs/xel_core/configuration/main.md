@@ -13,7 +13,7 @@ Players' games receive what their screen has to show. The rest of this file stay
 
 | | |
 |---|---|
-| General | [`locale`](#locale), [`currency`](#currency), [`debug`](#debug), [`stockOff`](#stockoff), [`saveSeconds`](#saveseconds), [`noclip`](#noclip) |
+| General | [`locale`](#locale), [`currency`](#currency), [`debug`](#debug), [`updates`](#updates), [`banner`](#banner), [`stockOff`](#stockoff), [`saveSeconds`](#saveseconds), [`noclip`](#noclip) |
 | Interface | [`theme`](#theme), [`hud`](#hud), [`ui`](#ui), [`keys`](#keys), [`blips`](#blips), [`markers`](#markers), [`people`](#people) |
 | Characters | [`start`](#start), [`characters`](#characters), [`needs`](#needs), [`death`](#death) |
 | Money | [`money`](#money), [`paycheck`](#paycheck) |
@@ -39,6 +39,29 @@ The sign put in front of amounts.
 Type: boolean. Default: `false`.
 
 `true` writes more lines in the console.
+
+### updates
+
+Type: boolean. Default: `true`.
+
+Says in the console, and in `/xel`, when a newer XEL is out, or when a resource was left behind by an update. The server
+reads one file, `versions.json` in XEL's repository on GitHub, at the start and every twelve hours. Nothing about your server is
+sent, and nothing is downloaded or changed by itself. FasterMP lets scripts out only to the hosts you name, so add this to `server.toml`
+and restart the server; without it, the console says so once at each start:
+
+```toml
+[network.resources]
+xel_core = ["raw.githubusercontent.com"]
+```
+
+`false`: never asked.
+
+### banner
+
+Type: string. Default: `"colour"`.
+
+The XEL written in the console when the core starts. `"plain"` writes it without colours, for a hosting panel that shows
+signs like `[97m` around it. The log of a player's game always has it plain.
 
 ### stockOff
 

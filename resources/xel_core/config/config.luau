@@ -6,6 +6,10 @@ Config = {
 	locale = "en", -- a file in locales/: "en", "fr"
 	currency = "$",
 	debug = false, -- true: more lines in the console
+	-- Says in the console when a newer XEL is out. It reads one file on GitHub, twice a day, and sends nothing about your
+	-- server. FasterMP must allow it: the console says which two lines to add to server.toml. false: never asked.
+	updates = true,
+	banner = "colour", -- the XEL at the top of the console. "plain": without colours, for a panel that shows "[97m" around it
 	-- FasterMP's own save, car and peds fight with XEL (save puts a new player straight in the
 	-- world, without making a character), and chat with xel_chat. true: XEL stops those that run,
 	-- at each start of the server (chat only when xel_chat runs). A panel that never ran

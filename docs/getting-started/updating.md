@@ -57,7 +57,8 @@ node tools/sdk.mjs C:\my-server\resources
 5. Start the server. The database is brought up to date by itself. An older XEL doesn't open the database of a
    newer one: to go back, restore the backup as well.
 
-What changed is in `CHANGELOG.md`, in the repository.
+What changed is in `CHANGELOG.md`, in the repository. The console can say when a new version is out:
+[`updates`](../xel_core/configuration/main.md#updates).
 
 **Don't unzip a newer pack over a running server.** The pack is for a first install: it would put its own settings over
 yours, and the packs up to 1.1.0 also their empty database over your characters.

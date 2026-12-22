@@ -49,7 +49,8 @@ players join it over the network and send what their games would.
 | `tests/emotes.test.mjs` | The list of gestures: well formed, each once, words in both languages, the first names still there | Nothing |
 | `tests/ci-suites.test.mjs` | Which server suites a pull request runs: the table of `tools/ci-suites.mjs` | Nothing |
 | `tools/check-docs.mjs` | The documentation: nothing missing, no dead link, every example compiles. It also runs `tools/files.mjs --check`: no file under `resources/` above 1,000,000 bytes, since some hosting panels refuse a bigger upload, some without a word, and `xel_core/files.luau` up to date | `luau-compile` for the examples |
-| `tools/sdk.mjs --check` | Every copy of the SDK is the core's | |
+| `tools/sdk.mjs --check` | Every copy of the SDK is the core's, with the version of its resource | |
+| `tools/versions.mjs --check` | `versions.json` says the version of each `resource.toml` | |
 
 All need [Node.js](https://nodejs.org): 24, or 22.13 and later.
 

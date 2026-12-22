@@ -3,6 +3,7 @@ version = "1.1.1"
 server_scripts = [
     "sdk/xel.luau",
     "files.luau",
+    "banner.luau",
     "config/config.luau",
     "config/permissions.luau",
     "config/jobs.luau",
@@ -48,11 +49,13 @@ server_scripts = [
     "server/admin.luau",
     "server/exports.luau",
     "server/stock.luau",
+    "server/versions.luau",
     "server/main.luau",
 ]
 client_scripts = [
     "sdk/xel.luau",
     "files.luau",
+    "banner.luau",
     "client/keys.luau",
     "client/textui.luau",
     "client/page.luau",

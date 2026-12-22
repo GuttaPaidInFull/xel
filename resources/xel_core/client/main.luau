@@ -14,7 +14,10 @@ local function hello()
 	net.emit("xel:hello:player", session.mode == "story", ways)
 end
 
-on("resource_started", hello)
+on("resource_started", function()
+	Banner(XEL.version, false) -- a file, on the player's PC
+	hello()
+end)
 set_interval(3000, hello)
 net.on("xel:client:characters", function(message)
 	settled = settled or message.open == true

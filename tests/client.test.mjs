@@ -83,6 +83,14 @@ for (const [head, cases, resource, only, settings, extra = ''] of [
   process.stdout.write(r.stdout); process.stderr.write(r.stderr);
   if (r.status || !/ 0 failed/.test(r.stdout)) bad++;
 }
+// The logo and the look for newer versions, with a stand-in for GitHub.
+{
+  const file = join(dir, 'versions.luau'), text = f => readFileSync(join(root, f), 'utf8');
+  writeFileSync(file, `function VERSIONS()\n${text('resources/xel_core/server/versions.luau')}\nend\nfunction BANNER()\n${text('resources/xel_core/banner.luau')}\nend\n${text('tests/versions_cases.luau')}`);
+  const r = spawnSync(luau, [file], { encoding: 'utf8' });
+  process.stdout.write(r.stdout); process.stderr.write(r.stderr);
+  if (r.status || !/ 0 failed/.test(r.stdout)) bad++;
+}
 // The rounds of a gun, with a small stand-in of their own.
 {
   const file = join(dir, 'rounds.luau'), text = f => readFileSync(join(root, f), 'utf8');
