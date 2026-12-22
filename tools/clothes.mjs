@@ -15,7 +15,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-// Where each type is worn. What isn't in a list is left out: underwear, sports underwear, swimsuits, pads, wigs, diving
+// Where each type is worn. What isn't in a list is left out: pads, wigs, diving
 // tanks, and what police, rescue and building sites wear.
 const SLOTS = {
   top: ['tshirtcrewneck', 'tshirtcrop', 'tshirthenley', 'tshirtpolo', 'tshirtraglan', 'tshirtscoop', 'tshirtvneck', 'tshirtoffshoulder', 'tshirtsports',
@@ -48,12 +48,16 @@ const ORDER = Object.keys(SLOTS);
 const PART = { whole: 'dress', eyes: 'glasses', face: 'mask' };
 const ONLY = { ring: ['ringsassort', 'ringssignet'], piercing: ['piercingsdangle', 'piercingsdrop', 'piercingshoop', 'piercingsmulti', 'piercingsstud'] };
 // What only the street people have, more kinds of the same parts. Belts, badges, holsters, bags and pads have no part yet.
+// Swimwear and underwear are worn as a top, as trousers or as a dress: the plain underwear of every character stays beneath, so nobody is ever bare.
 const STREET = {
-  top: ['shirtduty', 'shirttactical', 'tshirtscrubs'],
+  top: ['shirtduty', 'shirttactical', 'tshirtscrubs', 'basetopscrew', 'basetopssports', 'basetopstights', 'bodicebustier', 'bodicecorset', 'brabalcony',
+    'brabikini', 'brafullcup', 'brasports', 'brastrapless', 'bratriangle'],
   jacket: ['apronbib', 'apronwaist', 'armortorsolaw', 'armortorsomilitary', 'armortorsoswat', 'coatmedical', 'coatrain', 'coatturnout', 'gilethivis',
     'giletlifevest', 'vestshawlcollar'],
-  dress: ['dressplaysuit', 'dresswrap', 'fullbodyflightsuit'],
-  legs: ['pantsduty', 'pantspyjama', 'pantsscrubs', 'pantstactical', 'pantsturnout'],
+  dress: ['dressplaysuit', 'dresswrap', 'fullbodyflightsuit', 'bodysuitsport', 'dressnightgown', 'fullbodybodysuit', 'lingeriebodysuit', 'swimsuithalter',
+    'swimsuitlongsleeve', 'swimsuitplunge', 'swimsuitsport', 'swimsuittankini'],
+  legs: ['pantsduty', 'pantspyjama', 'pantsscrubs', 'pantstactical', 'pantsturnout', 'basebottomssports', 'basebottomstights', 'undiesboxers', 'undiesbriefs',
+    'undiesgstring', 'undieshipshorts', 'undiesjammers', 'undiesswimming', 'undiestanga', 'undiesthong'],
   shoes: ['bootsriding', 'bootstactical', 'bootswinter', 'shoescovers', 'shoestactical'],
   gloves: ['glovesheatresistant'],
   hat: ['fittedshowercap', 'hatuniform', 'helmetfirefighter', 'helmetsafety', 'helmettactical', 'schelmetgeneric'],

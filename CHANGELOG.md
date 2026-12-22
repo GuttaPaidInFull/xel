@@ -31,7 +31,7 @@
   stays, and those put down this way can be taken away again. From the console: `place city store`. Nothing is put down by itself.
 - `xel_shops`: three more kinds of shop, `electronics`, `pawn` and `jewellery`, and three things to buy as a present: earrings,
   a gold chain and a diamond ring. A server that changed its `config.luau` keeps its own lists.
-- `xel_character`: about 15,000 more clothes, which only the game's street people have, on the character screen and in the
+- `xel_character`: about 16,700 more clothes, swimwear and underwear among them, which only the game's street people have, on the character screen and in the
   clothes shop. Off unless `Config.street = true`: they have no pictures yet, and
   [the other players don't see them](docs/addons/xel_character.md#clothes-of-the-street-people).
 - `xel_clothing`, `xel_character`: six women's clothes that the game takes and doesn't draw are no longer for sale: four leggings, a
