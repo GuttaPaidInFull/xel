@@ -804,6 +804,42 @@ await test('/place alone: each job its checklist, what is missing everywhere, pa
   } finally { await t.remove(); }
 });
 
+await test("/place: the city's shops, all of a kind at once, beside what is there, and away again", async () => {
+  const t = await new Server({ ours: ['xel_core', 'xel_shops', 'xel_banking', 'xel_fuel', 'xel_clothing', 'xel_character', 'xel_repair'] }).start();
+  try {
+    await t.line(/XEL .* ready/);
+    const a = await t.join('a', [-6534, -189, 10]);
+    await a.hello();
+    await a.create('Ann', 'Dale');
+    await t.run(`setgroup ${a.id} admin`, /admin/);
+    // One put down by hand at a real store, and a gun shop there: only the first counts.
+    a.say('/place add shop mine Mine');
+    await until('the one by hand', () => a.places?.some(p => p.label === 'Mine'));
+    a.say('/place');
+    await a.choose("^The city's shops$"); await a.choose('^Stores$');
+    const ui = await until('the kind', () => a.ui.kind === 'menu' && a.ui.def.title === 'Stores' && a.ui);
+    const want = Number(ui.def.items[0].label.match(/\d+/)[0]);
+    if (want < 60 || !ui.def.items[1].disabled) throw new Error(JSON.stringify(ui.def.items));
+    await a.choose('^Put down the'); await a.fill({});
+    await until('the stores', () => a.places.filter(p => p.type === 'shop').length === want + 1);
+    await a.shut();
+    // All the others from the console: everything reaches the player, and the database.
+    const kinds = ['bank', 'clothes', 'barber', 'tattoo', 'guns', 'jeweller', 'pawn', 'electronics', 'fuel', 'repair'];
+    let all = want + 1;
+    for (const kind of kinds) all += Number((await t.run(`place city ${kind}`, new RegExp(`(\\d+) places put down \\(${kind}\\)`)))[1]);
+    if (all < 270) throw new Error(`only ${all}`);
+    await until('all of them', () => a.places.length === all, 8000);
+    await t.run('place city store', /\b0 places put down/);
+    if (a.places.filter(p => p.icon === 'blip_store_gun' && !p.ped).length < 20) throw new Error('no gun shops, or someone in their door');
+    await sleep(1500);
+    await t.run('restart xel_core', /XEL .* ready: \d+ places/);
+    if (!t.lines.some(l => l.includes(`ready: ${all} places`))) throw new Error('not all kept: ' + t.lines.filter(l => /ready:/.test(l)).join());
+    await t.run('place city store remove', new RegExp(`\\b${want} places removed`));
+    await t.run('place list shop', /shop mine "Mine"/);
+    if (t.errors().length) throw new Error(t.errors().join('\n'));
+  } finally { await t.remove(); }
+});
+
 await test('/place: someone standing there or nobody, their model or one at random, and where they stand', async () => {
   const t = await new Server({ ours: ['xel_core', 'xel_shops'] }).start();
   try {

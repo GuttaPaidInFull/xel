@@ -71,6 +71,34 @@ All of it is kept in the place's settings: it stays after a restart, and goes wi
 
 **All places, nearest first**, at the bottom, lists every place.
 
+### The city's shops
+
+**The city's shops**, in the same menu, puts down all the shops of a kind at once, where the city itself has them: stores, banks,
+clothes shops, barbers, tattoo parlours, gun shops, jewellers, pawn shops, electronics shops, petrol stations and garages for repairs.
+
+- Pick a kind, then **Put down the missing**. A shop with a place of the same sort within 30 metres is left as it is, so
+  what you put down by hand stays, and choosing it again only fills what is missing.
+- They are places like any other: move one to its counter, change what it sells, remove it.
+- Banks, jewellers and pawn shops are few: the city marks the middle of the building, at times its roof. Only those where a
+  player was seen to stand well are in the list, and they reach 5 metres around. Put the others down by hand.
+- They are at the door of each shop, so nobody of XEL's stands there: that person would be in the way. The city's own
+  shopkeepers are inside. **Change its settings** gives a place someone.
+- **Remove those put down from here** takes away that kind again, those you moved or changed too, and never the ones put down by hand.
+- A kind only shows while its resource runs (`xel_banking` for banks).
+
+From the console: `place city` says how many there are, `place city store` puts the stores down, `place city store remove`
+takes them away.
+
+Where they are is in `xel_core/config/cityshops.luau`: remove a line for a shop you never want, or add a kind of your own.
+Its settings are read when `xel_core` starts.
+
+| In a kind of `Config.cityShops` | Type | What it does |
+|---|---|---|
+| `id` | string | What the command calls it |
+| `type` | string | The [type](#types) of place each becomes |
+| `data` | table | The settings each gets, as with `/place set` |
+| `at` | list | `{ x, y, z }` for each, where a player stands |
+
 ## Putting one down with commands
 
 1. Stand where you want it.
@@ -92,6 +120,7 @@ It works at once, for everyone, and stays after a restart.
 | `/place goto <number>` | Takes you there |
 | `/place set <number> <setting>` | Without a value: removes the setting |
 | `/place remove <number>` | Removes the place |
+| `/place city [kind] [remove]` | [The city's own shops](#the-citys-shops) of a kind, all at once |
 | `/place` | [The menu](#the-menu); from the console, the types that exist on this server |
 
 To move or rename a place, use [the menu](#the-menu). Two places of the same type can't have the same

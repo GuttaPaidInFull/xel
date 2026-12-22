@@ -1574,6 +1574,47 @@ local function missing_lines(p)
 	return lines
 end
 
+-- The world's own shops, all of a kind at once (server/cityshops.luau).
+local function city_kind(p, kind)
+	loop(p, Core.cityShops.label(kind), function()
+		local missing, put = Core.cityShops.look(kind)
+		return {
+			{ label = L("admin.city_put", { count = #missing }), icon = "plus", disabled = #missing == 0, run = function()
+				if may(p, "place") and sure(p, Core.cityShops.label(kind), L("admin.city_put_sure", { count = #missing })) and may(p, "place") then
+					local n = Core.cityShops.put(kind)
+					said(p, L("done.city_put", { count = n, kind = kind.id }))
+					p:notify(L("admin.city_done", { count = n }), "success")
+				end
+			end },
+			{ label = L("admin.city_remove", { count = put }), icon = "trash", disabled = put == 0, run = function()
+				if may(p, "place") and sure(p, Core.cityShops.label(kind), L("admin.city_remove_sure", { count = put })) and may(p, "place") then
+					local n = Core.cityShops.remove(kind)
+					said(p, L("done.city_removed", { count = n, kind = kind.id }))
+					p:notify(L("admin.city_gone", { count = n }), "success")
+				end
+			end },
+		}
+	end, L("admin.city_kind_sub"))
+end
+
+local function city(p)
+	loop(p, L("admin.city"), function()
+		local lines = {}
+		for _, kind in Core.cityShops.kinds() do
+			local missing = Core.cityShops.look(kind)
+			table.insert(lines, {
+				label = Core.cityShops.label(kind),
+				right = `{#kind.at - #missing}/{#kind.at}`,
+				icon = #missing == 0 and "check" or nil,
+				run = function()
+					city_kind(p, kind)
+				end,
+			})
+		end
+		return lines
+	end, L("admin.city_sub"))
+end
+
 function Admin.places(p)
 	if not may(p, "place") then
 		return
@@ -1620,6 +1661,11 @@ function Admin.places(p)
 				end)
 			end,
 		})
+		if #Core.cityShops.kinds() > 0 then
+			table.insert(lines, { label = L("admin.city"), description = L("admin.city_about"), icon = "shop", run = function()
+				city(p)
+			end })
+		end
 		table.insert(lines, { label = L("admin.place_near"), right = tostring(#all - #Core.places.list("blip")), run = function()
 			loop(p, L("admin.place_near"), function()
 				local list = {}

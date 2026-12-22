@@ -131,6 +131,7 @@ await test('shop: pays once, gets the goods', async () => {
 
 await test('dealership to garage: buy, take out, drive, store', async () => {
   await go(bob, 'dealer');
+  await sleep(1100); // a shop's pause between two purchases (found by BlackPhantomm)
   await use(bob, 'dealership');
   await bob.choose('sedans');
   const menu = await until('the cars', () => bob.ui.kind === 'menu' && /sedans/i.test(bob.ui.def.title) && bob.ui.def);

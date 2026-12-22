@@ -84,6 +84,38 @@ Config.stock = {
 			{ name = "water", price = 4 },
 		},
 	},
+	electronics = {
+		items = {
+			{ name = "phone_classic", price = 280, max = 1 },
+			{ name = "phone", price = 330, max = 1 },
+			{ name = "phone_blue", price = 380, max = 1 },
+			{ name = "phone_slim", price = 520, max = 1 },
+			{ name = "phone_edge", price = 660, max = 1 },
+			{ name = "phone_pro", price = 900, max = 1 },
+			{ name = "radio", price = 170, max = 1 },
+			{ name = "flashlight", price = 45, max = 1 },
+		},
+	},
+	-- Second hand. A gold watch costs more anywhere than a fence of xel_robbery pays for it.
+	pawn = {
+		items = {
+			{ name = "goldwatch", price = 600, max = 1 },
+			{ name = "phone_classic", price = 220, max = 1 },
+			{ name = "binoculars", price = 90, max = 1 },
+			{ name = "fishingrod", price = 70, max = 1 },
+			{ name = "golfclub", price = 60, max = 1 },
+			{ name = "duffelbag", price = 90, max = 1 },
+			{ name = "crowbar", price = 45, max = 1 },
+		},
+	},
+	jewellery = {
+		items = {
+			{ name = "goldwatch", price = 950, max = 2 },
+			{ name = "earrings", price = 450, max = 2 },
+			{ name = "goldchain", price = 1400, max = 2 },
+			{ name = "diamondring", price = 4800, max = 1 },
+		},
+	},
 	guns = {
 		items = {
 			{ name = "knife", price = 180, max = 1 },
@@ -233,7 +265,7 @@ Config.text = {
 		saleReason = "Sale: {label} to {name}",
 		sellerReason = "Share of a sale: {label}",
 		-- Names of what is in Config.stock and vehicles.luau, and of the licences.
-		stock = { general = "General store", hardware = "Hardware store", clinic = "Clinic supplies", guns = "Gun shop" },
+		stock = { general = "General store", hardware = "Hardware store", clinic = "Clinic supplies", guns = "Gun shop", electronics = "Electronics shop", pawn = "Pawn shop", jewellery = "Jeweller" },
 		categories = {
 			sedans = "Coupes & sedans",
 			suvs = "SUVs & pickups",
@@ -327,7 +359,7 @@ Config.text = {
 		busy = "{name} a déjà une autre facture sous les yeux.",
 		saleReason = "Vente : {label} à {name}",
 		sellerReason = "Part d'une vente : {label}",
-		stock = { general = "Épicerie", hardware = "Quincaillerie", clinic = "Fournitures médicales", guns = "Armurerie" },
+		stock = { general = "Épicerie", hardware = "Quincaillerie", clinic = "Fournitures médicales", guns = "Armurerie", electronics = "Électronique", pawn = "Prêteur sur gages", jewellery = "Bijouterie" },
 		categories = {
 			sedans = "Coupés et berlines",
 			suvs = "SUV et pick-up",
