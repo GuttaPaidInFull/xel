@@ -2,6 +2,7 @@
 local PINNED = "pink" -- the one colour of pin the game keeps at the edge of the small map (seen on build 196)
 local CLOSER = 50 -- metres another place must be nearer by to take over, so that two don't swap back and forth
 local SURE = 100 -- marks FasterMP takes from one resource, unless server.toml says more
+local APART = 30 -- metres: a place of /place of the same sort that near is this one, and has its own blip
 local ALL = math.huge
 
 -- FasterMP after p11.201 keeps every icon as the big map opens (build 196 draws squares there, so pink stays pink then).
@@ -32,6 +33,7 @@ end)
 
 -- What the player chose in the Map tab of /ui, and where they are.
 local chosen, nearest = {}, true
+local places = {} -- those of /place on the map now, {x, y, icon}
 local at, open = nil, false -- open: the big map is
 local most = ALL
 
@@ -77,6 +79,21 @@ local function cut(marks)
 	return out
 end
 
+-- The game has several icons for some sorts: clothes shops, workshops.
+local function sort_of(icon: string): string
+	return icon:match("^blip_store_mod_") or icon:match("^blip_store_%a+") or icon
+end
+
+-- What stands there by /place is what players can use: its blip is the one that shows.
+local function doubled(m): boolean
+	for _, p in places do
+		if math.abs(p.x - m.x) <= APART and math.abs(p.y - m.y) <= APART and sort_of(p.icon) == sort_of(m.icon) then
+			return true
+		end
+	end
+	return false
+end
+
 -- They stay until this resource stops. The map may not be there yet while the player is joining.
 local shown = nil
 local function show()
@@ -87,7 +104,11 @@ local function show()
 	for _, k in kinds do
 		if state(k) ~= "off" then
 			paint(k)
-			table.move(k.marks, 1, #k.marks, #all + 1, all)
+			for _, m in k.marks do
+				if not doubled(m) then
+					table.insert(all, m)
+				end
+			end
 		end
 	end
 	local marks, look = cut(all), {}
@@ -113,6 +134,12 @@ end
 local function choose(c)
 	if type(c) == "table" then
 		chosen, nearest = type(c.kinds) == "table" and c.kinds or {}, c.nearest ~= false
+		places = {}
+		for _, p in type(c.places) == "table" and c.places or {} do
+			if type(p) == "table" and type(p.x) == "number" and type(p.y) == "number" and type(p.icon) == "string" then
+				table.insert(places, p)
+			end
+		end
 	end
 end
 

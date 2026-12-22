@@ -195,6 +195,28 @@ case("places: up to blips.max on the map, nearest first, the 12 nearest listed; 
 	HOST.wait(2.5)
 end)
 
+case("places all over a big map: as many as the server allows, and the nearest 100 where it doesn't", function()
+	local settings = table.clone(INIT)
+	settings.blips = { enabled = true, max = 300, style = "icon" }
+	HOST.server("xel:client:init", settings)
+	HOST.pos = { x = 0, y = 0, z = 10 }
+	local list = {}
+	for id = 1, 212 do
+		list[id] = { id = id, type = "fuel", label = "F" .. id, prompt = "x", x = id * 10, y = 0, z = 10, radius = 1, blip = true }
+	end
+	HOST.server("xel:client:places", list) HOST.wait(2.5)
+	eq(#HOST.marks, 212, "all of them")
+	HOST.marks_max = 100
+	HOST.server("xel:client:places", list) HOST.wait(2.5)
+	eq(#HOST.marks, 100, "what it takes") eq(HOST.marks[100].label, "F100", "the nearest")
+	local marks, sent = map.marks, 0
+	map.marks = function(l) sent += 1 return marks(l) end
+	HOST.server("xel:client:places", list) HOST.wait(6)
+	eq(sent, 1, "asked for too many again")
+	map.marks, HOST.marks_max = marks, nil
+	HOST.server("xel:client:init", INIT) HOST.server("xel:client:places", {}) HOST.wait(2.5)
+end)
+
 case("the world: a place may have no mark on the ground, or one of its own", function()
 	Page.settings.markers = { enabled = true, distance = 25, kind = "cylinder", colour = "blue", scale = 0.5 }
 	HOST.pos = { x = 100, y = 50, z = 10 }
@@ -340,6 +362,7 @@ case("the Map tab: every kind of blip, what is chosen shows at once, is kept whe
 	local offer = { { id = "stores", label = "Stores", icon = "blip_store_food", colour = "teal", count = 9, now = "always" }, { id = "bad id", label = "x" }, { label = "y" } }
 	local first = HOST.provided.blipKinds("city", "Around the city", offer)
 	eq(next(first.kinds), nil, "nothing chosen yet") eq(first.nearest, true)
+	eq(#first.places, 4, "ours on the map now") eq(type(first.places[1].x), "number")
 	eq(HOST.provided.blipKinds("bad owner", "x", offer), nil) eq(HOST.provided.blipKinds("city", "x", "rubbish"), nil)
 	HOST.server("xel:client:edit", "map")
 	local tab = HOST.shown("edit")

@@ -113,6 +113,16 @@ case("what a player chooses shows at once, and is asked for again after a restar
 	eq(#HOST.marks, on, "as the server has it")
 end)
 
+case("a shop put down with /place has the only blip there; the others stay, and it comes back when the place goes", function()
+	local stores, fuel, customs = Config.kinds.stores.at, Config.kinds.fuel.at, Config.kinds.customs.at
+	local function with(list) choose({ kinds = {}, nearest = true, places = list }) end
+	with({ { x = stores[1][1] + 12, y = stores[1][2] - 9, icon = STORE }, { x = customs[1][1], y = customs[1][2], icon = "blip_store_mod_vehicle" },
+		{ x = fuel[1][1], y = fuel[1][2], icon = BANK }, "rubbish", { x = 1 } })
+	eq(count(STORE), #stores - 1) eq(count(Config.kinds.customs.icon), #customs - 1, "a workshop") eq(count(FUEL), #fuel, "another sort beside it")
+	with({ { x = stores[1][1] + 40, y = stores[1][2], icon = STORE } }) eq(count(STORE), #stores, "too far to be it")
+	with("rubbish") eq(#HOST.marks, on) choose({}) eq(#HOST.marks, on)
+end)
+
 case(if NEWER then "the big map is open: each kind in its own colour" else "an older FasterMP: pink also on the big map, where the others are squares", function()
 	if not PINNED then choose({ kinds = { fuel = "always" }, nearest = true }) end
 	local pink = count(nil, "pink")

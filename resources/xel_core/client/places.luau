@@ -129,12 +129,13 @@ on("tick", function()
 	end
 end)
 
--- FasterMP takes 100 marks from each resource (500 from all together; 20 on older builds): those only for
+-- FasterMP takes 100 marks from each resource, or what server.toml says (500 from all together; 20 on older builds): those only for
 -- the map (the staff's blips) all go in, then the nearest places, `blips.max` of them, so that the
 -- other resources keep room for theirs.
 -- style "icon": each kind of place has the game's own icon, where the platform lets
 -- scripts choose one (it doesn't yet on build 192: a plain point then).
-local shown, icons, most = "", true, 100 -- most: the marks one resource may have
+local SURE = 100 -- the marks one resource may have, unless server.toml says more (map_marks_per_resource)
+local shown, icons, most = "", true, math.huge
 
 -- The colours of the game's own marks. FasterMP has one list for what stands on a pin and one for the
 -- small pictures without: those are all black until they get a colour. An older FasterMP reads neither.
@@ -247,15 +248,16 @@ end
 
 -- A resource with blips of its own puts their kinds in the Map tab: {{id, label, icon?, colour?, count?, now}}, where
 -- `now` is how it has them without a choice: "off", "on" or "always". Said again every few seconds, and gone after 10.
--- It hears what the player chose: {kinds = {[id] = "off" | "on" | "always"}, nearest = boolean}, now and from its own
--- "blipsChosen" when that changes.
+-- It hears what the player chose: {kinds = {[id] = "off" | "on" | "always"}, nearest = boolean, places}, now and from its own
+-- "blipsChosen" when that changes. `places`: ours that are on the map now, {{x, y, icon}}, so that nothing is there twice.
 local STATES = { off = true, on = true, always = true }
+local drawn = {}
 local function chosen(owner: string)
 	local c, out = choices(), {}
 	for _, kind in groups[owner].kinds do
 		out[kind.id] = c.kinds[kind.key]
 	end
-	return { kinds = out, nearest = c.nearest }
+	return { kinds = out, nearest = c.nearest, places = drawn }
 end
 if type(provide) == "function" then
 	provide("blipKinds", function(owner, title, kinds)
@@ -342,9 +344,11 @@ function draw_blips()
 	table.sort(nearby, closer)
 	table.move(nearby, 1, math.min(#nearby, tonumber(blips.max) or 0), #always + 1, always)
 	local marks, ids, order, by = {}, {}, {}, {}
+	drawn = {}
 	for i = 1, math.min(#always, most) do
 		local p = always[i].place
 		marks[i] = mark(p, blips.style)
+		drawn[i] = { x = p.x, y = p.y, icon = p.icon }
 		by[i] = painter(p, blips.style)
 		ids[i] = p.id .. p.label .. (by[i] or "")
 		order[i] = i
@@ -376,8 +380,12 @@ function draw_blips()
 	local key = table.concat(ids, "|")
 	if key ~= shown or Places.redraw then
 		shown, Places.redraw = key, false
-		-- An older game raises for more than 20: the first 20 then (the staff's blips, then the nearest places).
 		local ok = pcall(map.marks, marks)
+		if not ok and most > SURE and #marks > SURE then
+			most, Places.redraw = SURE, true
+			return draw_blips()
+		end
+		-- An older game raises for more than 20: the first 20 then (the staff's blips, then the nearest places).
 		if not ok and #marks > 20 then
 			ok = pcall(map.marks, table.move(marks, 1, 20, 1, {}))
 		end
