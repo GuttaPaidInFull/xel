@@ -40,6 +40,7 @@ local function at_garage(name: string): boolean
 	return false
 end
 
+local OWN = 100 -- metres: a spot further away that has the dealership's name is a garage's, numbered from 1 like it
 local told = {} -- dealerships whose missing spot is in the log already
 
 -- Waits. Puts a vehicle just bought where its buyer can drive it away, when the settings
@@ -50,9 +51,10 @@ local function hand_over(player, place, garage, bought, vehicle)
 		local spots, close = {}, {}
 		for _, p in XEL.getPlaces("vehiclespawn") or {} do
 			local second = p.name == place.name .. "-2"
-			if second or p.name == place.name then
+			local far = XEL.distance(p, place)
+			if (second or p.name == place.name) and far <= OWN then
 				table.insert(spots, second and #spots + 1 or 1, { at = p, heading = tonumber(p.data.heading) or p.heading })
-			elseif XEL.distance(p, place) <= (Config.dealership.spotReach or 0) and at_garage(p.name) then
+			elseif far <= (Config.dealership.spotReach or 0) and at_garage(p.name) then
 				table.insert(close, { at = p, heading = tonumber(p.data.heading) or p.heading })
 			end
 		end

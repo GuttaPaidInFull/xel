@@ -278,6 +278,8 @@ await test('no spot of its own: one of a garage close by, and why when it goes t
   const fay = await play(s, 'fay', [320, 2, 10]), gus = await play(s, 'gus', [320, 3, 10]);
   for (const p of [fay, gus]) await s.run(`setmoney ${p.id} bank 100000`);
   const buy = async p => { await sleep(900); p.ui = {}; const from = p.events.length; await emperor(p, [320, 0]); await p.choose('Pay by bank'); await p.told(/The Emperor is yours/, from); return from; };
+  // A garage far away numbered like the dealership: its spot isn't the dealership's.
+  await s.run('t_place vehiclespawn quay 900 0', /t_place: true/);
   // A garage with no spot: the log names the dealership.
   const mark = s.lines.length;
   await buy(fay);

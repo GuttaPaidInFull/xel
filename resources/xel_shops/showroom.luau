@@ -27,6 +27,21 @@ local function take_away(look)
 	end
 end
 
+-- The game makes some vehicles dirty. Clean, once their game has read what it made (a moment later).
+local function wash(look, car, tries: number)
+	if look.car ~= car or tries == 0 or type(car_looks) ~= "function" or type(set_car_looks) ~= "function" then
+		return
+	end
+	local looks = car_looks(car)
+	if type(looks) == "table" and looks.kit then
+		set_car_looks(car, { kit = looks.kit, parts = looks.parts, dirt = 0 })
+	else
+		set_timeout(250, function()
+			wash(look, car, tries - 1)
+		end)
+	end
+end
+
 -- Back among the others, the vehicle gone. Their zone is left alone when something else (jail, the
 -- choice of a character, a scene) has moved them on meanwhile.
 local function finish(source: number)
@@ -77,6 +92,7 @@ local function show(p, place, category, first: number): number?
 				break
 			end
 			look.car, shown = car, at
+			wash(look, car, 40)
 			if type(car_lock) == "function" then
 				car_lock(car, true)
 			end

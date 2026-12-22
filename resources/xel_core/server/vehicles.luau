@@ -356,6 +356,12 @@ local function put_looks(v)
 		end
 		if remember_looks(v) then
 			save(v)
+			-- The game makes some of them dirty: a new one is clean.
+			local looks = car_looks(object)
+			if type(looks) == "table" and (tonumber(looks.dirt) or 0) > 0.05 then
+				looks.dirt = 0
+				set_car_looks(object, looks)
+			end
 		elseif tries < 6 then
 			set_timeout(5000, try)
 		end

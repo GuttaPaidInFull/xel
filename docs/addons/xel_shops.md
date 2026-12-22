@@ -24,7 +24,7 @@ and the vehicles of police and rescue are not for sale; add a line to `vehicles.
 A bought vehicle is stored in the garage the place names. Without that setting, or if that garage is gone: in
 the nearest `garage` without a `job`. The buyer is told which. With no garage on the map, nothing is sold.
 With `dealership.handOver` it stands outside at once, for them to drive away: at a `vehiclespawn` place with the dealership's
-name, else at a free one of a garage within `dealership.spotReach` metres. When it can't, it waits in the garage and the
+name within 100 metres, else at a free one of a garage within `dealership.spotReach` metres. When it can't, it waits in the garage and the
 buyer is told why; a dealership with no spot at all is named in the server's log.
 
 A dealership can have two spots. Stand where a vehicle should appear, facing the way it should point, and type
