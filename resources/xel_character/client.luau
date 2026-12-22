@@ -127,15 +127,44 @@ local function stand_down()
 	ped.hide(false)
 end
 
+local function here()
+	local self = me()
+	local p = self and player(self.id)
+	return p and p.pos, p and p.heading
+end
+
+-- The game only knows the pieces of people who are there. Asked for one before, it says no and goes on saying so: this waits.
+local function bring(model: string)
+	local at = here()
+	if not at then
+		return
+	end
+	for _ = 1, 20 do
+		if peds.place({ { x = at.x, y = at.y, z = at.z - 15, model = model } }) then
+			break
+		end
+		XEL.wait(100)
+	end
+	local since = now()
+	repeat
+		XEL.wait(50)
+		local state = peds.states()[1]
+	until state == "here" or state == "failed" or now() - since > 8
+end
+
 -- Out of the screen: who they are, made whole.
-local function become(sex: string, look)
-	dressed = { sex = sex, look = look }
+-- `donor`: the model of whoever has some of the pieces, or nil.
+local function become(sex: string, look, donor: string?)
+	dressed = { sex = sex, look = look, donor = donor }
 	local mine = dressed
 	local function still()
 		return dressed == mine and not editing
 	end
 	XEL.thread(function()
 		for _ = 1, 3 do
+			if donor then
+				bring(donor)
+			end
 			if not still() or make(sex, look, still) then
 				break
 			end
@@ -152,12 +181,6 @@ end
 ---------------------------------------------------------------------------
 -- The camera: it stays, and they turn
 ---------------------------------------------------------------------------
-
-local function here()
-	local self = me()
-	local p = self and player(self.id)
-	return p and p.pos, p and p.heading
-end
 
 local function look_at_them()
 	local e = editing
@@ -263,22 +286,23 @@ net.on("xel_character:note", function(text)
 	end
 end)
 
-net.on("xel_character:close", function(sex, look)
+net.on("xel_character:close", function(sex, look, donor)
 	close(sex ~= nil and look ~= nil)
 	if sex and look then
-		become(sex, look)
+		become(sex, look, donor)
 	elseif not sex then
 		dressed = nil
 	end
 end)
 
-net.on("xel_character:wear", function(sex, look)
+net.on("xel_character:wear", function(sex, look, donor)
 	if can and not editing and Looks[sex] then
-		if whole then
-			whole, dressed = false, { sex = sex, look = look }
+		if whole and not look.uniform1 then -- the core made them in their own clothes
+			whole, dressed = false, { sex = sex, look = look, donor = donor }
 			return
 		end
-		become(sex, look)
+		whole = false
+		become(sex, look, donor)
 	end
 end)
 

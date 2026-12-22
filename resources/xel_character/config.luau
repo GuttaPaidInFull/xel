@@ -21,13 +21,18 @@ Config = {
 			tattoolegl = 300, tattoolegr = 300 },
 	},
 
-	-- What people wear on duty, by job (xel_core/config/jobs.luau), man and woman: the part of the outfit and its piece, "hash" or
-	-- "hash:state". It takes the place of their top, jacket, one-piece, trousers, shoes, gloves and hat; what it leaves out of
-	-- top, trousers and shoes stays their own. Their own clothes are back off duty. {}: no uniforms.
+	-- What people wear on duty, by job (xel_core/config/jobs.luau), man and woman. `pieces` ("hash", or "hash:state") take the
+	-- place of all their clothes but glasses, masks and jewellery; off duty they have their own back. Pieces that only one of
+	-- the game's own people has need that person's model as `donor`: it is brought near for a moment, out of sight.
+	-- {}: no uniforms.
 	uniforms = {
 		police = {
-			m = { top = "24323a74", legs = "7714ce5e", shoes = "e928138c", belt = "03b49e0f" },
-			f = { top = "91e61f50", legs = "70f67eb2", shoes = "1d5192cc", belt = "31b30392", vest = "cba8f54a" },
+			m = { donor = "96146f1ca3588219", pieces = { "2ee324b7", "03b49e0f", "4efa7dce", "1f3f0430", "fd84964d", "831304ac" } },
+			f = { donor = "9b6f23983acbef8a", pieces = { "be70fc2b", "c779d0e5", "6efb7834", "9c016b72", "2aba46fd" } },
+		},
+		ambulance = {
+			m = { donor = "7462bbdceb2b8c3b", pieces = { "f70c339b", "32360ec2", "48af64c0", "a90d8b9a", "95a1ee51", "3e56f366:1e2f0834", "b330ca99" } },
+			f = { donor = "8eb4dcf5d5e5a2d4", pieces = { "44e14540", "3cd13d07", "ddb7d8eb", "3ca91bba", "c6c39e46", "af1eea53", "531a7496", "ec97e4b8" } },
 		},
 	},
 

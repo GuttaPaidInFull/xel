@@ -48,6 +48,18 @@ Only someone with a face of their own can use them. The others are told so.
 
 The prices are in `Config.shops`, one for each part. A part without a price isn't offered.
 
+## Uniforms
+
+On duty, the police and the ambulance wear a uniform instead of their clothes; glasses, masks and jewellery stay. Off duty, or in another job, they have their own clothes back. What is kept with the character never changes.
+
+**Put the uniform on or take it off**, in the job menu, is for work in plain clothes. The choice stays until it is changed.
+
+Only someone with a face of their own wears it. `Config.uniforms` has one for each job, and any job can be added. `Config.uniforms = {}` turns them off.
+
+::: warning What the others see
+The uniforms are clothes that only some of the game's own people have. On FasterMP p11.202 the others may see someone in uniform without a part of it.
+:::
+
 ## Where it happens
 
 Where the character stands: for a new one, the place of a first arrival, set with [`/setspawn`](../xel_core/commands.md#setspawn). Pick an open spot, with three metres free in front of the player for the camera.
@@ -94,6 +106,14 @@ Opens the screen for a player, or for oneself. A character with another look get
 | `shops.tattoo.tattooback` | number | `500` | Back, each new one. `0`: free. Left out: not offered |
 | `shops.tattoo.tattoolegl` | number | `300` | Left leg, each new one. `0`: free. Left out: not offered |
 | `shops.tattoo.tattoolegr` | number | `300` | Right leg, each new one. `0`: free. Left out: not offered |
+| `uniforms.police.m.donor` | string | `"96146f1ca3588219"` | The model whose clothes these are, for a man. Left out: every game has the pieces |
+| `uniforms.police.m.pieces` | list | see the file | What a man wears on duty in the job `police`, 24 pieces at most |
+| `uniforms.police.f.donor` | string | `"9b6f23983acbef8a"` | The model whose clothes these are, for a woman. Left out: every game has the pieces |
+| `uniforms.police.f.pieces` | list | see the file | What a woman wears on duty in the job `police`, 24 pieces at most |
+| `uniforms.ambulance.m.donor` | string | `"7462bbdceb2b8c3b"` | The model whose clothes these are, for a man. Left out: every game has the pieces |
+| `uniforms.ambulance.m.pieces` | list | see the file | What a man wears on duty in the job `ambulance`, 24 pieces at most |
+| `uniforms.ambulance.f.donor` | string | `"8eb4dcf5d5e5a2d4"` | The model whose clothes these are, for a woman. Left out: every game has the pieces |
+| `uniforms.ambulance.f.pieces` | list | see the file | What a woman wears on duty in the job `ambulance`, 24 pieces at most |
 | `drop` | table | `{}` | Pieces nobody may choose, by their hash: `{ ["c83bab95"] = true }` |
 | `Config.text` | table | | Every text players read, by language |
 
@@ -109,5 +129,7 @@ end)
 ```
 
 The pieces are in `resources/xel_character/looks.luau`.
+
+The metadata `plainClothes` is `true` for someone who took their uniform off.
 
 **Change look** leaves the metadata `lookAgain` on the character until this resource has opened the screen.

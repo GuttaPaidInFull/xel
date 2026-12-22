@@ -23,19 +23,23 @@ local function ours(player): boolean
 end
 
 -- What they wear at work, or nil: on duty, in a job that has one, and not taken off.
-local uniforms = {} -- job -> sex -> {part = piece}
-for job, by_sex in type(Config.uniforms) == "table" and Config.uniforms or {} do
-	uniforms[job] = {}
-	for sex, pieces in by_sex do
-		uniforms[job][sex] = {}
-		for part, piece in pieces do
-			if type(piece) == "string" and (piece:match("^%x%x%x%x%x%x%x%x$") or piece:match("^%x%x%x%x%x%x%x%x:%x%x%x%x%x%x%x%x$")) then
-				uniforms[job][sex][part] = piece
-			else
-				print(`Config.uniforms.{job}.{sex}.{part}: a piece is 8 characters, 0 to 9 and a to f`)
-			end
+local uniforms = {} -- job -> sex -> {pieces, donor}
+local function read_uniform(where: string, def)
+	if type(def) ~= "table" or type(def.pieces) ~= "table" or #def.pieces == 0 or #def.pieces > 24 then
+		return print(`{where}: it needs pieces, 24 at most`)
+	end
+	for _, piece in def.pieces do
+		if type(piece) ~= "string" or not (piece:match("^%x%x%x%x%x%x%x%x$") or piece:match("^%x%x%x%x%x%x%x%x:%x%x%x%x%x%x%x%x$")) then
+			return print(`{where}: {tostring(piece)} is not a piece (8 characters, 0 to 9 and a to f)`)
 		end
 	end
+	if def.donor ~= nil and not (type(def.donor) == "string" and #def.donor <= 16 and def.donor:match("^%x+$")) then
+		return print(`{where}: the donor is a model, up to 16 characters, 0 to 9 and a to f`)
+	end
+	return { pieces = def.pieces, donor = def.donor }
+end
+for job, by_sex in type(Config.uniforms) == "table" and Config.uniforms or {} do
+	uniforms[job] = { m = read_uniform(`Config.uniforms.{job}.m`, by_sex.m), f = read_uniform(`Config.uniforms.{job}.f`, by_sex.f) }
 end
 local function uniform_of(player)
 	local of = player.job.onDuty and uniforms[player.job.name]
@@ -43,11 +47,14 @@ local function uniform_of(player)
 end
 
 local wearing = {} -- player number -> the uniform they were last given
--- `look`: as it is kept. With the uniform over it, when there is one to wear.
-local function dressed(player, look)
+-- `look`: as it is kept. In uniform when there is one to wear, and who has to be near for it.
+local function dressed(player, look): (any, string?)
 	local uniform = uniform_of(player)
 	wearing[player.source] = uniform
-	return uniform and Pieces.uniform(look, uniform) or look
+	if not uniform then
+		return look
+	end
+	return Pieces.uniform(look, uniform.pieces), uniform.donor
 end
 
 local function wear(player)

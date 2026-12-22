@@ -107,13 +107,13 @@ test("socks are clothes: bought in the shop, taken off for the light clothes", f
 	end
 end)
 
-test("a uniform goes over what is left of their own clothes", function()
+test("a uniform takes the place of their clothes, and only of these", function()
 	local look = Pieces.first("m")
-	look.jacket = Pieces.hash(Looks.m.parts.jacket[1])
-	local top, legs = look.top, look.legs
-	local at_work = Pieces.uniform(look, { top = "24323a74", belt = "03b49e0f:1e2f0834" })
-	assert(at_work.top == "24323a74" and at_work.legs == legs and at_work.jacket == nil, "not the uniform")
-	assert(look.top == top and look.jacket, "their own clothes changed")
+	look.watch = Pieces.hash(Looks.m.parts.watch[1])
+	local top = look.top
+	local at_work = Pieces.uniform(look, { "24323a74", "03b49e0f:1e2f0834" })
+	assert(at_work.top == nil and at_work.shoes == nil and at_work.watch == look.watch and at_work.face == look.face, "not the uniform")
+	assert(look.top == top, "their own clothes changed")
 	local list = Pieces.list("m", at_work)
 	assert(table.find(list, "03b49e0f:1e2f0834") and table.find(list, "24323a74") and not table.find(list, top), "not worn")
 end)
