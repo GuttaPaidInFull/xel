@@ -106,6 +106,7 @@ name.
 | [`garage`](../addons/xel_garage.md#places) | `xel_garage` | Store their vehicle, take one out |
 | [`impound`](../addons/xel_garage.md#places) | `xel_garage` | Pay to get a vehicle back |
 | [`vehiclespawn`](../addons/xel_garage.md#places) | `xel_garage` | Nothing: it says where vehicles appear |
+| [`showroom`](../addons/xel_shops.md#the-showroom) | `xel_shops` | Nothing: it says where a dealership shows its vehicles |
 | [`driving_school`](../addons/xel_school.md#opening-a-school) | `xel_school` | Pass the theory test, then a driving test |
 | [`driving_check`](../addons/xel_school.md#opening-a-school) | `xel_school` | No key: a point on the way of the driving test |
 | [`driving_start`](../addons/xel_school.md#opening-a-school) | `xel_school` | No key: where the test vehicles wait |
@@ -187,7 +188,7 @@ Config.places = {
 | `name` | string | A name of your own, different from the others of the same type |
 | `label` | string | The name on the map. Without it, the type's |
 | `x`, `y`, `z` | number | Needed. Stand there and type [`/coords`](commands.md#coords) |
-| `heading` | number | For a `vehiclespawn`: the way vehicles face, in degrees |
+| `heading` | number | For a `vehiclespawn` or a `showroom`: the way vehicles face, in degrees |
 | `data` | table | The settings that `/place set` would give |
 
 ## For scripts
@@ -228,6 +229,7 @@ name nobody else uses.
 | `fields` | table | `{name = "what it does"}`: settings to tell admins about when they put one down. Ending with a list, as in `"what it sells: general, hardware"`, makes it a choice in the menu. Ending with a type in brackets, as in `"where they go: <garage>"`, makes it a choice of the places of that type, by name |
 | `description` | string | What players do there, in one line, for the menu of `/place` |
 | `next` | string | A type the menu offers right after one of these, with the same name. `xel_garage`'s garages have `"vehiclespawn"`. In the menu it is needed once there is one of these |
+| `optional` | boolean | `true`: as the `next` of another type, it is offered in the menu but never shown as missing. `xel_shops`' `showroom` has it |
 | `series` | boolean | For a type that comes after another (its `next`): several go with one place, called `north`, `north-2`, `north-3`. The menu asks for one more until they are done. `xel_garage`'s `"vehiclespawn"` has it |
 | `group` | string | The service the menu shows it under: `banks`, `garages`, `fuel`, `repair`, `shops`, `clothes`, `hospital`, `prison`, `school`, `fishing`, `delivery`, `casino`, `jobcenter`, `farm`, or a name of your own. Without it and without `jobs`: under Other |
 | `need` | boolean | `true`: a server needs at least one, and the menu says when there is none. Else: as many as they like |

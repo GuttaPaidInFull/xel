@@ -9,9 +9,13 @@
 - `xel_landmarks`: the shops, petrol stations and banks on the map stand where the game itself has them, and all of them do: 57
   petrol stations instead of 15, 72 stores instead of 27, 24 gun shops instead of 6. Four more kinds wait in the menu: liquor stores,
   jewellers, restaurants and bars. A server that changed its configuration keeps its own.
+- `xel_shops`: a showroom. Who picks a vehicle at a dealership sees it before they pay, alone, with a camera that goes round
+  it, and can go on to the next one. It needs a place: stand where the vehicle should be shown and type
+  `/place add showroom dealer`. New settings: `dealership.showroom`, `showroomReach`, `showroomTime`.
 - `xel_shops`: a bought vehicle stands outside at once at more dealerships. With no spot of its own free, it takes a free one
   of a garage within 80 metres (`dealership.spotReach`). When it goes to the garage all the same, the buyer is told why, and
-  the log says which dealership has no spot.
+  the log says which dealership has no spot. A garage with the same number as the dealership, somewhere else in the city, no
+  longer counts as its spot: that alone sent every purchase to the garage on some servers.
 - `xel_garage`: a garage can have several places where vehicles appear (`north`, `north-2`, `north-3`...): the free one nearest the
   player is used. Before, only the first was, taken or not. When all are taken the vehicle comes out in front of the player
   (`whenFull = "front"`), or they are told to wait (`"refuse"`).

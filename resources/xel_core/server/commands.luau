@@ -649,7 +649,7 @@ XEL.registerCommand("place", {
 			return ctx.reply("Stand where you want it.")
 		end
 		local name, heading, dealer, spot = a.name, nil, nil, 1
-		if a.what == "vehiclespawn" then
+		if a.what == "vehiclespawn" or a.what == "showroom" then
 			-- A spot keeps the way they face: vehicles appear pointing there.
 			local me = player(ctx.source)
 			heading = me and tonumber(me.heading)
@@ -669,7 +669,7 @@ XEL.registerCommand("place", {
 				for _, s in Core.places.list("vehiclespawn") do
 					taken[s.name] = true
 				end
-				if not taken[dealer] then
+				if a.what == "showroom" or not taken[dealer] then
 					name = dealer
 				elseif not taken[dealer .. "-2"] then
 					name, spot = dealer .. "-2", 2
@@ -679,7 +679,7 @@ XEL.registerCommand("place", {
 			end
 		end
 		local p, why = Core.places.add({ type = a.what, name = name, label = a.rest, x = at.x, y = at.y, z = at.z, heading = heading })
-		if p and dealer then
+		if p and dealer and a.what == "vehiclespawn" then
 			ctx.reply(L("done.dealer_spot", { spot = spot, name = dealer }))
 		end
 		if p then

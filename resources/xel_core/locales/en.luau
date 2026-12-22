@@ -172,6 +172,7 @@ Locales.en = {
 	["place.about.garage"] = "Store their vehicle, take one out",
 	["place.about.impound"] = "Pay to get a vehicle back",
 	["place.about.vehiclespawn"] = "No key: where the vehicles of the garage or impound of the same name appear",
+	["place.about.showroom"] = "No key: where the dealership of the same name shows its vehicles",
 	["place.about.driving_school"] = "Pass the theory test, then a driving test",
 	["place.about.driving_check"] = "No key: a point on the way of the driving test",
 	["place.about.driving_start"] = "No key: where the test vehicles wait",

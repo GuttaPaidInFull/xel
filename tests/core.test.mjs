@@ -1006,8 +1006,11 @@ await test('the job dealer becomes cardealer in the database; its checklist has 
     await a.fill({ name: 'north', garage: 'harbour' });
     const shop = await until('the showroom', () => a.places.find(p => p.type === 'dealership'));
     await t.run('place list dealership', /dealership north /);
-    // Nothing comes after it now: no point to put down next.
-    await sleep(500);
+    // The spot its vehicles are shown at comes next; no delivery point.
+    await until('the next one', () => a.ui.kind === 'menu' && a.ui.def.title === 'Where vehicles are shown' && a.ui);
+    if (!a.ui.def.items.some(i => /later/i.test(i.label))) throw new Error(JSON.stringify(a.ui.def.items));
+    await a.choose('[Ll]ater');
+    ui = await until('its checklist again', () => a.ui.kind === 'menu' && a.ui.def.title !== 'Where vehicles are shown' && a.ui);
     if (a.ui.kind === 'menu' && /delivery/i.test(a.ui.def.title)) throw new Error('asked for a delivery point');
     if (shop.job || shop.seen) throw new Error('only for the job: ' + JSON.stringify(shop));
     // Who sees its icon: with a job, that job only, unless everyone; or staff only.
