@@ -33,6 +33,13 @@ local function trace(text: string)
 	end)
 end
 
+-- The game's own food and drink: the server decides what it gives (`needs.game`). Older FasterMP: it never comes.
+on("item_consumed", function(kind, times)
+	for _ = 1, math.clamp(tonumber(times) or 1, 1, 5) do
+		net.emit("xel:body:consumed", kind)
+	end
+end)
+
 local function here()
 	local self = me()
 	local p = self and player(self.id)

@@ -125,6 +125,15 @@ Config = {
 		hurt = 5,
 		least = 0,
 		remind = 10, -- minutes between two reminders at zero. 0: they are told once
+		-- The game's own food and drink (from its stores and machines) count too, on a FasterMP that tells of it
+		-- (`item_consumed`, after build 198). It says the kind, not the thing: each portion gives this. most: portions
+		-- that count in 10 minutes, as only the player's game says so. game = false: only what is in the pockets counts.
+		game = {
+			food = { hunger = 15 },
+			drink = { thirst = 20 },
+			alcohol = { thirst = 5 },
+			most = 10,
+		},
 	},
 
 	death = {

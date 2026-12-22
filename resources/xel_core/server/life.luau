@@ -175,6 +175,40 @@ on("player_respawned", function(p)
 	end)
 end)
 
+-- They ate or drank something of the game's own. Only their game says so, which could say it without end: `most` in ten
+-- minutes counts, as many as someone really hungry has.
+local eaten = {} -- citizenid -> {times}
+
+net.on("xel:body:consumed", function(source, kind)
+	local s = Core.sessions[source]
+	local c = s and s.character
+	local game = Config.needs.game
+	if not c or c.metadata.isDead or not Config.needs.enabled or type(game) ~= "table" or type(kind) ~= "string" then
+		return
+	end
+	local gives = (kind == "food" or kind == "drink" or kind == "alcohol") and game[kind]
+	if type(gives) ~= "table" then
+		return
+	end
+	local times = eaten[c.citizenid] or {}
+	for i = #times, 1, -1 do
+		if now() - times[i] > 600 then
+			table.remove(times, i)
+		end
+	end
+	eaten[c.citizenid] = times
+	if #times >= (tonumber(game.most) or 10) then
+		return
+	end
+	table.insert(times, now())
+	for _, need in { "hunger", "thirst" } do
+		local much = tonumber(gives[need])
+		if much then
+			Core.characters.addMeta(c, need, much, 0, 100)
+		end
+	end
+end)
+
 -- They waited long enough and give up on being found.
 net.on("xel:respawn", function(source)
 	local s = Core.sessions[source]
