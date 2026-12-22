@@ -160,8 +160,10 @@ if type(provide) == "function" then
 			return false
 		end
 		if not painted and (what == "open" or what == "use") then
-			-- The pockets, or a key for one thing in them, as our own key would: only with nothing on the screen.
-			if XEL.player and not Body.down and not Page.isOpen() and not Page.clear() then
+			-- The pockets, or a key for one thing in them, as our own key would: only with nothing on the screen,
+			-- the game's own map and pause menu included.
+			local map = type(IsTitleOverlayOpen) == "function" and IsTitleOverlayOpen() == true
+			if XEL.player and not Body.down and not Page.isOpen() and not Page.clear() and not map then
 				net.emit("xel:inv:" .. what, ...)
 				return true
 			end

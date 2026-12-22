@@ -918,6 +918,12 @@ case("another resource draws the inventory: it is shown there, acted on from the
 	-- It closes by itself.
 	screen("my_inventory") HOST.server("xel:client:inventory", view)
 	eq(act("my_inventory", "close"), true) eq(open(), false)
+	-- Behind the map nothing opens and nothing is used, as with our own key.
+	local opened, used = HOST.count("xel:inv:open"), HOST.count("xel:inv:use")
+	HOST.map_open = true
+	eq(act("my_inventory", "open"), false, "open behind the map") eq(act("my_inventory", "use", 3), false, "use behind the map")
+	HOST.map_open = false
+	eq(HOST.count("xel:inv:open"), opened) eq(HOST.count("xel:inv:use"), used)
 	eq(act("my_inventory", "use", 3), true, "a key of its own") eq(HOST.last("xel:inv:use")[1], 3) eq(HOST.count("xel:inv:close"), closed + 2)
 	-- The server closes it.
 	HOST.server("xel:client:inventory", view) HOST.server("xel:client:inventory", { open = false })
