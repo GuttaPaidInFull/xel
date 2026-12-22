@@ -123,6 +123,7 @@ const sidebar: DefaultTheme.SidebarItem[] = [
       { text: 'xel_casino', link: '/addons/xel_casino' },
       { text: 'xel_loading', link: '/addons/xel_loading' },
       { text: 'xel_landmarks', link: '/addons/xel_landmarks' },
+      { text: 'xel_decor', link: '/addons/xel_decor' },
       { text: 'xel_template', link: '/addons/xel_template' },
     ],
   },

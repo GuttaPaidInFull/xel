@@ -37,6 +37,7 @@ export const RESOURCES = {
   xel_character: ['evening'],
   xel_chat: ['core', 'ads', 'bug', 'dice', 'radio', 'report', 'jobcenter'],
   xel_clothing: ['evening'],
+  xel_decor: ['core'],
   xel_delivery: ['delivery'],
   xel_dev: ['dev'],
   xel_dev_list: ['dev'],
@@ -99,7 +100,7 @@ const NOTHING = [
   /^docs\//,
   /^(LICENSE|NOTICE|\.gitignore|\.gitattributes|\.editorconfig)$/,
   /^package(-lock)?\.json$/, // the documentation site
-  /^tools\/(check-docs|emotes-pick|loading-clip|bugs)\.mjs$/,
+  /^tools\/(check-docs|emotes-pick|loading-clip|bugs|model)\.mjs$/,
   /^tools\/(install|releases|fingerprint)\.mjs$/, /^tools\/releases\.json$/, // tests/install.test.mjs, in the scripts job
   /^tests\/[a-z_]+_cases\.luau$/, // tests/client.test.mjs, in the scripts job
 ];

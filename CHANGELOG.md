@@ -64,6 +64,12 @@
   one used is now (else the first).
 - Another resource can draw the inventory: `call("xel_core", "inventoryScreen", "my_inventory")` in the player's game.
   What is in it, and every rule about it, stays XEL's. When that resource stops, XEL's own inventory is back by itself.
+- New resource, `xel_decor`, for FasterMP p11.202: map icons from the owner's own PNG pictures, and objects around a place
+  from map files. Both are chosen in `/place`: **Map icon**, then **Your own pictures**, and the new line **Decor**
+  (`/place set <number> decor stall`). A paw and a music note, a shop counter, a market stall, an office desk and a workshop
+  come with it. `node tools/model.mjs <name>` gives the number of an object of the game, as a map file wants it.
+- For scripts: `call("xel_core", "placeOffers", ...)` on the server and `iconMarks` in the game let another resource bring
+  icons and decors of its own.
 
 ## 1.1.1 - 2026-12-22
 

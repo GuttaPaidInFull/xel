@@ -814,7 +814,12 @@ local function icon_of(text: any): string?
 	if Core.blips.byName[text] then
 		return text
 	end
-	-- A name typed without its "blip_" in front
+	-- A picture of the owner's own (xel_decor), before a name typed without its "blip_" in front
+	for _, o in Core.places.offered("icons") do
+		if o.name == text then
+			return text
+		end
+	end
 	return if Core.blips.byName["blip_" .. text] then "blip_" .. text else nil
 end
 local MAP_COLOURS = { "white", "black", "grey", "blue", "green", "pink", "purple", "red", "teal", "yellow" }
@@ -880,6 +885,16 @@ local function set_icon(id: number, icon: string)
 	return Core.places.setData(id, "icon", if own then icon else nil)
 end
 
+-- What an icon or a decor of another resource is called, or its name when nobody brings it any more.
+local function offered_label(kind: string, name: string): string
+	for _, o in Core.places.offered(kind) do
+		if o.name == name then
+			return o.label
+		end
+	end
+	return name
+end
+
 local function icon_now(place): string
 	if not place then
 		return ""
@@ -887,7 +902,32 @@ local function icon_now(place): string
 		return L("admin.place_icon_off")
 	end
 	local icon = type(place.data.icon) == "string" and place.data.icon
-	return icon or L("admin.place_default")
+	return icon and offered_label("icons", icon) or L("admin.place_default")
+end
+
+-- What stands around a place: the objects of a map file, by the name of the decor. "": nothing.
+local function decor_options()
+	local options = { { value = "", label = L("admin.place_decor_none") } }
+	for _, o in Core.places.offered("decors") do
+		table.insert(options, { value = o.name, label = o.label })
+	end
+	return options
+end
+
+local function decor_field()
+	return { name = "decor", label = L("admin.place_decor"), type = "select", options = decor_options(), default = "" }
+end
+
+local function place_decor(p, id: number, tell)
+	local items = {}
+	for _, o in decor_options() do
+		table.insert(items, { label = o.label, value = o.value == "" and "-" or o.value })
+	end
+	local choice = pick(p, L("admin.place_decor"), items)
+	if choice and may(p, "place") then
+		local ok, why = Core.places.setData(id, "decor", if choice == "-" then nil else choice)
+		tell(ok, why, "decor")
+	end
 end
 
 local function marker_now(place): string
@@ -1133,6 +1173,14 @@ local function one_place(p, id: number)
 						tell(true, nil, "marker")
 					end
 					return nil
+				end })
+			end
+			-- Only where somebody brings decors, or for a place that has one.
+			local decor = now_ and now_.data.decor
+			if not (Core.places.types[first.type] or {}).mapOnly and (decor ~= nil or #Core.places.offered("decors") > 0) then
+				local right = if decor ~= nil then offered_label("decors", tostring(decor)) else L("admin.place_decor_none")
+				table.insert(lines, { label = L("admin.place_decor"), description = L("admin.place_decor_about"), right = right, run = function()
+					place_decor(p, id, tell)
 				end })
 			end
 			table.insert(lines, { label = L("admin.place_remove"), run = function()
@@ -1469,6 +1517,9 @@ local function put_here(p, type_: string, scope)
 			table.move(list, 1, #list, #fields + 1, fields)
 		end
 	end
+	if not (t and t.mapOnly) and #Core.places.offered("decors") > 0 then
+		table.insert(fields, decor_field())
+	end
 	local text = scope.job and L("admin.place_here_for", { job = scope_label(scope) }) or L("admin.place_here")
 	local form = p:input({ title = type_label(type_), text = text, fields = fields, confirm = L("admin.place_create") })
 	local at = form and may(p, "place") and p:position()
@@ -1718,18 +1769,26 @@ function pick_icon(p): string?
 	for _, family in families do
 		family.right = tostring(family.n)
 	end
+	-- The pictures of the owner's own (xel_decor), before the game's.
+	local own = Core.places.offered("icons")
+	if #own > 0 then
+		table.insert(families, 1, { label = L("admin.own_icons"), value = "own", right = tostring(#own) })
+	end
 	while p.source do
 		local family = pick(p, L("admin.blip_icon"), families)
 		if not family then
 			return nil
 		end
 		local items = {}
+		for _, o in family == "own" and own or {} do
+			table.insert(items, { label = o.label, description = o.name, value = o.name })
+		end
 		for _, b in Core.blips.list do
 			if b[2] == family then
 				table.insert(items, { label = icon_label(b), description = b[1], blip = b[1], value = b[1] })
 			end
 		end
-		local icon = pick(p, L("blip.family_" .. family), items)
+		local icon = pick(p, family == "own" and L("admin.own_icons") or L("blip.family_" .. family), items)
 		if icon then
 			return icon
 		end
@@ -1832,7 +1891,7 @@ local function one_blip(p, id: number)
 				tell(ok, why, L("done.blip_about", { id = id, label = form.label, who = if form.job ~= "" then form.job else L("admin.everyone") }))
 			end
 		end })
-		table.insert(lines, { label = L("admin.blip_icon"), blip = place.data.icon, right = place.data.icon and "" or "-", run = function()
+		table.insert(lines, { label = L("admin.blip_icon"), blip = place.data.icon, right = if Core.places.ownIcon(place.data.icon) then offered_label("icons", place.data.icon) else (place.data.icon and "" or "-"), run = function()
 			local icon = pick_icon(p)
 			if icon and find() and may(p, "place") then
 				local ok, why = Core.places.setData(id, "icon", icon)
