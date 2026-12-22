@@ -42,7 +42,9 @@ stays open: walk to the next pump or ATM and choose it again. A type that leads 
 vehicles appear) asks for that one after each copy.
 
 Some points come in pairs, and the menu leads you through: after a garage or an impound, where its vehicles appear; after a jail, its exit; after a driving school, where the test vehicles
-wait, then each point of the way, one after another until you choose **Later**. Walk there, face the way, choose
+wait, then each point of the way, one after another until you choose **Later**. A garage asks for one parking spot after
+another: walk to each, **One more here**, and **That's all** at the last. Later, the garage's own menu has a line that
+says how many it has and adds some. Walk there, face the way, choose
 **Here**.
 
 **Map icon**: as its type, none (the place isn't on the map), or one you type: a name such as `blip_marker_star`, or a
@@ -226,6 +228,7 @@ name nobody else uses.
 | `fields` | table | `{name = "what it does"}`: settings to tell admins about when they put one down. Ending with a list, as in `"what it sells: general, hardware"`, makes it a choice in the menu. Ending with a type in brackets, as in `"where they go: <garage>"`, makes it a choice of the places of that type, by name |
 | `description` | string | What players do there, in one line, for the menu of `/place` |
 | `next` | string | A type the menu offers right after one of these, with the same name. `xel_garage`'s garages have `"vehiclespawn"`. In the menu it is needed once there is one of these |
+| `series` | boolean | For a type that comes after another (its `next`): several go with one place, called `north`, `north-2`, `north-3`. The menu asks for one more until they are done. `xel_garage`'s `"vehiclespawn"` has it |
 | `group` | string | The service the menu shows it under: `banks`, `garages`, `fuel`, `repair`, `shops`, `clothes`, `hospital`, `prison`, `school`, `fishing`, `delivery`, `casino`, `jobcenter`, `farm`, or a name of your own. Without it and without `jobs`: under Other |
 | `need` | boolean | `true`: a server needs at least one, and the menu says when there is none. Else: as many as they like |
 | `jobs` | boolean, string or table | Tied to jobs: the menu shows it in each job, and one put down there gets that `job`. `true`: every job needs one. A list of job names: those need one. `"optional"`: every job may have some |

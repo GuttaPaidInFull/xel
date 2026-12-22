@@ -749,6 +749,31 @@ local function free_name(type_: string): string
 	return tostring(n)
 end
 
+-- The places of a type that belong to one of another type by its name: "north", then "north-2", "north-3".
+local function series_of(type_: string, base: string)
+	local list, start = {}, base .. "-"
+	for _, place in Core.places.list(type_) do
+		if place.name == base or (place.name:sub(1, #start) == start and place.name:sub(#start + 1):match("^%d+$")) then
+			table.insert(list, place)
+		end
+	end
+	return list
+end
+
+-- The name of one more of them.
+local function series_name(type_: string, base: string): string
+	local taken = {}
+	for _, place in series_of(type_, base) do
+		taken[place.name] = true
+	end
+	local name, n = base, 1
+	while taken[name] do
+		n += 1
+		name = `{base}-{n}`
+	end
+	return name
+end
+
 -- Which way they look: only their own game knows. Waits; 0 without an answer.
 local waiting = {}
 local function heading_of(p): number
@@ -946,7 +971,7 @@ local function copy_here(p, place)
 	end
 	local made, why = Core.places.add({
 		type = place.type,
-		name = free_name(place.type),
+		name = if t and t.series then series_name(place.type, place.name:match("^(.+)%-%d+$") or place.name) else free_name(place.type),
 		label = place.ownLabel ~= "" and place.ownLabel or nil,
 		x = at.x,
 		y = at.y,
@@ -984,12 +1009,23 @@ local function one_place(p, id: number)
 		p:notify(L("error." .. tostring(why)), "error")
 	end
 	loop(p, first.label, function()
+		local mine = Core.places.types[first.type]
+		local after = mine and mine.next and Core.places.types[mine.next]
 		local lines = { { label = L("admin.place_goto"), run = function()
 			local place = find()
 			if place and may(p, "place") then
 				Core.life.teleport(p.source, place)
 			end
 		end } }
+		-- The parking spots of a garage: how many it has, and more of them.
+		if after and after.series then
+			table.insert(lines, { label = type_label(mine.next), right = tostring(#series_of(mine.next, first.name)), description = L("admin.place_series_about"), icon = "plus", run = function()
+				local place = find()
+				if place and may(p, "place") then
+					then_next(p, place, { job = place.data.job })
+				end
+			end })
+		end
 		-- Many of the same (fuel pumps, ATMs): walk on with the menu open, and choose again at each.
 		table.insert(lines, { label = L("admin.place_copy"), description = L("admin.place_copy_about"), icon = "plus", run = function()
 			local place = find()
@@ -1206,7 +1242,7 @@ local function places_in(type_: string, scope, all, depth: number?)
 			end
 		end
 		for _, place in all do
-			if place.type == type_ and names[place.name] then
+			if place.type == type_ and (names[place.name] or t.series and names[place.name:match("^(.+)%-%d+$") or ""]) then
 				table.insert(out, place)
 			end
 		end
@@ -1359,27 +1395,36 @@ end
 -- After a place, the one its type says comes next: they walk there with the menu open, then choose.
 -- Then the one after that, and so on (each point on the way of a driving test).
 function then_next(p, place, scope)
+	local more, count = nil, 0 -- of a series: the place they all belong to, and how many were put down
 	for _ = 1, 50 do
 		local t = Core.places.types[place.type]
-		local next_ = t and t.next
+		local next_ = if more then more.next else t and t.next
 		local nt = next_ and Core.places.types[next_]
 		if not nt then
 			return
 		end
 		local choice = p:menu({
 			title = type_label(next_),
-			subtitle = L("admin.place_next", { label = place.label, next = type_label(next_), about = type_about(next_) }),
-			items = { { label = L("admin.place_next_here"), icon = "plus", value = "here" }, { label = L("admin.place_next_later"), value = "later" } },
+			subtitle = more and L("admin.place_series", { label = more.place.label, count = count })
+				or L("admin.place_next", { label = place.label, next = type_label(next_), about = type_about(next_) }),
+			items = {
+				{ label = L(more and "admin.place_series_here" or "admin.place_next_here"), icon = "plus", value = "here" },
+				{ label = L(more and "admin.place_series_done" or "admin.place_next_later"), icon = more and "check" or nil, value = "later" },
+			},
 		})
 		local at = choice == "here" and may(p, "place") and p:position()
 		if not at then
 			return
 		end
-		local name = place.name
-		for _, other in Core.places.list(next_) do
-			if other.name == name then
-				name = free_name(next_)
-				break
+		local name = more and more.place.name or place.name
+		if nt.series then
+			name = series_name(next_, name)
+		else
+			for _, other in Core.places.list(next_) do
+				if other.name == name then
+					name = free_name(next_)
+					break
+				end
 			end
 		end
 		local made, why = Core.places.add({ type = next_, name = name, x = at.x, y = at.y, z = at.z, heading = heading_of(p) })
@@ -1394,7 +1439,11 @@ function then_next(p, place, scope)
 		end
 		said(p, L("done.place", { id = made.id, type = next_, label = made.name }))
 		p:notify(L("admin.place_made", { label = made.label }), "success")
-		place = made
+		if nt.series then -- they walk to the next spot, the menu still open
+			more, count = more or { place = place, next = next_ }, count + 1
+		else
+			place = made
+		end
 	end
 end
 
