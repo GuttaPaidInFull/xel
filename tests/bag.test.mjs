@@ -445,6 +445,20 @@ await test('weapons.worldPickup: "xel" takes a bat of the world off; "melee" mak
   await p.leave();
 });
 
+await test('two of the same weapon: only the one taken out is marked as out', async () => {
+  const p = await arrive('max', 'Max', [900, 0, 10]); await sleep(1500);
+  await s.run(`giveitem ${p.id} pistol 2`, /./); await sleep(800);
+  let inv = await open(p);
+  const pistols = () => list(inv.player).filter(i => i.name === 'pistol').sort((a, b) => a.slot - b.slot);
+  if (pistols().length !== 2) throw new Error('not two pistols: ' + JSON.stringify(pistols()));
+  const second = pistols()[1].slot;
+  p.emit('xel:inv:use', second); await sleep(1500);
+  inv = await open(p);
+  const out = pistols().filter(i => i.drawn);
+  if (out.length !== 1 || out[0].slot !== second) throw new Error('not only the second one out: ' + JSON.stringify(pistols()));
+  await p.leave();
+});
+
 await test('no script error in all of this', async () => {
   const bad = s.lines.filter(l => /error:|stack|attempt to/i.test(l)); if (bad.length) throw new Error(bad.slice(0, 5).join('\n'));
 });
