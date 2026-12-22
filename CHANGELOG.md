@@ -6,6 +6,8 @@
   taken off as before, and its price comes back.
   The server keeps the balance; what the game gives by itself is never added
   ([`money`](docs/xel_core/configuration/main.md#money)). It needs FasterMP's `wallet` resource, which a server with `empty_world` has to add; the console says so when it is missing.
+- `xel_robbery`: with `native.money` on, what is taken in the game's own robberies is paid straight to the dirty money account (`native.pay = "dirty"`).
+  `"item"` pays it in marked bills, as before.
 - `xel_landmarks`: a shop put down with `/place` is no longer on the map twice: the blip of the city's own one is left out while its shows.
 - `blips.max` may go past 100, for a server with the city's shops all over the map: up to `map_marks_per_resource` in `server.toml`
   ([`blips`](docs/xel_core/configuration/main.md#blips)). Until now only the nearest ones showed, and the other side of the map was empty.

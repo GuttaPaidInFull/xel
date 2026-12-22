@@ -1,7 +1,7 @@
 -- XEL framework (https://github.com/xel-framework/xel). Copyright (c) the XEL authors. LGPL-3.0-or-later: see LICENSE.
 -- The game's own shop robberies (FasterMP's `sixm:robbery`): where ours threatened a clerk is told to the server, which
 -- makes it a robbery of XEL's (police, alarm, cooldown), and the cash the game gives there (`money_changed`) is told
--- too, to be paid in marked bills, and taken back from the game's wallet where FasterMP can (`wallet.add`).
+-- too, to be paid in dirty money, and taken back from the game's wallet where FasterMP can (`wallet.add`).
 -- Shows what the server says: XEL's own prompt at a register or a case while a robbery lasts (and the game's targeting
 -- on it where FasterMP has one), the robbery on the HUD, marks on the ground at what is left, the alarm on the police's
 -- map. Holding a place up: XEL's prompt near the clerk while a weapon is in hand, always, so that it works whatever the
@@ -138,7 +138,7 @@ net.on("sixm:robbery", function(kind, robber, x, y, z)
 end)
 
 -- The cash the game gives while ours robs one of its shops, and a little after: the server is told how much, and pays
--- it in marked bills if it holds. The game's own cash is taken back (FasterMP after p11.202: `wallet.add`), so that it
+-- it (`native.pay`) if it holds. The game's own cash is taken back (FasterMP after p11.202: `wallet.add`), so that it
 -- isn't money twice; taking it back is a fall, never told. Before that build `money_changed` never comes.
 on("money_changed", function(after, before)
 	if not robbing or now() > robbing.till or not settings or not settings.money then
