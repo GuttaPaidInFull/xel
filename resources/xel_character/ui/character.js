@@ -9,9 +9,10 @@
 //                 {action: 'note', text}   said above the button, for a few seconds
 //                 {action: 'close'}
 //                 leave: the label of a way out without a change; pay: 'Pay {price}', in a shop, where parts have {price}
-// From the page:  leave {}   change {look, part}   turn {by}   zoom {by}   focus {on, light, side}   before {on}   done {look}
+// From the page:  leave {}   change {look, part}   turn {by}   zoom {by}   focus {on, light, bare, side}   before {on}   done {look}
 //
-// catalogue: [{id, label, icon, focus, light, parts: [{id, label, kind, none, side, options}]}]
+// catalogue: [{id, label, icon, focus, light, bare, parts: [{id, label, kind, none, side, options}]}]
+//   bare: shown without hat, mask and glasses
 //   light: shown in light clothes, for the skin to be seen    side: how far to turn them, in degrees
 //   kind 'tiles': options {id, label, thumb, tag}    'tones': {id, color}    'steps': {id}, in order
 //   An option of 'tiles' may have {all: [ids]}: the colours of one style, its own id first.
@@ -155,8 +156,8 @@
     $('title').textContent = c.label;
     $('tabs').replaceChildren(...(stepped || ms.length < 2 ? [] : ms.map((p) => h('button', { class: 'chip', role: 'tab', 'aria-selected': String(p === tab), onclick: () => show(c, p) }, p.label))));
     const on = (!stepped && tab.focus) || c.focus || 'face';
-    const now = `${on} ${Boolean(c.light)} ${tab.side || 0}`;
-    if (moved || now !== focus) tell('focus', { on, light: Boolean(c.light), side: tab.side || 0 });
+    const now = `${on} ${Boolean(c.light)} ${Boolean(c.bare)} ${tab.side || 0}`;
+    if (moved || now !== focus) tell('focus', { on, light: Boolean(c.light), bare: Boolean(c.bare), side: tab.side || 0 });
     focus = now;
     fill(stepped ? ms : null);
     extra = undefined;

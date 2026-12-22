@@ -116,6 +116,12 @@ test("a uniform takes the place of their clothes, and only of these", function()
 	assert(look.top == top, "their own clothes changed")
 	local list = Pieces.list("m", at_work)
 	assert(table.find(list, "03b49e0f:1e2f0834") and table.find(list, "24323a74") and not table.find(list, top), "not worn")
+
+test("nothing over the hair while it is chosen, and nothing lost", function()
+	local look = Pieces.first("m")
+	look.hat, look.glasses = Pieces.hash(Looks.m.parts.hat[1]), Pieces.hash(Looks.m.parts.glasses[1])
+	local bare = Pieces.bare(look)
+	assert(bare.hat == nil and bare.glasses == nil and bare.top == look.top and look.hat, "not bare")
 end)
 
 HOST.print(`\n{passed} passed, {failed} failed`)
