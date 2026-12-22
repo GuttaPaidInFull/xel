@@ -12,7 +12,6 @@
   of a garage within 80 metres (`dealership.spotReach`). When it goes to the garage all the same, the buyer is told why, and
   the log says which dealership has no spot. A garage with the same number as the dealership, somewhere else in the city, no
   longer counts as its spot: that alone sent every purchase to the garage on some servers.
-- New vehicles are clean: the game makes some of them dirty.
 - `xel_garage`: a garage can have several places where vehicles appear (`north`, `north-2`, `north-3`...): the free one nearest the
   player is used. Before, only the first was, taken or not. When all are taken the vehicle comes out in front of the player
   (`whenFull = "front"`), or they are told to wait (`"refuse"`).
