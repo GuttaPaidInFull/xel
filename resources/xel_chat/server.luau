@@ -34,7 +34,7 @@ end
 ---------------------------------------------------------------------------
 
 local spam = type(Config.spam) == "table" and Config.spam or nil
-local held = {} -- player number -> {times, last, last_at, until_at}: what they wrote lately
+local written = {} -- player number -> {times, last, last_at, until_at}: what they wrote lately
 
 -- A letter or sign more than `most` times in a row, cut to `most`. Digits stay: 1000000 is not spam.
 local function cut_runs(text: string, most: number): string
@@ -66,10 +66,10 @@ local function unspammed(p, text: string): string?
 		return text
 	end
 	local t = now()
-	local record = held[p.source]
+	local record = written[p.source]
 	if not record then
 		record = { times = {} }
-		held[p.source] = record
+		written[p.source] = record
 	end
 	if record.until_at and t < record.until_at then
 		tell(p.source, "spamMuted", { seconds = math.ceil(record.until_at - t) })
@@ -554,7 +554,7 @@ end)
 
 local function forget(p)
 	settle(p.id)
-	last[p.id], told[p.id], story[p.id], held[p.id] = nil, nil, nil, nil
+	last[p.id], told[p.id], story[p.id], written[p.id] = nil, nil, nil, nil
 end
 on("player_left", forget)
 on("player_joined", forget) -- the same number, taken over by a new connection

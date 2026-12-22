@@ -245,31 +245,6 @@ try {
     console.log(`FAIL the Map tab: ${e.message}`);
   }
   cases.push([]);
-  // The character screen: choices that come in several messages, those without a picture, and Random, which leaves them out.
-  try {
-    await send('Page.navigate', { url: pathToFileURL(join(root, 'resources/xel_character/ui/index.html')).href });
-    await sleep(700);
-    const says = (m) => page(`window.postMessage(${JSON.stringify(m)}, '*'), 0`);
-    await page(`window.told = [], window.addEventListener('told', (e) => window.told.push(e.detail)), 0`);
-    await says({ action: 'stock', parts: { top: 'aaaaaaa1|aaaaaaa2 aaaaaaa3' } });
-    await says({ action: 'stock', parts: { top: 'bbbbbbb1 bbbbbbb2|bbbbbbb3' } });
-    await says({ action: 'open', look: { top: 'aaaaaaa1' }, catalogue: [{ id: 'outfit', label: 'Outfit', icon: 'outfit', parts: [
-      { id: 'top', label: 'Top', kind: 'tiles', common: 2, sheet: { src: 'sheets/m_top.webp', cols: 10, rows: 11, count: 2 } }] }] });
-    await sleep(200);
-    const tiles = await page(`[...document.querySelectorAll('#scroll .tile')].map((b) => [b.title, Boolean(b.querySelector('.thumb')), Boolean(b.querySelector('svg'))])`);
-    const want = [['1', true, false], ['2', true, false], ['3', false, true], ['4', false, true]];
-    if (JSON.stringify(tiles) !== JSON.stringify(want)) throw new Error(JSON.stringify(tiles));
-    for (let i = 0; i < 40; i++) await page(`document.getElementById('random').click(), 0`);
-    const picked = await page(`window.told.filter((t) => t.name === 'change').map((t) => t.body.look.top)`);
-    if (!picked.length || picked.some((id) => !/^a/.test(id))) throw new Error(`random: ${picked}`);
-    await page(`document.querySelectorAll('#scroll .tile')[2].click(), 0`);
-    if (await page(`window.told.at(-1).body.look.top`) !== 'bbbbbbb1') throw new Error('the third is not chosen');
-    console.log('ok   the character screen: choices in several messages, an icon without a picture, random among the usual ones');
-  } catch (e) {
-    failed++;
-    console.log(`FAIL the character screen: ${e.message}`);
-  }
-  cases.push([]);
   // A tab of another resource in /ui (client/options.luau): its fields, told at once, reset, saved, or taken back.
   try {
     const click = async (selector) => {
@@ -310,6 +285,31 @@ try {
   } catch (e) {
     failed++;
     console.log(`FAIL a tab of another resource: ${e.message}`);
+  }
+  cases.push([]);
+  // The character screen: choices that come in several messages, those without a picture, and Random, which leaves them out.
+  try {
+    await send('Page.navigate', { url: pathToFileURL(join(root, 'resources/xel_character/ui/index.html')).href });
+    await sleep(700);
+    const says = (m) => page(`window.postMessage(${JSON.stringify(m)}, '*'), 0`);
+    await page(`window.told = [], window.addEventListener('told', (e) => window.told.push(e.detail)), 0`);
+    await says({ action: 'stock', parts: { top: 'aaaaaaa1|aaaaaaa2 aaaaaaa3' } });
+    await says({ action: 'stock', parts: { top: 'bbbbbbb1 bbbbbbb2|bbbbbbb3' } });
+    await says({ action: 'open', look: { top: 'aaaaaaa1' }, catalogue: [{ id: 'outfit', label: 'Outfit', icon: 'outfit', parts: [
+      { id: 'top', label: 'Top', kind: 'tiles', common: 2, sheet: { src: 'sheets/m_top.webp', cols: 10, rows: 11, count: 2 } }] }] });
+    await sleep(200);
+    const tiles = await page(`[...document.querySelectorAll('#scroll .tile')].map((b) => [b.title, Boolean(b.querySelector('.thumb')), Boolean(b.querySelector('svg'))])`);
+    const want = [['1', true, false], ['2', true, false], ['3', false, true], ['4', false, true]];
+    if (JSON.stringify(tiles) !== JSON.stringify(want)) throw new Error(JSON.stringify(tiles));
+    for (let i = 0; i < 40; i++) await page(`document.getElementById('random').click(), 0`);
+    const picked = await page(`window.told.filter((t) => t.name === 'change').map((t) => t.body.look.top)`);
+    if (!picked.length || picked.some((id) => !/^a/.test(id))) throw new Error(`random: ${picked}`);
+    await page(`document.querySelectorAll('#scroll .tile')[2].click(), 0`);
+    if (await page(`window.told.at(-1).body.look.top`) !== 'bbbbbbb1') throw new Error('the third is not chosen');
+    console.log('ok   the character screen: choices in several messages, an icon without a picture, random among the usual ones');
+  } catch (e) {
+    failed++;
+    console.log(`FAIL the character screen: ${e.message}`);
   }
   cases.push([]);
   console.log(`${cases.length - failed} passed, ${failed} failed`);
