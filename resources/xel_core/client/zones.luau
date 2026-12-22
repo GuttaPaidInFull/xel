@@ -8,15 +8,15 @@ Zones = { count = 0 } -- how many marks are taken now
 local has_markers = type(marker) == "table" and type(marker.set) == "function" and type(marker.clear) == "function"
 local MOST = 12
 local REACH = 70 -- metres; the game draws none past 75
-local STEP = 5 -- metres between two marks of a side
+local STEP = 5 -- metres between two marks of a side, or less in a small zone: as close as they can be with all of them seen
 
 local spots = {} -- all of the zone's: {id, x, y, z, corner}
 local drawn = {} -- the ids on the ground
 local timer = nil
 
 -- Those of a side, corners left out.
-local function along(list, id: string, a, b)
-	local parts = math.clamp(XEL.distance(a, b) // STEP, 1, 200)
+local function along(list, id: string, a, b, step: number)
+	local parts = math.clamp(XEL.distance(a, b) // step, 1, 200)
 	for i = 1, parts - 1 do
 		local t = i / parts
 		table.insert(list, { id = id .. "_" .. i, x = a.x + (b.x - a.x) * t, y = a.y + (b.y - a.y) * t, z = a.z + (b.z - a.z) * t })
@@ -34,12 +34,16 @@ local function outline(shape)
 		end
 		return list
 	end
-	local points = shape.points
+	local points, round = shape.points, 0
+	for i, p in points do
+		round += XEL.distance(p, points[i + 1] or points[1])
+	end
+	local step = math.clamp(round / MOST, 2, STEP)
 	for i, p in points do
 		table.insert(list, { id = "zone" .. i, x = p.x, y = p.y, z = p.z, corner = true })
 		local after = points[i + 1] or (#points > 2 and points[1])
 		if after then
-			along(list, "zone" .. i, p, after)
+			along(list, "zone" .. i, p, after, step)
 		end
 	end
 	return list
@@ -74,7 +78,7 @@ local function draw()
 		-- A corner is where someone stood: the ground is a metre lower.
 		local ok = pcall(marker.set, id, {
 			x = spot.x, y = spot.y, z = spot.z - 0.95,
-			kind = "cylinder", colour = if spot.corner then "red" else "yellow", scale = if spot.corner then 0.5 else 0.25,
+			kind = "cylinder", colour = if spot.corner then "red" else "yellow", scale = if spot.corner then 0.7 else 0.5,
 		})
 		if ok then
 			drawn[id] = true
