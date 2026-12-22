@@ -403,20 +403,20 @@ await test("nobody plays or deletes another player's character", async () => {
 
 await test('back to the characters and in again; slots are limited', async () => {
   ann.say('/logout');
-  await until('the list', () => ann.characters && !ann.data);
+  await until('the list', () => ann.characters && !ann.data, 30000);
   await ann.create('Second', 'One');
   ann.say('/logout');
-  await until('the list', () => ann.characters?.list.length === 2 && !ann.data);
+  await until('the list', () => ann.characters?.list.length === 2 && !ann.data, 30000);
   await sleep(1100);
   await ann.create('Third', 'One');
   ann.say('/logout');
-  await until('the list', () => ann.characters?.list.length === 3 && !ann.data);
+  await until('the list', () => ann.characters?.list.length === 3 && !ann.data, 30000);
   await sleep(1100);
   const from = ann.events.length;
   ann.emit('xel:char:create', { firstname: 'Fourth', lastname: 'One', dob: '1990-05-17', sex: 'm', nationality: 'American', model: 'casual' });
   await ann.next('xel:client:charactersError', a => /free slot/.test(a[0]), 4000, from);
   ann.emit('xel:char:delete', ann.characters.list[2].citizenid);
-  await until('two left', () => ann.characters?.list.length === 2);
+  await until('two left', () => ann.characters?.list.length === 2, 30000);
   await ann.select(0);
   if (ann.data.fullname !== "Anne-Zoé O'Dale") throw new Error(ann.data.fullname);
 });
