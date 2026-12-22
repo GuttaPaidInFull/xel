@@ -16,6 +16,7 @@ local can_target = type(target) == "table" and type(target.add) == "function" an
 local settings = nil -- {start, reach, holdUp, holdups, money, takeBack, grace}
 local places = {} -- what can be held up: {id, x, y, z, at?, person, label}
 local state = nil -- the robbery they are in: {id, label, zone, spots, text, left, count}
+local heard = 0 -- when the server last said so: it does every 5 s while it lasts
 local alerts = {} -- for the police: {x, y, z, label, till}
 
 net.on("xel_robbery:config", function(c)
@@ -26,6 +27,7 @@ net.on("xel_robbery:places", function(list)
 end)
 net.on("xel_robbery:state", function(s)
 	state = type(s) == "table" and s or nil
+	heard = now()
 end)
 net.on("xel_robbery:alerts", function(list)
 	alerts = {}
@@ -38,6 +40,17 @@ local function position()
 	local self = me()
 	local p = self and player(self.id)
 	return p and p.pos
+end
+
+-- The robbery they are in is over for this game too when the server says no more of it (a restart, the word that ended it
+-- lost), or when they are well out of its zone: its text would stay on the screen for good.
+local SILENCE, OUT = 12, 15 -- seconds; metres past the zone
+local function forget()
+	local zone = state and state.zone
+	local at = type(zone) == "table" and position()
+	if state and (now() - heard > SILENCE or (at and XEL.distance(zone, at) > (tonumber(zone.radius) or 20) + OUT)) then
+		state = nil
+	end
 end
 
 local function menus(): boolean
@@ -218,6 +231,7 @@ set_interval(1000, function()
 		asked_at = now()
 		net.emit("xel_robbery:hello")
 	end
+	forget()
 	retarget()
 	if can_prompt then
 		local some = state and state.count > 0 -- a robbery of the game's own has no spots of ours to count
