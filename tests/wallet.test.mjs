@@ -67,6 +67,12 @@ await test('more than they have: down to nothing, never below, and no money made
   await s.run(`addmoney ${ann.id} cash 300`, /\+\$300 cash/);
 });
 
+await test('a new body comes with an empty wallet: the money is put back, not spent', async () => {
+  const back = await game(-300, 0);
+  if (back.cash !== 300) throw new Error(JSON.stringify(back));
+  await has(300, 0, 'the same money');
+});
+
 await test('nonsense changes nothing', async () => {
   await sleep(10100); // the count of reports starts again
   for (const [cash, bank] of [[-1.5, 0], ['-5', 0], [null, -5], [{}, []], [-2e9, 0], [0, 0]]) await game(cash, bank, { a: 1 });

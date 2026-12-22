@@ -36,6 +36,11 @@ local KINDS = { Fuel = "the game: petrol", ATM = "the game: ATM" }
 
 local function book(c, cash: number, bank: number, what: any)
 	local reason = type(what) == "string" and KINDS[what] or "the game: shop"
+	-- All they had, to the dollar: a new body (another model) comes with an empty wallet, and FasterMP tells that as
+	-- spent (seen on build 198, at every arrival). Put back, not booked.
+	if cash < 0 and -cash == c.money.cash and bank <= 0 then
+		return
+	end
 	-- From one account to the other: an ATM, or a deposit in the same half second as a purchase.
 	local from, to = "bank", "cash"
 	if cash < 0 then
@@ -87,8 +92,8 @@ if Config.money.game then
 		end
 	end)
 	net.on("wallet:stuck", function(source)
-		if playing(source) and XEL.cooldown(source, "wallet:stuck", 600) then
-			print(`#{source}: their game doesn't take the bank's balance any more. XEL's own is right; theirs follows when they join again.`)
+		if Config.debug and playing(source) and XEL.cooldown(source, "wallet:stuck", 600) then
+			print(`#{source}: their game doesn't take the bank's balance. XEL's own is right.`)
 		end
 	end)
 	on("xel:playerLoaded", send)
