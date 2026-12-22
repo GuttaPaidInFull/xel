@@ -3,7 +3,16 @@
 // what FasterMP's `wallet` resource would. `node tests/wallet.test.mjs [part of a name]`
 import { Server, test, finish, until, sleep } from './harness.mjs';
 
-const s = await new Server({ ours: ['xel_core'], config: 'Config.money.game = true\nConfig.start.money = { cash = 500, bank = 2500, dirty = 40 }' }).start();
+const s = await new Server({ ours: ['xel_core'], config: 'Config.money.game = true\nConfig.start.money = { cash = 500, bank = 2500, dirty = 40 }\n' + `
+if register_command then
+	register_command("t_needs", function(_, w)
+		local c = Core.sessions[tonumber(w[1])].character
+		Core.characters.setMeta(c, "hunger", tonumber(w[2]))
+		Core.characters.setMeta(c, "thirst", tonumber(w[3]))
+		print("needs set")
+	end)
+end
+` }).start();
 await s.line(/XEL .* ready/);
 const ann = await s.join('ann');
 await ann.hello();
@@ -87,6 +96,26 @@ await test('a gun of a counter: taken off, and its price back, once, whichever i
   gun('5595784f'); await sleep(3200);
   await game(-50, 0, 'Fuel'); gun('362c337e'); await sleep(1500); await has(220, 0, 'petrol is not a gun');
   gun('5595784f'); await s.run(`addmoney ${ann.id} cash 80`, /\+\$80 cash/);
+});
+
+await test('the game\'s food and drink fill the needs, ten portions in ten minutes', async () => {
+  const need = async (hunger, thirst, what) => {
+    const near = (is, wanted) => Math.abs(is - wanted) < 2; // they go down by themselves once a minute
+    await until(what, () => near(ann.data.metadata.hunger, hunger) && near(ann.data.metadata.thirst, thirst))
+      .catch(e => { throw new Error(`${e.message}: ${ann.data.metadata.hunger}, ${ann.data.metadata.thirst}`); });
+  };
+  await s.run(`t_needs ${ann.id} 40 40`, /needs set/); await need(40, 40, 'hungry');
+  ann.emit('xel:body:consumed', 'food'); await need(55, 40, 'a portion of food');
+  ann.emit('xel:body:consumed', 'drink'); await need(55, 60, 'a drink');
+  ann.emit('xel:body:consumed', 'alcohol'); await need(55, 65, 'a beer');
+  for (const bad of ['other', 'most', 5, null, { food: 1 }]) ann.emit('xel:body:consumed', bad);
+  await sleep(300); await need(55, 65, 'nothing for what is neither');
+  await s.run(`t_needs ${ann.id} 0 0`, /needs set/);
+  for (let i = 0; i < 30; i++) ann.emit('xel:body:consumed', 'drink'); // three counted before: seven more
+  await sleep(500); await s.run(`t_needs ${ann.id} 0 0`, /needs set/);
+  ann.emit('xel:body:consumed', 'drink');
+  await sleep(300); await need(0, 0, 'no more than ten in ten minutes');
+  await s.run(`t_needs ${ann.id} 100 100`, /needs set/);
 });
 
 await test('nonsense changes nothing', async () => {

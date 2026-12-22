@@ -75,6 +75,12 @@ local Defaults = {
 		hurt = 5,
 		least = 0,
 		remind = 10,
+		game = {
+			food = { hunger = 15 },
+			drink = { thirst = 20 },
+			alcohol = { thirst = 5 },
+			most = 10,
+		},
 	},
 	death = {
 		enabled = true,
