@@ -457,6 +457,7 @@ Locales.fr = {
 	["weapon.gone"] = "Ce n'est plus dans vos poches.",
 	["weapon.blocked"] = "Cette arme n'est pas dans vos poches : elle ne fait rien ici.",
 	["weapon.foreign"] = "Seules les armes de vos poches servent ici : celle-ci a disparu.",
+	["weapon.refunded"] = "Les armes de ce comptoir ne comptent pas ici : vos {amount} sont rendus. Les armureries du serveur en vendent.",
 	["weapon.thrown"] = "Cette arme a quitté vos mains. Ramassez-la pour la remettre dans vos poches.",
 	["weapon.picked"] = "Ramassée : l'arme est dans vos poches.",
 	["weapon.pickup_limit"] = "Vous avez ramassé assez d'armes pour le moment : celle-ci a disparu.",

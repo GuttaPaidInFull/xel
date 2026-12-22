@@ -27,6 +27,35 @@ local function send(source: number)
 	end)
 end
 
+-- A gun bought at a counter of the game's is taken off, as no item backs it (weapons.luau): its price comes back. Only
+-- the last purchase, within a minute, up to MOST_BACK, and once in AGAIN seconds for the same gun: one that stays in the
+-- hand would make every purchase free.
+local BACK, MOST_BACK, AGAIN = 60, 5000, 600
+local bought = {} -- player number -> {citizenid, amount, at}
+local given_back = {} -- citizenid -> {gun = when}
+
+local function give_back(source: number, gun: number)
+	local b, c = bought[source], playing(source)
+	if not b or not c or b.citizenid ~= c.citizenid or now() - b.at > BACK then
+		return
+	end
+	local mine = given_back[c.citizenid] or {}
+	if mine[gun] and now() - mine[gun] < AGAIN then
+		return
+	end
+	given_back[c.citizenid], mine[gun] = mine, now()
+	bought[source] = nil
+	if Core.money.add(c, "cash", b.amount, "the game: gun given back", "game") then
+		Core.tell(source, "weapon.refunded", { amount = XEL.money(b.amount) }, "warning")
+	end
+end
+
+function Core.counterGun(source: number, gun: number)
+	set_timeout(1200, function() -- their game may tell the price a moment after the gun is in the hand
+		give_back(source, gun)
+	end)
+end
+
 local function whole(n: any): number?
 	return type(n) == "number" and n % 1 == 0 and math.abs(n) <= MOST and n or nil
 end
@@ -34,7 +63,7 @@ end
 -- What it was, for the journal: never their game's own words.
 local KINDS = { Fuel = "the game: petrol", ATM = "the game: ATM" }
 
-local function book(c, cash: number, bank: number, what: any)
+local function book(source: number, c, cash: number, bank: number, what: any)
 	local reason = type(what) == "string" and KINDS[what] or "the game: shop"
 	-- All they had, to the dollar: a new body (another model) comes with an empty wallet, and FasterMP tells that as
 	-- spent (seen on build 198, at every arrival). Put back, not booked.
@@ -57,8 +86,8 @@ local function book(c, cash: number, bank: number, what: any)
 	-- What is left was spent. They have the thing already: with less here than it cost, all there is.
 	for account, delta in { cash = cash, bank = bank } do
 		local amount = math.min(-delta, c.money[account])
-		if amount > 0 then
-			Core.money.remove(c, account, amount, reason, "game")
+		if amount > 0 and Core.money.remove(c, account, amount, reason, "game") and account == "cash" and amount <= MOST_BACK and what ~= "Fuel" then
+			bought[source] = { citizenid = c.citizenid, amount = amount, at = now() }
 		end
 	end
 end
@@ -81,7 +110,7 @@ if Config.money.game then
 		end
 		cash, bank = whole(cash), whole(bank)
 		if cash and bank then
-			book(c, cash, bank, what)
+			book(source, c, cash, bank, what)
 		end
 		send(source)
 	end)
@@ -104,6 +133,6 @@ if Config.money.game then
 	end)
 	on("player_left", function(p)
 		local source = type(p) == "table" and p.id or p
-		reports[source], waiting[source] = nil, nil
+		reports[source], waiting[source], bought[source] = nil, nil, nil
 	end)
 end
