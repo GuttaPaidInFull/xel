@@ -44,7 +44,7 @@ Read from FasterMP's `docs/modding/reference.md` and `docs/hosting/server-toml.m
 
 So parts 1, 2, 5 and 6 can be written now; 3 and 4 wait for FasterMP (or take the XEL-shops route for 3).
 
-**Done: part 5.** `xel_banking`'s `gameAtms` (off by default): see [xel_banking](../addons/xel_banking.md#the-games-own-cash-machines).
+**Done: part 5.** `xel_banking`'s `gameAtms` (on by default): see [xel_banking](../addons/xel_banking.md#the-games-own-cash-machines).
 
 **Done: part 6**, and part 2 for robbery cash. `xel_robbery` makes the game's own shop robbery one of XEL's from
 `sixm:robbery` in the robber's game (police, alarm, cooldown), and pays the cash `money_changed` shows there in marked
