@@ -22,7 +22,7 @@ set_car_looks = function(object, looks) paint[object] = looks print("LOOKS " .. 
   },
 }).start();
 let ann, bob, cop, doc;
-const at = { bank: [0, 0, 10], garage: [50, 0, 10], impound: [100, 0, 10], shop: [150, 0, 10], dealer: [200, 0, 10], office: [250, 0, 10], duty: [300, 0, 10], armoury: [350, 0, 10], stand: [400, 0, 10], clothes: [450, 0, 10], spot: [212, 0, 10] };
+const at = { bank: [0, 0, 10], garage: [50, 0, 10], impound: [100, 0, 10], shop: [150, 0, 10], dealer: [200, 0, 10], office: [250, 0, 10], duty: [300, 0, 10], armoury: [350, 0, 10], stand: [400, 0, 10], ink: [450, 60, 10], cuts: [450, 120, 10], clothes: [450, 0, 10], spot: [212, 0, 10] };
 
 const go = async (p, where) => { p.move(at[where]); await sleep(150); };
 const use = async (p, type) => {
@@ -68,7 +68,7 @@ await test('the admin builds the map by walking it', async () => {
     ['spot', 'vehiclespawn north In front'],
     ['office', 'office police Police office', ['job police']], ['duty', 'duty station Front desk', ['job police']],
     ['armoury', 'armoury station Armoury', ['job police']], ['stand', 'flyerstand first Flyers'],
-    ['clothes', 'clothing main Wardrobe'],
+    ['clothes', 'clothing main Wardrobe'], ['ink', 'tattoo main Ink'], ['cuts', 'barber main Cuts'],
   ]) {
     await go(ann, where);
     const from = ann.events.length;
@@ -80,7 +80,7 @@ await test('the admin builds the map by walking it', async () => {
       await ann.told(/= /, f);
     }
   }
-  await until('bob to have the map', () => bob.places?.length === 10);
+  await until('bob to have the map', () => bob.places?.length === 12);
 });
 
 await test('bank: in, out, to someone else, and what happened', async () => {
@@ -539,6 +539,45 @@ await test('a face of one\'s own: chosen once, checked by the server, worn again
   eve.emit('xel_character:done', { ...bought, top: second });
   await sleep(400);
   if (eve.data.metadata.look.top !== first || eve.data.money.cash !== cash - 35) throw new Error('changed after leaving');
+  // A tattoo parlour sells tattoos, a barber hair: whatever else is sent stays as it was. Taking off is free.
+  const women = readFileSync(join(root, 'resources/xel_character/looks.luau'), 'utf8').split('\n\tf = {')[1];
+  const [ink] = women.match(/tattooleft = \{.*?"([0-9a-f]{8})/s).slice(1);
+  const visitTo = async type => { from = eve.events.length; await use(eve, type); const o = (await eve.next('xel_character:open', () => true, 5000, from)).args[0]; await sleep(1100); from = eve.events.length; return o; };
+  const done = async look => { eve.emit('xel_character:done', look); return (await eve.next('xel_character:close', l => l[1], 5000, from)).args[1]; };
+  await go(eve, 'ink');
+  const parlour = await visitTo('tattoo');
+  if (parlour.prices.tattooleft !== 300 || parlour.prices.top || parlour.prices.hair) throw new Error(JSON.stringify(parlour.prices));
+  const inked = await done({ ...bought, tattooleft: ink, top: second, hair: undefined });
+  if (inked.tattooleft !== ink || inked.top !== first || inked.hair !== bought.hair) throw new Error('a tattoo parlour changed more than tattoos');
+  const wealth = () => eve.data.money.cash + eve.data.money.bank;
+  await until('the tattoo is paid', () => eve.data.metadata.look.tattooleft === ink);
+  const left = wealth();
+  await go(eve, 'cuts');
+  const chair = await visitTo('barber');
+  if (chair.prices.hair !== 40 || chair.prices.tattooleft || chair.prices.top) throw new Error(JSON.stringify(chair.prices));
+  const shaved = await done({ ...inked, hair: undefined, tattooleft: undefined, top: second });
+  if (shaved.hair || shaved.tattooleft !== ink || shaved.top !== first) throw new Error('a barber changed more than hair: ' + JSON.stringify(shaved));
+  await visitTo('barber');
+  const again = await done({ ...shaved, hair: kept.hair });
+  if (again.hair !== kept.hair) throw new Error('no hair');
+  await until('the hair is paid, not the shave', () => wealth() === left - 40);
+  // On duty they wear the uniform over their own clothes, off duty their own: what is kept never changes.
+  const own = eve.data.metadata.look, clothes = async () => { const [, look, donor] = (await eve.next('xel_character:wear', () => true, 5000, from)).args; return { ...look, donor }; };
+  from = eve.events.length;
+  await s.run(`setjob ${eve.id} police 0`, /job police/);
+  if (!eve.data.job.onDuty) eve.say('/duty');
+  const uniform = await clothes();
+  if (uniform.uniform1 !== 'be70fc2b' || !uniform.donor || uniform.hair !== own.hair || uniform.top || uniform.shoes) throw new Error(JSON.stringify(uniform));
+  await sleep(1100);
+  from = eve.events.length; eve.ui = {}; eve.emit('xel:jobmenu'); await eve.choose('uniform');
+  if ((await clothes()).top !== own.top) throw new Error('the uniform stays on');
+  await sleep(1100);
+  from = eve.events.length; eve.ui = {}; eve.emit('xel:jobmenu'); await eve.choose('uniform');
+  if ((await clothes()).uniform1 !== 'be70fc2b') throw new Error('no uniform any more');
+  from = eve.events.length;
+  await s.run(`setjob ${eve.id} unemployed`, /unemployed/);
+  const after = await clothes();
+  if (after.top !== own.top || after.uniform1 || after.donor || JSON.stringify(eve.data.metadata.look) !== JSON.stringify(own)) throw new Error('the uniform was kept');
   await go(eve, 'bank');
   // Nobody asked for the screen: nothing more is taken.
   await sleep(1100);
@@ -884,7 +923,7 @@ await test('resources restart alone and find everyone again', async () => {
   await bob.next('xel:client:again', () => true, 5000, mark);
   bob.data = null; bob.places = null; bob.characters = null;
   bob.emit('xel:hello:player', false);
-  await until('bob to go on', () => bob.data && bob.places?.length === 10);
+  await until('bob to go on', () => bob.data && bob.places?.length === 12);
   await go(bob, 'bank');
   await use(bob, 'bank');
   await bob.choose('^Deposit'); await bob.fill({ amount: 1 });

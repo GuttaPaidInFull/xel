@@ -3,7 +3,7 @@
 -- what a player's game sends is read through Pieces.checked and never worn as it came.
 
 local able = {} -- player number -> their game can make faces; nil: not heard yet
-local choosing = {} -- player number -> {citizenid, prices: in a shop, what a new piece of each part costs}
+local choosing = {} -- player number -> {citizenid, prices: in a shop, what a new piece of each part it sells costs, reason: for the bank}
 
 local function texts()
 	return Config.text[XEL.language(Config.locale)] or Config.text.en
@@ -22,22 +22,87 @@ local function ours(player): boolean
 	return same_model(player.model, Pieces.model(sex_of(player)))
 end
 
+-- What they wear at work, or nil: on duty, in a job that has one, and not taken off.
+local uniforms = {} -- job -> sex -> {pieces, donor}
+local function read_uniform(where: string, def)
+	if type(def) ~= "table" or type(def.pieces) ~= "table" or #def.pieces == 0 or #def.pieces > 24 then
+		return print(`{where}: it needs pieces, 24 at most`)
+	end
+	for _, piece in def.pieces do
+		if type(piece) ~= "string" or not (piece:match("^%x%x%x%x%x%x%x%x$") or piece:match("^%x%x%x%x%x%x%x%x:%x%x%x%x%x%x%x%x$")) then
+			return print(`{where}: {tostring(piece)} is not a piece (8 characters, 0 to 9 and a to f)`)
+		end
+	end
+	if def.donor ~= nil and not (type(def.donor) == "string" and #def.donor <= 16 and def.donor:match("^%x+$")) then
+		return print(`{where}: the donor is a model, up to 16 characters, 0 to 9 and a to f`)
+	end
+	return { pieces = def.pieces, donor = def.donor }
+end
+for job, by_sex in type(Config.uniforms) == "table" and Config.uniforms or {} do
+	uniforms[job] = { m = read_uniform(`Config.uniforms.{job}.m`, by_sex.m), f = read_uniform(`Config.uniforms.{job}.f`, by_sex.f) }
+end
+local function uniform_of(player)
+	local of = player.job.onDuty and uniforms[player.job.name]
+	return of and not player:getMeta("plainClothes") and of[sex_of(player)] or nil
+end
+
+local wearing = {} -- player number -> the uniform they were last given
+-- `look`: as it is kept. In uniform when there is one to wear, and who has to be near for it.
+local function dressed(player, look): (any, string?)
+	local uniform = uniform_of(player)
+	wearing[player.source] = uniform
+	if not uniform then
+		return look
+	end
+	return Pieces.uniform(look, uniform.pieces), uniform.donor
+end
+
 local function wear(player)
 	local look = player:getMeta("look")
 	if player.source and look and ours(player) then
 		local sex = sex_of(player)
-		net.emit(player.source, "xel_character:wear", sex, Pieces.checked(sex, look, Config.drop))
+		net.emit(player.source, "xel_character:wear", sex, dressed(player, Pieces.checked(sex, look, Config.drop)))
 	end
 end
 
--- The screen, for a player who is in the city. `prices`: only their clothes, to buy. True, or false and why.
+-- On or off duty, or another job: only when that changes what they wear. Their game listens to nothing while the screen is open.
+local function change(player)
+	if player.source and not choosing[player.source] and uniform_of(player) ~= wearing[player.source] then
+		wear(player)
+	end
+end
+XEL.on("jobChanged", function(player)
+	change(player)
+end)
+
+local at_work = {}
+for job in uniforms do
+	table.insert(at_work, job)
+end
+if #at_work > 0 then
+	XEL.registerAction("uniform", {
+		label = function() return say("uniform") end,
+		jobs = at_work,
+	}, function(player)
+		if not player:getMeta("look") or not ours(player) then
+			return player:notify(say("notOurs"), "info")
+		end
+		local plain = not player:getMeta("plainClothes")
+		if player:setMeta("plainClothes", plain or nil) then
+			change(player)
+			player:notify(say(plain and "uniformOff" or "uniformOn"), "success")
+		end
+	end)
+end
+
 -- The screen goes, and whoever stands at the place they are in may be seen again.
 local function shut(source: number, ...)
 	net.emit(source, "xel:client:alone", false)
 	net.emit(source, "xel_character:close", ...)
 end
 
-local function open(player, fresh: boolean, prices): (boolean, string?)
+-- The screen, for a player who is in the city. `prices`: only the parts it names, to buy. True, or false and why.
+local function open(player, fresh: boolean, prices, reason: string?): (boolean, string?)
 	local source = player.source
 	if not source or able[source] ~= true then
 		return false, "old"
@@ -49,7 +114,7 @@ local function open(player, fresh: boolean, prices): (boolean, string?)
 			return false, why
 		end
 	end
-	choosing[source] = { citizenid = player.citizenid, prices = prices }
+	choosing[source] = { citizenid = player.citizenid, prices = prices, reason = reason or say("bought") }
 	local words = table.clone(Config.text.en)
 	for key, text in texts() do
 		words[key] = text
@@ -77,19 +142,19 @@ local function keep(source, look)
 	local kept = Pieces.checked(sex, look, Config.drop)
 	local total, account = 0, nil
 	if c.prices then
-		-- A shop changes clothes, whatever else was sent.
+		-- A shop changes what it sells, whatever else was sent.
 		local before = Pieces.checked(sex, player:getMeta("look"), Config.drop)
 		local bought = table.clone(before)
-		for _, part in Pieces.garments do
+		for part, price in c.prices do
 			bought[part] = kept[part]
 			if kept[part] and kept[part] ~= before[part] then
-				total += c.prices[part] or 0
+				total += price
 			end
 		end
 		kept = bought
 		if total > 0 then
 			for _, name in { "cash", "bank" } do
-				if not account and player:removeMoney(name, total, say("bought")) then
+				if not account and player:removeMoney(name, total, c.reason) then
 					account = name
 				end
 			end
@@ -102,12 +167,12 @@ local function keep(source, look)
 	if not ok then
 		print(`look of {player.citizenid} not saved: {why}`)
 		if account then
-			player:addMoney(account, total, say("bought"))
+			player:addMoney(account, total, c.reason)
 		end
 		return net.emit(source, "xel_character:note", say("failed"))
 	end
 	choosing[source] = nil
-	shut(source, sex, kept)
+	shut(source, sex, dressed(player, kept))
 	player:notify(say("saved"), "success")
 end
 net.on("xel_character:done", function(source, look)
@@ -120,6 +185,7 @@ net.on("xel_character:leave", function(source)
 	if c and player and player:getMeta("look") then
 		choosing[source] = nil
 		shut(source)
+		change(player)
 	end
 end)
 
@@ -151,8 +217,46 @@ provide("shop", function(source, prices)
 	if not player or not player:getMeta("look") or not ours(player) then
 		return nil
 	end
-	return (open(player, false, type(prices) == "table" and prices or {}))
+	local sold = {}
+	for _, part in Pieces.garments do
+		local price = type(prices) == "table" and tonumber(prices[part])
+		if price and price >= 0 then
+			sold[part] = price
+		end
+	end
+	return (open(player, false, sold))
 end)
+
+-- A barber and a tattoo parlour: the same screen, with what they change.
+for kind, icon in { barber = "blip_store_barber", tattoo = "blip_store_tattoo" } do
+	local prices = {}
+	for part, price in type(Config.shops) == "table" and Config.shops[kind] or {} do
+		if Pieces.part(part) and type(price) == "number" and price >= 0 then
+			prices[part] = price
+		else
+			print(`Config.shops.{kind}.{part}: not a part of the screen, or not a price`)
+		end
+	end
+	if next(prices) then
+		XEL.registerPlaceType(kind, {
+			label = function() return say(kind) end,
+			prompt = function() return say(kind .. "Prompt") end,
+			icon = icon,
+			ped = "a_f_x_kl_genshopkeeper_00", -- who stands there, where FasterMP can show them
+			radius = 2,
+			group = "shops",
+		}, function(player)
+			if able[player.source] ~= true then
+				return player:notify(say("old"), "warning")
+			elseif not player:getMeta("look") or not ours(player) then
+				return player:notify(say("notOurs"), "info")
+			end
+			if not open(player, false, prices, say(kind .. "Bought")) then
+				player:notify(say("failed"), "error")
+			end
+		end)
+	end
+end
 
 local function begin(player)
 	if not player.source or able[player.source] == nil then
@@ -190,11 +294,11 @@ net.on("xel_character:hello", function(source, can)
 	end
 end)
 XEL.on("playerUnloaded", function(_, _, source)
-	choosing[source] = nil
+	choosing[source], wearing[source] = nil, nil
 	shut(source)
 end)
 on("player_left", function(p)
-	able[p.id], choosing[p.id] = nil, nil
+	able[p.id], choosing[p.id], wearing[p.id] = nil, nil, nil
 end)
 
 XEL.registerCommand("face", {
