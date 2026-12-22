@@ -986,12 +986,22 @@ local function within(source: number, looking): boolean
 		local them = owner.source and player(owner.source)
 		return them ~= nil and them.pos ~= nil and them.zone == me.zone and XEL.distance(me.pos, them.pos) <= REACH
 	end
+	if looking.object then
+		-- In a vehicle: it goes where that goes, and with it. Whoever sits in it is there, however fast it goes.
+		if type(me.car) == "table" and me.car.object == looking.object then
+			return true
+		end
+		local it = object(looking.object)
+		return it ~= nil and it.pos ~= nil and (it.zone == nil or it.zone == me.zone)
+			and XEL.distance(me.pos, it.pos) <= REACH
+	end
 	return me.zone == looking.zone and XEL.distance(me.pos, looking.at) <= (looking.reach or REACH)
 end
 
 local opened = 0
 -- `far`: for the staff, who may look from anywhere. They still have to go there to move something.
--- `spot`: {at, zone, reach, still?}, where it is, when that isn't where they stand; or {carried}, the number of their bag.
+-- `spot`: {at, zone, reach, still?}, where it is, when that isn't where they stand; {object}, the shared car or prop it is in;
+-- or {carried}, the number of their bag.
 function Inventory.open(source: number, other, far: boolean?, spot)
 	local s = Core.sessions[source]
 	if not s or not s.character then
@@ -1007,7 +1017,7 @@ function Inventory.open(source: number, other, far: boolean?, spot)
 		looking.at, looking.zone = me.pos, me.zone
 		if spot then
 			looking.at, looking.zone, looking.reach = spot.at or me.pos, spot.zone or me.zone, spot.reach
-			looking.still, looking.carried = spot.still, spot.carried
+			looking.still, looking.carried, looking.object = spot.still, spot.carried, spot.object
 		end
 		if not far and not within(source, looking) then
 			return nil, "too_far"
