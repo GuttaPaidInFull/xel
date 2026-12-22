@@ -76,7 +76,7 @@ end
 -- Who should be standing there.
 local function wanted(e)
 	local look = e.before and e.first or e.look
-	return e.light and Pieces.light(e.sex, look) or table.clone(look)
+	return e.light and Pieces.light(e.sex, look) or e.bare and Pieces.bare(look) or table.clone(look)
 end
 
 -- They follow the choices, one at a time and always towards the last one.
@@ -127,15 +127,44 @@ local function stand_down()
 	ped.hide(false)
 end
 
+local function here()
+	local self = me()
+	local p = self and player(self.id)
+	return p and p.pos, p and p.heading
+end
+
+-- The game only knows the pieces of people who are there. Asked for one before, it says no and goes on saying so: this waits.
+local function bring(model: string)
+	local at = here()
+	if not at then
+		return
+	end
+	for _ = 1, 20 do
+		if peds.place({ { x = at.x, y = at.y, z = at.z - 15, model = model } }) then
+			break
+		end
+		XEL.wait(100)
+	end
+	local since = now()
+	repeat
+		XEL.wait(50)
+		local state = peds.states()[1]
+	until state == "here" or state == "failed" or now() - since > 8
+end
+
 -- Out of the screen: who they are, made whole.
-local function become(sex: string, look)
-	dressed = { sex = sex, look = look }
+-- `donor`: the model of whoever has some of the pieces, or nil.
+local function become(sex: string, look, donor: string?)
+	dressed = { sex = sex, look = look, donor = donor }
 	local mine = dressed
 	local function still()
 		return dressed == mine and not editing
 	end
 	XEL.thread(function()
 		for _ = 1, 3 do
+			if donor then
+				bring(donor)
+			end
 			if not still() or make(sex, look, still) then
 				break
 			end
@@ -152,12 +181,6 @@ end
 ---------------------------------------------------------------------------
 -- The camera: it stays, and they turn
 ---------------------------------------------------------------------------
-
-local function here()
-	local self = me()
-	local p = self and player(self.id)
-	return p and p.pos, p and p.heading
-end
 
 local function look_at_them()
 	local e = editing
@@ -200,14 +223,14 @@ local function catalogue(sex: string, words, prices)
 	local tabs, names, sheets = {}, {}, type(Sheets) == "table" and Sheets[sex] or {}
 	for _, tab in Pieces.tabs do
 		local parts = {}
-		for _, part in (not tab.only or tab.only == sex) and (not prices or tab.id == "outfit" or tab.id == "extras") and tab.parts or {} do
-			if part == "face" or Looks[sex].parts[part] then
+		for _, part in (not tab.only or tab.only == sex) and tab.parts or {} do
+			if (not prices or prices[part]) and (part == "face" or Looks[sex].parts[part]) then
 				table.insert(names, part)
-				table.insert(parts, { id = part, label = words[part], kind = Pieces.kind[part] or "tiles", none = Pieces.optional(part), focus = Pieces.low[part] and "body" or nil, side = Pieces.side[part], price = prices and (prices[part] or 0) or nil, sheet = sheets[part] })
+				table.insert(parts, { id = part, label = words[part], kind = Pieces.kind[part] or "tiles", none = Pieces.optional(part), focus = Pieces.low[part] and "body" or nil, side = Pieces.side[part], price = prices and prices[part] or nil, sheet = sheets[part] })
 			end
 		end
 		if #parts > 0 then
-			table.insert(tabs, { id = tab.id, label = words[tab.id], icon = tab.icon, focus = tab.focus, light = tab.light, short = tab.short, parts = parts })
+			table.insert(tabs, { id = tab.id, label = words[tab.id], icon = tab.icon, focus = tab.focus, light = tab.light, bare = tab.bare, short = tab.short, parts = parts })
 		end
 	end
 	return tabs, names
@@ -263,22 +286,23 @@ net.on("xel_character:note", function(text)
 	end
 end)
 
-net.on("xel_character:close", function(sex, look)
+net.on("xel_character:close", function(sex, look, donor)
 	close(sex ~= nil and look ~= nil)
 	if sex and look then
-		become(sex, look)
+		become(sex, look, donor)
 	elseif not sex then
 		dressed = nil
 	end
 end)
 
-net.on("xel_character:wear", function(sex, look)
+net.on("xel_character:wear", function(sex, look, donor)
 	if can and not editing and Looks[sex] then
-		if whole then
-			whole, dressed = false, { sex = sex, look = look }
+		if whole and not look.uniform1 then -- the core made them in their own clothes
+			whole, dressed = false, { sex = sex, look = look, donor = donor }
 			return
 		end
-		become(sex, look)
+		whole = false
+		become(sex, look, donor)
 	end
 end)
 
@@ -329,7 +353,7 @@ if can then
 	end)
 	hear("focus", function(e, data)
 		e.view, e.zoom = VIEWS[data.on] and data.on or "face", 1
-		e.light = data.light == true
+		e.light, e.bare = data.light == true, data.bare == true
 		turn_to(e, tonumber(data.side) or 0)
 		look_at_them()
 		follow()

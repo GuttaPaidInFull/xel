@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `xel_landmarks`: the shops, petrol stations and banks on the map stand where the game itself has them, and all of them do: 57
+  petrol stations instead of 15, 72 stores instead of 27, 24 gun shops instead of 6. Four more kinds wait in the menu: liquor stores,
+  jewellers, restaurants and bars. A server that changed its configuration keeps its own.
 - `xel_shops`: a showroom. Who picks a vehicle at a dealership sees it before they pay, alone, with a camera that goes round
   it, and can go on to the next one. It needs a place: stand where the vehicle should be shown and type
   `/place add showroom dealer`. New settings: `dealership.showroom`, `showroomReach`, `showroomTime`.
@@ -14,6 +17,19 @@
 - Fishers and couriers have no duty to go on any more (`duty = false` in `xel_core/config/jobs.luau`): they are always at work, with
   no duty point and no `/duty`. Their work pays them; the salary of a deckhand and of a courier is now 50, that of someone without
   a job, so that waiting pays nothing more. The job center no longer tells them to type `/duty`.
+- `xel_shops`: dealerships sell 187 vehicles instead of 48: every car, motorcycle, bicycle and van the core knows by name, with
+  supercars as a category of their own (`super`). Boats, aircraft, buses, trucks and the vehicles of police and rescue stay
+  out. A server that changed its `vehicles.luau` keeps its own list.
+- `xel_clothing`: about 7,400 pieces in the shop instead of 4,000, and socks and gloves have a place and a price of their own
+  (`prices.socks`, `prices.gloves`). A configuration without them keeps working: socks cost what `face` does, gloves what
+  `wrist` does.
+
+- `xel_character`: the police and the ambulance wear a uniform on duty, and have their own clothes back after. A line in the job
+  menu takes it off or puts it on. `uniforms` in its configuration has one for each job.
+- `xel_character`: barbers and tattoo parlours, with `/place add barber <name>` and `/place add tattoo <name>`. They open the
+  character screen with only what they change, and one pays for what is new (`shops` in its configuration). While hair, a beard or
+  make-up is chosen, the hat, mask and glasses are off.
+- `xel_character`: 3,300 more clothes to choose from, and socks. Those that have no picture yet show an icon.
 
 ## 1.1.1 - 2026-12-22
 

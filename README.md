@@ -32,7 +32,7 @@ Characters, money, jobs, items and vehicles for your server,<br>and one object, 
 | **Vehicles** | Papers, garages, an impound, dealerships |
 | **Police and ambulance** | Handcuffs, searches, fines, licences, rescues, calls for help |
 | **A map you build by walking** | Banks, shops and garages go where you stand, with `/place`. No coordinates to look for |
-| **Clothes** | A shop with about 4,000 pieces, tried on at once and paid at the end |
+| **Clothes** | A shop with about 7,400 pieces, tried on at once and paid at the end |
 | **Chat** | Speech by distance under the character's name, `/me`, `/do`, `/ooc`, whispers |
 | **Menus and forms** | Asked from the server: most scripts need no HTML and no client side |
 | **Safe money** | A payment is whole or doesn't happen, even if the server is killed in the middle |

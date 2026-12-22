@@ -12,6 +12,30 @@ Config = {
 	-- here the next time it plays, once. false: only who chooses it.
 	everyone = false,
 
+	-- What a barber and a tattoo parlour change, and what each new piece costs (0: free). A part left out isn't offered there.
+	-- Taking off is free. Open one with /place add barber <name>, or /place add tattoo <name>.
+	shops = {
+		barber = { hair = 40, haircolor = 30, brows = 10, browscolor = 10, beard = 20, beardcolor = 15, lips = 15, liner = 15, shadow = 15, blush = 15,
+			nails = 25, toenails = 25 },
+		tattoo = { tattooneck = 250, tattooleft = 300, tattooright = 300, tattoohandl = 150, tattoohandr = 150, tattoochest = 400, tattooback = 500,
+			tattoolegl = 300, tattoolegr = 300 },
+	},
+
+	-- What people wear on duty, by job (xel_core/config/jobs.luau), man and woman. `pieces` ("hash", or "hash:state") take the
+	-- place of all their clothes but glasses, masks and jewellery; off duty they have their own back. Pieces that only one of
+	-- the game's own people has need that person's model as `donor`: it is brought near for a moment, out of sight.
+	-- {}: no uniforms.
+	uniforms = {
+		police = {
+			m = { donor = "96146f1ca3588219", pieces = { "2ee324b7", "03b49e0f", "4efa7dce", "1f3f0430", "fd84964d", "831304ac" } },
+			f = { donor = "9b6f23983acbef8a", pieces = { "be70fc2b", "c779d0e5", "6efb7834", "9c016b72", "2aba46fd" } },
+		},
+		ambulance = {
+			m = { donor = "7462bbdceb2b8c3b", pieces = { "f70c339b", "32360ec2", "48af64c0", "a90d8b9a", "95a1ee51", "3e56f366:1e2f0834", "b330ca99" } },
+			f = { donor = "8eb4dcf5d5e5a2d4", pieces = { "44e14540", "3cd13d07", "ddb7d8eb", "3ca91bba", "c6c39e46", "af1eea53", "531a7496", "ec97e4b8" } },
+		},
+	},
+
 	drop = {}, -- pieces nobody may choose, by their hash: { ["c83bab95"] = true }
 }
 
@@ -22,8 +46,12 @@ Config.text = {
 		face = "Face", skin = "Skin", hair = "Hair", haircolor = "Hair colour", brows = "Eyebrows", browscolor = "Eyebrow colour", beard = "Beard", beardcolor = "Beard colour",
 		makeup = "Make-up", lips = "Lips", liner = "Eyeliner", shadow = "Eyeshadow", blush = "Blush", body = "Body", weight = "Weight", muscle = "Muscle", shoulders = "Shoulders", chest = "Chest", lift = "Chest height", belly = "Belly", arms = "Arms", forearms = "Forearms", hips = "Hips", butt = "Bottom", thighs = "Thighs", calves = "Calves",
 		tattoos = "Tattoos", tattooneck = "Neck", tattooleft = "Left arm", tattooright = "Right arm", tattoohandl = "Left hand", tattoohandr = "Right hand", tattoochest = "Chest", tattooback = "Back", tattoolegl = "Left leg", tattoolegr = "Right leg",
-		outfit = "Outfit", top = "Top", jacket = "Jacket", dress = "One-piece", legs = "Trousers", shoes = "Shoes", gloves = "Gloves",
+		outfit = "Outfit", top = "Top", jacket = "Jacket", dress = "One-piece", legs = "Trousers", socks = "Socks", shoes = "Shoes", gloves = "Gloves",
 		extras = "Extras", hat = "Hat", glasses = "Glasses", mask = "Mask", neck = "Necklace", piercing = "Piercing", watch = "Watch", bracelet = "Bracelet", ring = "Ring", nails = "Nails", toenails = "Toenails",
+		barber = "Barber", barberPrompt = "Have your hair done", barberBought = "Barber",
+		tattoo = "Tattoo parlour", tattooPrompt = "Get a tattoo", tattooBought = "Tattoos",
+		uniform = "Put the uniform on or take it off", uniformOn = "In uniform.", uniformOff = "In your own clothes.",
+		notOurs = "They can only do this for someone with a face of their own. Choose Change look in the list of characters.",
 		page = {},
 	},
 	fr = {
@@ -32,8 +60,12 @@ Config.text = {
 		face = "Visage", skin = "Peau", hair = "Cheveux", haircolor = "Couleur des cheveux", brows = "Sourcils", browscolor = "Couleur des sourcils", beard = "Barbe", beardcolor = "Couleur de la barbe",
 		makeup = "Maquillage", lips = "Lèvres", liner = "Eye-liner", shadow = "Fard à paupières", blush = "Blush", body = "Corps", weight = "Poids", muscle = "Muscles", shoulders = "Épaules", chest = "Poitrine", lift = "Hauteur de poitrine", belly = "Ventre", arms = "Bras", forearms = "Avant-bras", hips = "Hanches", butt = "Fessier", thighs = "Cuisses", calves = "Mollets",
 		tattoos = "Tatouages", tattooneck = "Cou", tattooleft = "Bras gauche", tattooright = "Bras droit", tattoohandl = "Main gauche", tattoohandr = "Main droite", tattoochest = "Torse", tattooback = "Dos", tattoolegl = "Jambe gauche", tattoolegr = "Jambe droite",
-		outfit = "Tenue", top = "Haut", jacket = "Veste", dress = "Une pièce", legs = "Bas", shoes = "Chaussures", gloves = "Gants",
+		outfit = "Tenue", top = "Haut", jacket = "Veste", dress = "Une pièce", legs = "Bas", socks = "Chaussettes", shoes = "Chaussures", gloves = "Gants",
 		extras = "Accessoires", hat = "Chapeau", glasses = "Lunettes", mask = "Masque", neck = "Collier", piercing = "Piercing", watch = "Montre", bracelet = "Bracelet", ring = "Bague", nails = "Ongles", toenails = "Ongles des pieds",
+		barber = "Coiffeur", barberPrompt = "Se faire coiffer", barberBought = "Coiffeur",
+		tattoo = "Salon de tatouage", tattooPrompt = "Se faire tatouer", tattooBought = "Tatouages",
+		uniform = "Mettre ou enlever l'uniforme", uniformOn = "En uniforme.", uniformOff = "Dans tes propres habits.",
+		notOurs = "Il faut un visage à toi pour ça. Choisis Changer d'apparence dans la liste des personnages.",
 		page = {
 			all = "Tous", none = "Aucun", undo = "Annuler", random = "Au hasard", before = "Avant", turn = "Tourner", zoom = "Zoomer", drag = "Glisser", wheel = "Molette",
 			shaping = "Le visage prend forme", coloring = "La couleur prend", step = "{n} sur {max}", variant = "Coloris", natural = "Naturel", less = "Moins", more = "Plus", tag_young = "Jeune", tag_adult = "Adulte", tag_old = "Âgé",

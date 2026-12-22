@@ -86,4 +86,43 @@ test("a jacket that takes the place of a one-piece is worn without it, and the l
 	assert(other.jacket and other.dress, "another jacket goes with it")
 end)
 
+test("a picture is only asked for where the sheet has one", function()
+	for _, sex in { "m", "f" } do
+		for part, sheet in Sheets[sex] do
+			local choices = part == "face" and #Looks[sex].faces or Looks[sex].parts[part] and #Looks[sex].parts[part]
+			assert(choices, part .. " has pictures and no choice")
+			local pictures = sheet.count or choices
+			assert(pictures <= sheet.cols * sheet.rows, `{sex} {part}: {pictures} pictures on a sheet of {sheet.cols * sheet.rows}`)
+			assert(pictures <= choices, `{sex} {part}: more pictures than choices`)
+		end
+	end
+end)
+
+test("socks are clothes: bought in the shop, taken off for the light clothes", function()
+	assert(table.find(Pieces.garments, "socks"), "not sold")
+	for _, sex in { "m", "f" } do
+		local hash = Pieces.hash(Looks[sex].parts.socks[1])
+		assert(Pieces.checked(sex, { socks = hash }).socks == hash, "not kept")
+		assert(Pieces.light(sex, { socks = hash }).socks == nil, "still worn")
+	end
+end)
+
+test("a uniform takes the place of their clothes, and only of these", function()
+	local look = Pieces.first("m")
+	look.watch = Pieces.hash(Looks.m.parts.watch[1])
+	local top = look.top
+	local at_work = Pieces.uniform(look, { "24323a74", "03b49e0f:1e2f0834" })
+	assert(at_work.top == nil and at_work.shoes == nil and at_work.watch == look.watch and at_work.face == look.face, "not the uniform")
+	assert(look.top == top, "their own clothes changed")
+	local list = Pieces.list("m", at_work)
+	assert(table.find(list, "03b49e0f:1e2f0834") and table.find(list, "24323a74") and not table.find(list, top), "not worn")
+end)
+
+test("nothing over the hair while it is chosen, and nothing lost", function()
+	local look = Pieces.first("m")
+	look.hat, look.glasses = Pieces.hash(Looks.m.parts.hat[1]), Pieces.hash(Looks.m.parts.glasses[1])
+	local bare = Pieces.bare(look)
+	assert(bare.hat == nil and bare.glasses == nil and bare.top == look.top and look.hat, "not bare")
+end)
+
 HOST.print(`\n{passed} passed, {failed} failed`)
