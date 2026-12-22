@@ -22,11 +22,11 @@ const states = async p => (await s.run(`t_states ${p.id}`, /t_states: (.*)/))[1]
 const money = p => [p.data.money.cash, p.data.money.bank];
 const menu = (p, title) => until(`${p.name} to see ${title}`, () => p.ui.kind === 'menu' && new RegExp(title).test(p.ui.def.title) && p.ui);
 // The dealership's catalogue, to the Emperor ($6,500, the first of the sedans).
-const emperor = async p => {
+const emperor = async (p, at) => {
   // A sale done, the catalogue is in front of them again: closed first.
   await sleep(300);
   if (p.ui.kind === 'menu') await p.shut();
-  await usePlace(p, 'dealership');
+  await usePlace(p, 'dealership', at);
   await p.choose('sedans'); await p.choose('^Emperor');
 };
 // The dealer sells the Emperor to the nearest person; what that person then has in front of them.
@@ -248,6 +248,30 @@ await test('two spots by command: the second when the first is taken, the garage
   same(await out(bea), before + 1, 'bea, on the second spot');
   await buy(eve);
   same(await states(eve), 'stored', 'eve, both spots taken');
+});
+
+await test('no spot of its own: one of a garage close by, and why when it goes to the garage', async () => {
+  await s.run('t_place garage pier 300 0', /t_place: true/);
+  await s.run('t_place dealership quay 320 0 pier', /t_place: true/);
+  const fay = await play(s, 'fay', [320, 2, 10]), gus = await play(s, 'gus', [320, 3, 10]);
+  for (const p of [fay, gus]) await s.run(`setmoney ${p.id} bank 100000`);
+  const buy = async p => { await sleep(900); p.ui = {}; const from = p.events.length; await emperor(p, [320, 0]); await p.choose('Pay by bank'); await p.told(/The Emperor is yours/, from); return from; };
+  // A garage with no spot: the log names the dealership.
+  const mark = s.lines.length;
+  await buy(fay);
+  same(await states(fay), 'stored', 'fay, no spot anywhere');
+  await s.line(/dealership "quay": what is bought there goes to the garage/, 3000, mark);
+  await s.run('t_place vehiclespawn pier 340 0', /t_place: true/);
+  await s.run('t_place vehiclespawn pier-2 350 0', /t_place: true/);
+  await buy(fay);
+  same(await states(fay), 'out,stored', 'fay, on the spot of the garage');
+  await buy(gus);
+  same(await states(gus), 'out', 'gus, on its second spot');
+  const hal = await play(s, 'hal', [320, 1, 10]);
+  await s.run(`setmoney ${hal.id} bank 100000`);
+  const from = await buy(hal);
+  same(await states(hal), 'stored', 'hal, both taken');
+  await hal.told(/Every parking spot here is taken/, from);
 });
 
 await test('no script error', async () => {
