@@ -32,8 +32,8 @@ What each part needs from FasterMP:
 | Part | FasterMP |
 |---|---|
 | The robbery is one of XEL's: police, alarm, map mark, cooldown | p11.202 (build 197) and after: the robber's game hears `sixm:robbery` |
-| The cash taken becomes marked bills | After p11.202: `money_changed` ([traidy2222/FasterMP#1179](https://github.com/traidy2222/FasterMP/pull/1179), merged, not in a release yet) |
-| The game's cash is taken back | After p11.202: `wallet.add` ([traidy2222/FasterMP#1064](https://github.com/traidy2222/FasterMP/pull/1064), merged, not in a release yet) |
+| The cash taken becomes marked bills | Build 198 and after: `money_changed`, and `shop_robbery` on the server |
+| The game's cash is taken back | Build 198 and after: `wallet.add` |
 
 On p11.202 a robbery of the game's is told to the police and starts XEL's cooldown, but pays nothing: the game's
 cash stays the game's, hidden.
@@ -58,6 +58,9 @@ cash stays the game's, hidden.
 4. **Leaving the shop's zone** (`zone` of the kind) ends the robbery for them. With nobody left it ends; the cooldown
    goes on, through restarts.
 
+Where the game's cash is the character's ([`money.game`](../xel_core/configuration/main.md#money)), step 3 is left out: the core puts
+back what the game gives, and only what the server itself hears (`shop_robbery`) is paid.
+
 **`native.money` is off by default, and step 3 does nothing until you turn it on.** A player's game can lie about the
 cash, and about the robbery: the server knows where the player stands, not whether they rob anyone there. With
 `native.anywhere`, a changed game could be paid for robberies in an empty field: one an hour (`native.elsewhere`), and more beside the city's shops. What holds it back
@@ -66,8 +69,7 @@ when you turn `native.money` on: police on duty, a gun of theirs in hand, `nativ
 false` it also takes a `robbery` place or a shop of `xel_shops` nearby, with its cooldown. At most `native.reports`
 claims in 10 seconds are heard from one player.
 
-**A FasterMP server with `shop_robbery`** ([traidy2222/FasterMP#1184](https://github.com/traidy2222/FasterMP/pull/1184),
-merged, not in p11.202) tells scripts of these robberies itself. `xel_robbery` listens; there is nothing to add. The
+**A FasterMP server with `shop_robbery`** (build 198 and after) tells scripts of these robberies itself. `xel_robbery` listens; there is nothing to add. The
 start is step 1, with every check and the police dispatch, whatever `native.money` says. What is taken is step 3, and
 is paid only with `native.money` on. The server checks that the player is near and tells each thing once, but that a
 shop is there is still the game's word, so the limits above hold here too.
@@ -83,7 +85,7 @@ crew...), the game's robbery goes on. The robber is told once, at the start, why
 not enough police on duty (0 of 1 needed). Nothing you take here will be worth anything." It stays refused while that
 robbery of the game's lasts (its site heard again within 30 seconds), even if police come on duty meanwhile. The police
 aren't told. The cash the game gives there is never paid in bills or dirty money, and the robber's game takes it back
-(`wallet.add`, after p11.202). On p11.202 the game's cash isn't taken back: it stays the game's, hidden by `hide_cash`,
+(`wallet.add`, build 198 and after). On p11.202 the game's cash isn't taken back: it stays the game's, hidden by `hide_cash`,
 and XEL pays nothing for it either way.
 
 ## Marked bills

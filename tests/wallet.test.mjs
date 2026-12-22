@@ -1,0 +1,99 @@
+/* XEL framework (https://github.com/xel-framework/xel). Copyright (c) the XEL authors. LGPL-3.0-or-later: see LICENSE. */
+// The game's own money kept at the character's: what a player's game may and may not do to it. The test player says
+// what FasterMP's `wallet` resource would. `node tests/wallet.test.mjs [part of a name]`
+import { Server, test, finish, until, sleep } from './harness.mjs';
+
+const s = await new Server({ ours: ['xel_core'], config: 'Config.money.game = true\nConfig.start.money = { cash = 500, bank = 2500, dirty = 40 }' }).start();
+await s.line(/XEL .* ready/);
+const ann = await s.join('ann');
+await ann.hello();
+const balances = (from = 0) => ann.events.slice(from).filter(e => e.name === 'wallet:accounts').map(e => e.args[0]);
+const has = async (cash, bank, what) => {
+  await until(what, () => ann.data.money.cash === cash && ann.data.money.bank === bank).catch(e => { throw new Error(`${e.message}: ${JSON.stringify(ann.data.money)}`); });
+  if (ann.data.money.dirty !== 40) throw new Error(`marked money: ${ann.data.money.dirty}`);
+};
+// Says what the game did, and waits for the balances that come back.
+async function game(cash, bank, what = 'Game') {
+  const from = ann.events.length;
+  ann.emit('wallet:game', cash, bank, what);
+  await until('the balances', () => balances(from).length > 0);
+  await sleep(120);
+  return balances(from).at(-1);
+}
+
+await test('nothing before a character is played, whatever their game says', async () => {
+  ann.emit('wallet:hello'); ann.emit('wallet:game', -100, 0, 'Game');
+  await sleep(400);
+  if (balances().length) throw new Error('balances sent to nobody');
+});
+
+await test('the balances come with the character, and after each payment', async () => {
+  await ann.create('Ann', 'Dale');
+  await until('the first balances', () => balances().length > 0);
+  const first = balances().at(-1);
+  if (first.cash !== 500 || first.bank !== 2500 || 'dirty' in first) throw new Error(JSON.stringify(first));
+  const from = ann.events.length;
+  await s.run(`addmoney ${ann.id} cash 100`, /\+\$100 cash/);
+  await until('the new balance', () => balances(from).at(-1)?.cash === 600);
+  await s.run(`addmoney ${ann.id} dirty 5`, /dirty/);
+  await s.run(`removemoney ${ann.id} dirty 5`, /dirty/);
+});
+
+await test('a purchase, a pump and an ATM are booked', async () => {
+  await game(-50, 0); await has(550, 2500, 'the purchase');
+  await game(-20, -30, 'Fuel'); await has(530, 2470, 'the pump');
+  await game(200, -200, 'ATM'); await has(730, 2270, 'the withdrawal');
+  await game(-230, 230, 'ATM'); await has(500, 2500, 'the deposit');
+});
+
+await test('a deposit and a purchase in one report; a withdrawal with something earned', async () => {
+  await game(-150, 100); await has(350, 2600, 'both');
+  const back = await game(400, -100); await has(450, 2500, 'the withdrawal alone');
+  if (back.cash !== 450 || back.bank !== 2500) throw new Error(JSON.stringify(back));
+});
+
+await test('what the game gives is never added, and is put back', async () => {
+  for (const [cash, bank] of [[1000, 0], [0, 1000], [5, 5], [1e9, 1e9]]) {
+    const back = await game(cash, bank);
+    if (back.cash !== 450 || back.bank !== 2500) throw new Error(JSON.stringify(back));
+  }
+  await has(450, 2500, 'the same money');
+});
+
+await test('more than they have: down to nothing, never below, and no money made by moving it', async () => {
+  await game(-5000, 5000, 'ATM'); await has(0, 2950, 'the deposit of what there was');
+  await game(9999, -9999, 'ATM'); await has(2950, 0, 'the withdrawal of what there was');
+  await game(-99999, -5); await has(0, 0, 'all spent');
+  await s.run(`addmoney ${ann.id} cash 300`, /\+\$300 cash/);
+});
+
+await test('a new body comes with an empty wallet: the money is put back, not spent', async () => {
+  const back = await game(-300, 0);
+  if (back.cash !== 300) throw new Error(JSON.stringify(back));
+  await has(300, 0, 'the same money');
+});
+
+await test('nonsense changes nothing', async () => {
+  await sleep(10100); // the count of reports starts again
+  for (const [cash, bank] of [[-1.5, 0], ['-5', 0], [null, -5], [{}, []], [-2e9, 0], [0, 0]]) await game(cash, bank, { a: 1 });
+  await has(300, 0, 'the same money');
+});
+
+await test('a flood is dropped, not booked', async () => {
+  await sleep(10100);
+  for (let i = 0; i < 60; i++) ann.emit('wallet:game', -1, 0, 'Game');
+  await sleep(1000);
+  await has(270, 0, 'thirty of the sixty');
+});
+
+await test('the journal says what it was, in our words', async () => {
+  const { all, close } = await s.disk();
+  const reasons = new Set(all(`SELECT DISTINCT reason FROM xel_transactions WHERE source = 'game'`).map(r => r.reason));
+  close();
+  if ([...reasons].sort().join() !== 'the game: ATM,the game: petrol,the game: shop') throw new Error([...reasons].join());
+});
+
+await test('no script error', async () => { if (s.errors().length) throw new Error(s.errors().join('\n')); });
+
+await s.remove();
+finish();

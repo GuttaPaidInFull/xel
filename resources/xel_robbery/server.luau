@@ -1050,7 +1050,9 @@ local function welcome(p)
 		reach = Config.reach,
 		holdUp = say("holdUp"),
 		holdups = Config.holdups, -- false: no Hold up prompt of ours
-		money = Config.native.money, -- the game's cash taken in its robbery is told (money_changed)
+		-- The game's cash taken in its robbery is told (money_changed). Not where the game's cash is the character's
+		-- (the core's `money.game`): the core puts back what the game gives, and every payment would look like loot.
+		money = Config.native.money and not XEL.shared.config.gameMoney,
 		takeBack = Config.native.takeBack, -- and taken back from the game's wallet (wallet.add)
 		grace = Config.native.grace,
 	})

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `money.game` (`false`): with FasterMP build 198 and later, the game's own shops and pumps can use the character's cash.
+  The server keeps the balance; what the game gives by itself is never added
+  ([`money`](docs/xel_core/configuration/main.md#money)).
 - The console says when a newer XEL is out, and which resources an update left behind (`/xel` too). FasterMP must allow it: two lines
   in `server.toml`, which the console gives. Nothing about the server is sent. `updates = false` turns it off
   ([`updates`](docs/xel_core/configuration/main.md#updates)).

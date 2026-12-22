@@ -348,6 +348,21 @@ They wake up at the nearest [`hospital`](../places.md#hospital) place. Without o
 | `money.max` | number | `1000000000000` | The most an account can hold |
 | `money.keepDays` | number | `60` | Days the list of money movements is kept. `0`: for ever |
 | `money.giveDistance` | number | `5` | Metres, to hand over cash or items |
+| `money.game` | boolean | `false` | The game's own shops and pumps use the character's cash. See below |
+
+With `money.game = true` there is one money: FasterMP's own `wallet` resource (build 198 and later, it comes with the server) keeps the
+game's cash and bank at the character's. What a player spends at the game's counters or pumps is taken from the character,
+and the game's ATMs move money between the two; each is a line of the journal. The purchase has already happened in the player's game
+and only that game says so, so XEL books what goes down, and puts back what goes up: nobody earns money this way. Marked money
+is not concerned.
+
+Seen in the game on build 198: the cash works both ways. **The bank doesn't**: the body of a XEL character has no bank account in
+the game, which stays at 0 there. Keep the game's own ATMs off (`block_atms = true`) and let them open XEL's menu instead
+([`gameAtms`](../../addons/xel_banking.md)). Not tried yet: a purchase at a counter or a pump. A gun bought at a counter of the
+game's costs money and is taken off, as XEL has no item for it: this is why the setting is off.
+
+The game's counters must be open (`block_shops = false` in `server.toml`), and
+`hide_cash = false` shows the game's own figures. On an older FasterMP the setting does nothing.
 
 ### paycheck
 

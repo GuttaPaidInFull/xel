@@ -9,7 +9,7 @@ license = "GPL-3.0-or-later"
 publish = false
 
 [dependencies]
-larp-net = { git = "https://github.com/traidy2222/FasterMP", rev = "4ee1f3d56a5ce34ef375fa6ecb471bf61e58d460" }
+larp-net = { git = "https://github.com/traidy2222/FasterMP", rev = "313d983da69241294ec3e45784a8272e43164522" }
 serde_json = "1"
 
 [profile.release]
