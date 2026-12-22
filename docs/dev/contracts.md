@@ -100,6 +100,11 @@ milliseconds (10000 at most), and the list waits out of sight until it is there;
 accent}`, `joined` true once the world was in sight since joining (the character list in its scene, or the character
 where they play).
 
+In the player's game, `call("xel_core", "inventoryScreen", name)` says that the resource `name` draws the inventory, for 3
+seconds. `xel:client:inventory` then goes to it with `call(name, "showInventory", view)`, and comes to the core's own page if
+that doesn't answer `true`. `inventoryAct` brings back what the player did, and `call(name, "closeInventory")` takes its page off.
+See [an inventory of your own look](../xel_core/client/functions.md#an-inventory-of-your-own-look).
+
 ## 4. The player mirror
 
 ```
@@ -154,7 +159,7 @@ remote font or image. Opened with `SendNUIMessage(message)`; answers with
 | `charactersError` | `text` |
 | `inventory` | `open, player = Inv, other = Inv or null, nearby = [{id, name}], drop` (true: things can be dropped on the ground), `free` (true: the player walks meanwhile, so the page has the pointer and no keys). Sent again on each change. |
 | `menu` | `open, id, title, subtitle?, back, free, pad, items = [{label, description?, right?, disabled?, icon?, blip?}]`. `icon` is a name from `icons.js` (`ICONS` or `ART`). `blip` is a map icon's name: its picture is cut out of `blips.webp`, and `blips.js` says which is whose (both made by `tools/blips.mjs`). `back`: there is a menu before. `free`: the player walks about meanwhile, so the page has no focus and takes none. `pad`: a controller is in use. |
-| `edit` | `open, scene` (`inventory`, `hud`): the player arranges their screen (`edit.js`) |
+| `edit` | `open, scene` (`inventory`, `hud`, `map`): the player arranges their screen (`edit.js`). `map`: the blips there are; `options`: the tabs of other resources, `{{owner, title, fields}}` (`client/options.luau`) |
 | `typed` | `text?, keys?, pad?, free?`. What the Luau side read from the keyboard for the page. Ignored while the page has the keyboard itself, unless `free`. `keys`: `up, down, left, right, home, end, delete, tab, page_up, page_down, accept, back, close` |
 | `dialog` | `open, id, title, text?, confirm?, cancel?, fields = [Field]` (no field: a yes/no question) |
 | `progress` | `open, id, label, ms, cancel`. It takes no focus: with `cancel` the page names the key `keys.cancel`, and the Luau side listens for it. |
@@ -187,9 +192,9 @@ the notifications inwards, by a tenth of the height at 1. `hudShift` moves only 
 does the picture (`ITEM_WORDS` in `icons.js`).
 `Field = {name, label, type: "text"|"number"|"select"|"check", required?, min?, max?, placeholder?, default?, options?: [{value, label}]}`.
 
-`ui = {layout?, at?, fade?, show?, status?, drive?}`: `at = {piece: [x, y, size]}`, x and y from 0 to 1 of the free room (1: at the right or
+`ui = {layout?, at?, fade?, show?, status?, drive?, map?, options?}`: `at = {piece: [x, y, size]}`, x and y from 0 to 1 of the free room (1: at the right or
 lower edge), size 0.6 to 1.5; `fade = {piece: 20 to 100}`; `show = {piece: "auto" | "always" | "never"}`; `status = {look: "bars" | "rings",
-row, health, colours = {health, hunger, thirst}}`; `drive = {style, unit}`. The pieces are `pockets, container, card, status, money, drive,
+row, health, colours = {health, hunger, thirst}}`; `drive = {style, unit}`. `options = {[resource] = {[id] = number or boolean}}`: what they chose in the tabs of other resources. The pieces are `pockets, container, card, status, money, drive,
 prompt, notes, news`. What is left out is as the server has it. The server cleans what it keeps (`server/ui.luau`), the page
 cleans what it gets (`clean` in `edit.js`): a new choice goes in both.
 
@@ -210,6 +215,7 @@ cleans what it gets (`clean` in `edit.js`): a new choice goes in both.
 | `inventoryKeys` | `{on}`: with `free`, the field of an amount needs the keyboard, or no longer does |
 | `editOpen` | `{scene}`: the gear of the pockets |
 | `editSave` | `{ui}`: what they chose, as above |
+| `editOptions` | `{options}`: what they try in the tabs of other resources, `{[resource] = {[id] = value}}`, before it is kept |
 | `editClose` | `{}` |
 | `menuSelect` | `{id, index}` (from 1) |
 | `menuBack` | `{id}`: one step back |

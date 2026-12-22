@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+- `xel_chat`: the staff have a tag before their name, by group (Owner, Admin, Mod, Helper), each in its colour, out of
+  character and in whispers (`tags`, `tagsIn`), in English and French; `/tag` hides or shows one's own. Each player sets
+  the chat in `/ui`, tab **Chat**: the size of the text, its height, how long lines stay, and whether staff tags show.
+  `tags = true` works as before. `/twt` posts to everyone, as `@Firstname_Lastname` with the tag Twt, as on a phone's app
+  (`twt`: on or off, its colour, a pause, a phone needed or not). Each of these can be switched off in `config.luau`:
+  `tags`, `tagCommand`, `screen` (by field, or the whole tab), `twt.enabled`.
+- xel_chat holds spam, in every line players write: more than 6 lines in 20 seconds and they can't write for a minute;
+  the same line twice and web addresses are refused; shouting is written in small letters and letter floods are cut.
+  The staff are never held. Each rule is in `spam` in `config.luau`, and `spam = false` turns it all off.
+- xel_chat waits 2 seconds between two lines of the same player, not 0.6 (`pause`), the staff too.
+- New `weapons.loose` (`false`): with `true`, a thing the game holds like a weapon that the server has no item for, such as a bottle,
+  stays in the hand to swing or throw, instead of being taken off at once. Bullets and explosions of anything without an item then never
+  hurt anyone. Its number is said once in the console.
 - `/place`: the parking spots of a garage are put down one after another, with the menu open, until **That's all**; the menu of a
   garage says how many it has and adds more. A spot always goes to its garage: when its number was taken by another garage or
   dealership, it used to get a number of its own, and the garage never found it.
@@ -17,6 +30,11 @@
 - `xel_clothing`, `xel_character`: six women's clothes that the game takes and doesn't draw are no longer for sale: four leggings, a
   jumpsuit and a boiler suit left their owner in underwear. So is a pair of trousers that showed a hole at the hips. Who wears
   one has plain trousers instead at the next change of clothes.
+- `xel_robbery` hears the game's own shop robberies from FasterMP's server itself, where it has `shop_robbery`
+  (traidy2222/FasterMP#1184, after p11.202): a start goes the way of the robber's game's signal (every check, the police
+  dispatch). With `native.money` on, each bundle of notes taken pays marked bills (`native.bundle`, `native.register`), up to
+  `native.max` and `native.perHour`; off, as it comes, nothing. Once the server tells, the players' own cash claims are no
+  longer paid, so nothing is paid twice. `new Server({ ambient: true })` starts a test server with the game's people on.
 - `xel_landmarks`: the shops, petrol stations and banks on the map stand where the game itself has them, and all of them do: 57
   petrol stations instead of 15, 72 stores instead of 27, 24 gun shops instead of 6. Four more kinds wait in the menu: liquor stores,
   jewellers, restaurants and bars. A server that changed its configuration keeps its own.
@@ -60,6 +78,16 @@
   a character begins one robbery an hour (`native.elsewhere`). At the city's 450 or so shops and banks nothing changes.
 - `xel_character`: `/uniform <job> [grade]` puts together what a job wears on duty, on the character screen. Any job can have one, and
   another from a higher grade. It is kept through restarts; `/uniform <job> [grade] off` forgets it.
+- Fixed: with two items of the same weapon in the pockets, both were marked as out when one was taken out. Only the
+  one used is now (else the first).
+- Another resource can draw the inventory: `call("xel_core", "inventoryScreen", "my_inventory")` in the player's game.
+  What is in it, and every rule about it, stays XEL's. When that resource stops, XEL's own inventory is back by itself.
+- New resource, `xel_decor`, for FasterMP p11.202: map icons from the owner's own PNG pictures, and objects around a place
+  from map files. Both are chosen in `/place`: **Map icon**, then **Your own pictures**, and the new line **Decor**
+  (`/place set <number> decor stall`). A paw and a music note, a shop counter, a market stall, an office desk and a workshop
+  come with it. `node tools/model.mjs <name>` gives the number of an object of the game, as a map file wants it.
+- For scripts: `call("xel_core", "placeOffers", ...)` on the server and `iconMarks` in the game let another resource bring
+  icons and decors of its own.
 
 ## 1.1.1 - 2026-12-22
 
@@ -166,6 +194,8 @@
   they stand in the city, one time: a face of their own changed, or made in place of a ready-made look. A new character
   chooses **Make my own** or **Ready-made**. `xel_character`'s `everyone = true` has every new character make their own
   face, and sends those with a ready-made look to the screen once.
+- `/ui` takes tabs of other resources: `call("xel_core", "screenOptions", owner, title, fields)`, with numbers and
+  switches, and `screenChosen` when the player changes them. What they chose is kept with the rest of their screen.
 - CI: a pull request runs only the fast `scripts` job and the `plan`, which lists the server suites of what it touches
   (`tools/ci-suites.mjs`, tested by `tests/ci-suites.test.mjs`); the author runs them locally before merging with
   `node tools/ci-suites.mjs --run --base origin/dev-server` (`--run --full` for all). The Windows `server` job runs every

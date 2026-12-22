@@ -41,8 +41,9 @@ export async function until(what, check, ms = 8000) {
 }
 
 export class Server {
-  constructor({ ours, stocks = ['chat', 'weapons'], config = '', files = {} } = {}) {
+  constructor({ ours, stocks = ['chat', 'weapons'], config = '', files = {}, ambient = false } = {}) {
     this.dir = mkdtempSync(join(tmpdir(), 'xeltest-'));
+    this.ambient = ambient; // the game's people and traffic: FasterMP follows the game's shop robberies only with them
     this.lines = [];
     this.players = [];
     const to = join(this.dir, 'resources');
@@ -62,7 +63,7 @@ export class Server {
   }
   async start() {
     this.lines.length = 0;
-    this.process = spawn(serverExe, ['--who', 'home', '--no-open-port', '--no-ambient', '--bind', '127.0.0.1:0'], { cwd: this.dir, stdio: ['pipe', 'pipe', 'pipe'] });
+    this.process = spawn(serverExe, ['--who', 'home', '--no-open-port', ...(this.ambient ? [] : ['--no-ambient']), '--bind', '127.0.0.1:0'], { cwd: this.dir, stdio: ['pipe', 'pipe', 'pipe'] });
     this.process.stdin.on('error', () => {}); // an order to a server that was just killed
     const read = stream => createInterface({ input: stream }).on('line', l => {
       this.lines.push(l);

@@ -562,6 +562,15 @@ local function kept(held: number): boolean
 	return kept_hashes[held] == true
 end
 
+-- Whether what XEL has no item for stays in the hand (`weapons.loose`).
+local function loose(): boolean
+	return Config.weapons.loose == true
+end
+
+-- Numbers already said in the console: how an owner learns which to give an item. They come from players' games, which
+-- could make up new ones without end: after 50, no more are said.
+local loose_said, loose_count = {}, 0
+
 -- A weapon in the hand that XEL has no item for at all (a police officer's gun taken in a fight, one off the ground):
 -- taken off, out of the wheel too where the game lets it, again each time it is picked.
 local function foreign(source: number, s, held: number)
@@ -871,7 +880,14 @@ local function strays()
 		local held = c and not filling[source] and able(source, c) and in_hand(source)
 		local name = held and by_number[held]
 		if held and held ~= BARE and held ~= 0 and strips() and not kept(held) then
-			if not name then
+			if not name and loose() then
+				if not loose_said[held] and loose_count < 50 then
+					loose_said[held] = true
+					loose_count += 1
+					print(string.format("weapons: #%d holds a thing without an item, left there (weapons.loose): %08x", source, held))
+				end
+				continue
+			elseif not name then
 				foreign(source, s, held)
 				continue
 			elseif not owns(c, name) and not (s.thrown and s.thrown[name] and now() < s.thrown[name]) then
@@ -1071,7 +1087,7 @@ on("impact", function(from, hit)
 	end
 	local name = by_number[hit.weapon]
 	if not name then
-		if Config.weapons.blockUnknown and hit.kind == "bullet" then
+		if (Config.weapons.blockUnknown or loose()) and hit.kind == "bullet" or loose() and hit.kind == "explosion" then
 			return false
 		end
 		return

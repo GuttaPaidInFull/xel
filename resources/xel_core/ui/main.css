@@ -1431,7 +1431,10 @@ html:not(#_) .frame-of[data-cur] { outline: .1875rem solid var(--accent); outlin
 
 /* The blips of the map: their pictures are white, and take the colour they have on the map. The map itself stays clear. */
 :root[data-edit="map"] body::before { content: none; }
+:root[data-edit="options"] body::before { content: none; } /* what another resource draws shows as it changes */
 #edit .sheet[data-scene="map"] { width: 32rem; }
+#edit .sheet[data-scene="options"] { width: 32rem; }
+#edit .options-tab { display: grid; gap: .75rem; }
 .blip-group { display: grid; gap: .375rem; }
 .blip-group + .blip-group { margin-top: .5rem; }
 .blip-head { display: flex; align-items: baseline; gap: 1rem; }

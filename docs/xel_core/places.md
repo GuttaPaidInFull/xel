@@ -50,7 +50,11 @@ says how many it has and adds some. Walk there, face the way, choose
 **Map icon**: as its type, none (the place isn't on the map), or one you type: a name such as `blip_marker_star`, or a
 code such as `0x6BFA7A8B`. Find them on the [blips page](blips.md): click one to copy its name. Anything else is refused,
 and the place keeps its icon. Then its [colour](blips.md#colours). In the form of **Put one here**, the same field:
-empty for its type's, `none`, a name or a code.
+empty for its type's, `none`, a name or a code. With [`xel_decor`](../addons/xel_decor.md), **Pick it from the pictures**
+begins with **Your own pictures**, and their names can be typed too.
+
+**Decor**, with [`xel_decor`](../addons/xel_decor.md): objects that stand around the place, from a map file, such as a shop
+counter or a market stall. They move, turn and go with the place, and a duplicate has them too.
 
 **Who sees its map icon**: as usual (everyone, or its job only when it has a `job`), everyone, this job only, or nobody
 but staff. Using the place still follows its `job`: a company's showroom can show to everyone, an armoury stays the
@@ -187,12 +191,13 @@ wake up where they lie. Put one in front of each hospital: `/place add hospital 
 | `radius` | How close one must be, in metres. Give a number | `/place set 4 radius 5` |
 | `ped` | Who stands there: a name of [`config/peds.luau`](./configuration/peds.md), a hash, `random` (one of [`people`](configuration/main.md#people), always the same at that place) or `none`. Shops and dealerships have someone unless you write `none`. Needs FasterMP build 193 | `/place set 4 ped s_m_x_aa_shopkeeperbodega_00` |
 | `pedAt` | Where they stand, when not on the point: `{x, y, z, heading}`, 30 metres from the point at most. Set with **Where they stand** in [the menu](#the-menu) | |
-| `icon` | Its icon on the map, instead of its type's: a [name](blips.md) | `/place set 4 icon blip_store_gun` |
+| `icon` | Its icon on the map, instead of its type's: a [name](blips.md), or that of [a picture of your own](../addons/xel_decor.md#your-own-pictures) | `/place set 4 icon blip_store_gun` |
 | `colour` | The [colour](blips.md#colours) of that icon | `/place set 4 colour red` |
 | `blip` | `none`: not on the map | `/place set 4 blip none` |
 | `seen` | Who sees its icon: `everyone`, `job` (its job only: the usual when it has a `job`) or `staff`. Who may use it doesn't change | `/place set 4 seen everyone` |
 | `marker` | Its mark on the ground: `none`, `cylinder`, `chevron` or `pink_cylinder` | `/place set 4 marker none` |
 | `markerColour` | The colour of that mark: `red`, `blue`, `green`, `yellow`, `white`, or another colour name of the game | `/place set 4 markerColour red` |
+| `decor` | What stands around it: the name of one of [`xel_decor`](../addons/xel_decor.md#objects-around-a-place) | `/place set 4 decor stall` |
 | `markerSize` | `small`, `normal` or `large`, times [`markers.scale`](configuration/main.md#markers) | `/place set 4 markerSize small` |
 
 The settings that belong to one type (`stock`, `category`, `grade`, ...) are on the page of its resource.

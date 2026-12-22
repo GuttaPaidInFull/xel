@@ -75,14 +75,49 @@ A resource written for FiveM writes `exports.xel_core:getPlayer(source)`.
 | `gesture(source, name)` | Plays a gesture of [`config/anims.luau`](../xel_core/configuration/anims.md) on someone, such as `"eat"`. False for a name it doesn't have |
 | `vehicleHud(source, values)` | Puts fuel, a seatbelt and the like on someone's [speedometer](../xel_core/speedometer.md#from-your-own-script) |
 | `interaction()` | `"native"` or `"menus"`: [`interaction`](../xel_core/configuration/main.md#interaction) of the config. A resource that puts the game's own prompt on its objects leaves it off with `"menus"`, and offers the same through menus |
+| `placeOffers(owner, icons, decors)` | Brings map icons and decors to `/place`: see [below](#icons-and-decors-for-place) |
 | `isReady()`, `version()` | Whether the core has started, and which version it is |
 
-The others only read, but for `gesture`. To give money, take an item or change anything, use the SDK: those calls may wait for the core, and a direct call can't wait.
+The others only read, but for `gesture` and `placeOffers`. To give money, take an item or change anything, use the SDK: those calls may wait for the core, and a direct call can't wait.
 
 These are the core's only names for other resources. The SDK uses two more, `rpc` and `rpc.resend`, which belong to
 it: their arguments and answers may change with any version. `xel_core` is a resource of its own, not a FiveM one,
 so it has no `exports(...)` of its own to declare: FasterMP turns `exports.xel_core:name(...)` in a FiveM resource
 into the same call as `call("xel_core", "name", ...)`, which reaches every name above.
+
+### Icons and decors for /place
+
+What [`xel_decor`](../addons/xel_decor.md) does, a resource of yours can do: say every two seconds which map icons and decors it
+brings, and hear which places want one of its decors. They leave `/place` ten seconds after it last said so.
+
+```lua
+set_interval(2000, function()
+	local places = call("xel_core", "placeOffers", "my_art", { { name = "anchor", label = "Harbour" } }, { { name = "tent", label = "Tent" } })
+	for _, place in places or {} do
+		print(place.id, place.decor, place.x, place.y, place.z, place.heading) -- put your objects there
+	end
+end)
+```
+
+`"my_art"` is the name of your resource. `nil` means that the core isn't running: leave what stands there. A name is 1 to 32
+small letters, digits, `_` and `-`; an icon's doesn't start with `blip_` or `0x`. 64 of each are taken.
+
+The game lets only the resource that has a picture draw it. So its client script asks each second for the marks to draw, and
+draws them itself:
+
+```lua
+-- client.luau
+local anchor = map.icon("anchor", "icons/anchor.png")
+set_interval(1000, function()
+	local marks = {}
+	for _, m in call("xel_core", "iconMarks", "my_art", anchor and { "anchor" } or {}) or {} do
+		table.insert(marks, { x = m.x, y = m.y, z = m.z, kind = "place", label = m.label, icon = anchor, icon_colour = m.colour or "teal", listed = m.listed })
+	end
+	map.marks(marks)
+end)
+```
+
+Name only the pictures you can draw now: a place with any other keeps the game's icon of its type.
 
 ### The two sides
 

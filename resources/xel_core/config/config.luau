@@ -149,6 +149,9 @@ Config = {
 		-- game lets it. keep: hashes (as `player(id).weapon` says them) of things the game holds like a weapon, never taken off.
 		strip = true,
 		keep = {},
+		-- true: a thing the game holds like a weapon that this server has no item for (a bottle picked up in a bar) stays in the
+		-- hand, to swing or throw. It could be a gun too: with this on, bullets of one without an item never hurt anyone.
+		loose = false,
 		-- The game's own interactions switched off in each player's game, on a FasterMP that can (`interaction.block`,
 		-- after build 196): picking up what lies in the world, and a weapon handed over. {} for none.
 		gameActions = { "pickup", "hand_over_weapon" },
