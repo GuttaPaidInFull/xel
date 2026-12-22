@@ -171,4 +171,21 @@ case("somebody who never comes: the rest is worn, dressed, and their piece isn't
 	assert(made.ok and #people == 0 and table.concat(made.list, " "):find(Pieces.first("m").top), "not made") clean()
 end)
 
+case("the shop has a button to pay; for a uniform the same clothes are kept too, there is nothing to pay", function()
+	local function button(work)
+		local n = #HOST.page
+		HOST.server("xel_character:open", { sex = "m", look = table.clone(HOST.look), words = { away = "away", pay = "Pay {price}", page = {} }, ready = "ready", prices = { top = work and 0 or 35 }, work = work })
+		HOST.wait(9)
+		for i = n + 1, #HOST.page do
+			if HOST.page[i].action == "open" then
+				return HOST.page[i].pay, HOST.page[i].ready
+			end
+		end
+		error("not open")
+	end
+	assert(button(false) == "Pay {price}")
+	local pay, ready = button(true)
+	assert(pay == nil and ready == "ready", tostring(pay))
+end)
+
 HOST.print(`\n{passed} passed, {failed} failed`)

@@ -579,6 +579,40 @@ await test('a face of one\'s own: chosen once, checked by the server, worn again
   await s.run(`setjob ${eve.id} unemployed`, /unemployed/);
   const after = await clothes();
   if (after.top !== own.top || after.uniform1 || after.donor || JSON.stringify(eve.data.metadata.look) !== JSON.stringify(own)) throw new Error('the uniform was kept');
+  // The staff put a uniform together on the same screen: for a job, from a grade, and their own clothes stay.
+  await s.run(`setgroup ${eve.id} admin`, /group admin/);
+  await sleep(1100);
+  const compose = async line => { from = eve.events.length; eve.say(line); const o = (await eve.next('xel_character:open', () => true, 5000, from)).args[0]; await sleep(1100); from = eve.events.length; return o; };
+  const bench = await compose('/uniform mechanic 1');
+  if (!bench.work || bench.prices.top !== 0 || bench.prices.glasses !== undefined || bench.prices.hair !== undefined) throw new Error(JSON.stringify(bench.prices));
+  const wealthy = wealth();
+  eve.emit('xel_character:done', { ...bench.look, top: second, hair: undefined, glasses: undefined });
+  await eve.told(/The uniform is kept/, from);
+  if (JSON.stringify(eve.data.metadata.look) !== JSON.stringify(own) || wealth() !== wealthy) throw new Error('the staff changed clothes, or paid');
+  await sleep(300);
+  let asked = 0; // going on and off has a pause of its own
+  const onDuty = () => until('on duty', () => { if (eve.data.job.onDuty) return true; if (Date.now() - asked > 2500) { asked = Date.now(); eve.say('/duty'); } }, 20000);
+  // An apprentice has none; a mechanic has it, and after a restart of the resource too.
+  await s.run(`setjob ${eve.id} mechanic 0`, /job mechanic/);
+  await until('the job', () => eve.data.job.name === 'mechanic' && eve.data.job.grade.level === 0); await sleep(300);
+  await onDuty(); await sleep(500);
+  if (eve.events.slice(from).some(e => e.name === 'xel_character:wear')) throw new Error('a uniform below its grade');
+  from = eve.events.length;
+  await s.run(`setjob ${eve.id} mechanic 1`, /job mechanic/);
+  await until('the job', () => eve.data.job.name === 'mechanic' && eve.data.job.grade.level === 1); await sleep(300);
+  await onDuty();
+  const overall = await clothes();
+  if (overall.top !== second || overall.hair !== own.hair || overall.glasses !== own.glasses || overall.uniform1) throw new Error(JSON.stringify(overall));
+  await s.run('restart xel_character', /xel_character/); await sleep(1500);
+  from = eve.events.length; eve.emit('xel_character:hello', true);
+  if ((await clothes()).top !== second) throw new Error('forgotten by a restart');
+  from = eve.events.length; eve.say('/uniform mechanic 1 off');
+  if ((await clothes()).top !== own.top) throw new Error('still in uniform');
+  from = eve.events.length; eve.say('/uniform mechanic 9'); await eve.told(/no such grade/, from);
+  await s.run(`setgroup ${eve.id} user`, /group user/);
+  from = eve.events.length; eve.say('/uniform police'); await sleep(600);
+  if (eve.events.slice(from).some(e => e.name === 'xel_character:open')) throw new Error('open to everyone');
+  await s.run(`setjob ${eve.id} unemployed`, /unemployed/);
   await go(eve, 'bank');
   // Nobody asked for the screen: nothing more is taken.
   await sleep(1100);

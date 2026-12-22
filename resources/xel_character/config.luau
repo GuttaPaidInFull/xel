@@ -56,6 +56,8 @@ Config.text = {
 		barber = "Barber", barberPrompt = "Have your hair done", barberBought = "Barber",
 		tattoo = "Tattoo parlour", tattooPrompt = "Get a tattoo", tattooBought = "Tattoos",
 		uniform = "Put the uniform on or take it off", uniformOn = "In uniform.", uniformOff = "In your own clothes.",
+		uniformKeep = "Keep this uniform", uniformKept = "The uniform is kept. Everyone in that job wears it on duty.", uniformForgotten = "That uniform is gone.",
+		uniformNoJob = "No such job, or no such grade in it.", uniformCommand = "Puts together the uniform of a job: /uniform <job> [from grade] [off]",
 		notOurs = "They can only do this for someone with a face of their own. Choose Change look in the list of characters.",
 		page = {},
 	},
@@ -70,6 +72,8 @@ Config.text = {
 		barber = "Coiffeur", barberPrompt = "Se faire coiffer", barberBought = "Coiffeur",
 		tattoo = "Salon de tatouage", tattooPrompt = "Se faire tatouer", tattooBought = "Tatouages",
 		uniform = "Mettre ou enlever l'uniforme", uniformOn = "En uniforme.", uniformOff = "Dans tes propres habits.",
+		uniformKeep = "Garder cet uniforme", uniformKept = "L'uniforme est gardé. Tout le métier le porte en service.", uniformForgotten = "Cet uniforme n'existe plus.",
+		uniformNoJob = "Ce métier ou ce grade n'existe pas.", uniformCommand = "Compose l'uniforme d'un métier : /uniform <métier> [à partir du grade] [off]",
 		notOurs = "Il faut un visage à toi pour ça. Choisis Changer d'apparence dans la liste des personnages.",
 		page = {
 			all = "Tous", none = "Aucun", undo = "Annuler", random = "Au hasard", before = "Avant", turn = "Tourner", zoom = "Zoomer", drag = "Glisser", wheel = "Molette",

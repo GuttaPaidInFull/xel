@@ -37,10 +37,20 @@ Pieces.garments = { "top", "jacket", "dress", "legs", "socks", "shoes", "gloves"
 function Pieces.part(part: string): boolean
 	return part ~= "face" and part ~= "skin" and (Looks.m.parts[part] ~= nil or Looks.f.parts[part] ~= nil)
 end
+-- What a uniform takes the place of. Glasses, masks and jewellery stay theirs.
+Pieces.work = { "top", "jacket", "dress", "legs", "socks", "shoes", "gloves", "hat" }
+-- The same person in the clothes of `other`, for Pieces.checked.
+function Pieces.dress(look, other)
+	local out = table.clone(look)
+	for _, part in Pieces.work do
+		out[part] = other[part]
+	end
+	return out
+end
 -- The same person at work: these pieces instead of their clothes.
 function Pieces.uniform(look, pieces: { string })
 	local out = table.clone(look)
-	for _, part in { "top", "jacket", "dress", "legs", "socks", "shoes", "gloves", "hat" } do
+	for _, part in Pieces.work do
 		out[part] = nil
 	end
 	for i, piece in pieces do
