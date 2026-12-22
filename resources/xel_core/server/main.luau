@@ -64,6 +64,8 @@ local function start()
 end
 
 on("resource_started", function()
+	Banner(Core.version, Config.banner ~= "plain")
+	Core.versions.start()
 	db.thread(start)
 end)
 

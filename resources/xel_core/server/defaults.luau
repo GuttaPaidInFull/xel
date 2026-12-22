@@ -7,6 +7,8 @@ local Defaults = {
 	locale = "en",
 	currency = "$",
 	debug = false,
+	updates = true,
+	banner = "colour",
 	stockOff = true,
 	theme = {
 	},

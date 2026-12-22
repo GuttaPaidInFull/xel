@@ -10,6 +10,7 @@
 -- XEL framework, LGPL-3.0-or-later. Documentation: docs/ in the repository.
 
 local VERSION = "1.1.1"
+local RELEASE: string? = "1.1.1" -- in a copy: the version of its resource, from resource.toml (`node tools/sdk.mjs`)
 local CORE = "xel_core"
 
 XEL = {
@@ -1840,7 +1841,7 @@ on("xel:ready", function()
 	XEL.isReady = false
 	table.clear(online)
 	table.clear(stamps)
-	emit("xel:hello", resource)
+	emit("xel:hello", resource, RELEASE)
 end)
 
 on("xel:sharedUpdated", function(key, value)
@@ -1981,7 +1982,7 @@ set_interval(1000, function()
 end)
 
 on("resource_started", function()
-	emit("xel:hello", resource)
+	emit("xel:hello", resource, RELEASE)
 end)
 on("xel:dev:hello", function()
 	emit("xel:dev:here", resource) -- the dev menu (xel_dev) asks who uses this file

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- The console says when a newer XEL is out, and which resources an update left behind (`/xel` too). FasterMP must allow it: two lines
+  in `server.toml`, which the console gives. Nothing about the server is sent. `updates = false` turns it off
+  ([`updates`](docs/xel_core/configuration/main.md#updates)).
+- XEL's name at the top of the console when the core starts, in colours (`banner`), and in the log of each player's game.
 - `xel_chat`: the staff have a tag before their name, by group (Owner, Admin, Mod, Helper), each in its colour, out of
   character and in whispers (`tags`, `tagsIn`), in English and French; `/tag` hides or shows one's own. Each player sets
   the chat in `/ui`, tab **Chat**: the size of the text, its height, how long lines stay, and whether staff tags show.
