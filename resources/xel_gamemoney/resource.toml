@@ -1,0 +1,4 @@
+description = "XEL game money: the game's own cash and bank are the player's XEL cash and bank, and its stores, food and pay-outs go through XEL"
+version = "1.1.1"
+server_scripts = ["xel.luau", "config.luau", "server.luau"]
+client_scripts = ["client.luau"]
