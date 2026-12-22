@@ -162,7 +162,7 @@ the list beside the map and moving gestures need.
 [Discord](https://discord.gg/hDVnQeczrK) or in the [issues](https://github.com/xel-framework/xel/issues). What comes
 next is on the [roadmap](docs/roadmap.md).
 
-- Tested on the official FasterMP release p11.202, on a real server, with scripted players who join over the network,
+- Tested on the official FasterMP release p11.203 (build 198), on a real server, with scripted players who join over the network,
   trade, work, get hurt, leave and send rubbish. Every hole found so far has a [test](docs/dev/testing.md) that keeps it
   shut.
 - Played in the game itself since 15 December 2026: characters, HUD, inventory, bank, salaries, shops, garages, owned

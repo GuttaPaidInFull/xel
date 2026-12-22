@@ -30,7 +30,7 @@ files. XEL needs no database server.
 
 - A Windows PC or a Windows or Linux server (a small VPS will do). The server needs neither the game nor a graphics card,
   and can be the PC you play on.
-- The game with FasterMP **p11.202 (build 197)**, for you and for every player
+- The game with FasterMP **p11.203 (build 198)**, for you and for every player
   ([how to install it](https://github.com/traidy2222/FasterMP#readme)). A game on another build is refused.
 - About 15 minutes.
 
@@ -38,7 +38,7 @@ files. XEL needs no database server.
 
 FasterMP is the platform XEL runs on. It is not in the pack: you take it from its own release.
 
-1. Open FasterMP's release [p11.202](https://github.com/traidy2222/FasterMP/releases/tag/p11.202) and download
+1. Open FasterMP's release [p11.203](https://github.com/traidy2222/FasterMP/releases/tag/p11.203) and download
    **`sixm-server-p11.zip`** (on Linux: `sixm-server-linux-x64.tar.gz`).
 2. Unzip it into a folder of its own, for example `C:\xel-server`. The rest of this page calls it the server's folder.
 3. Double-click **`start.bat`**. A window opens: it is the server's **console**. The first time, it asks two things:
