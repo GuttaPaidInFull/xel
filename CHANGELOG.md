@@ -14,6 +14,10 @@
 - `xel_shops`: dealerships sell 187 vehicles instead of 48: every car, motorcycle, bicycle and van the core knows by name, with
   supercars as a category of their own (`super`). Boats, aircraft, buses, trucks and the vehicles of police and rescue stay
   out. A server that changed its `vehicles.luau` keeps its own list.
+- `xel_clothing`: about 7,400 pieces in the shop instead of 4,000, and socks and gloves have a place and a price of their own
+  (`prices.socks`, `prices.gloves`). A configuration without them keeps working: socks cost what `face` does, gloves what
+  `wrist` does.
+- `xel_character`: 3,300 more clothes to choose from, and socks. Those that have no picture yet show an icon.
 
 ## 1.1.1 - 2026-12-22
 
