@@ -9,10 +9,10 @@ Config = {
 	history = 20, -- movements shown
 	dateFormat = "%d/%m %H:%M", -- "%m/%d %I:%M %p" for month first, 12 hours
 	pause = 1, -- seconds between two operations of the same player
-	-- true: the game's own cash machines open this cash machine menu, wherever the world has one. Needs a FasterMP
+	-- The game's own cash machines open this cash machine menu, wherever the world has one (false: only `atm` places). Needs a FasterMP
 	-- game with `atm.near` (build 197 and later); older games show nothing. Switch the game's own off with
 	-- `block_atms` in server.toml.
-	gameAtms = false,
+	gameAtms = true,
 	gameAtmReach = 2.5, -- metres: how far from where their game says the machine is a player may stand
 }
 

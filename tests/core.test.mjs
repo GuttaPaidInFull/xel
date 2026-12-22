@@ -687,7 +687,7 @@ await test('a place\'s radius has to make sense', async () => {
 });
 
 await test('the game\'s own cash machines: the menu opens only near where the player stands', async () => {
-  const t = await new Server({ ours: ['xel_core', 'xel_banking'], files: { 'xel_banking/config.luau': c => c.replace('gameAtms = false', 'gameAtms = true') } }).start();
+  const t = await new Server({ ours: ['xel_core', 'xel_banking'] }).start();
   try {
     await t.line(/XEL .* ready/);
     const a = await t.join('a', [0, 0, 10]);

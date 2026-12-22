@@ -6,6 +6,8 @@
   taken off as before, and its price comes back.
   The server keeps the balance; what the game gives by itself is never added
   ([`money`](docs/xel_core/configuration/main.md#money)).
+- `xel_banking`: the game's own cash machines open XEL's menu by default (`gameAtms`). Keep the game's own switched off
+  (`block_atms = true` in `server.toml`, which `empty_world` does by itself).
 - The console says when a newer XEL is out, and which resources an update left behind (`/xel` too). FasterMP must allow it: two lines
   in `server.toml`, which the console gives. Nothing about the server is sent. `updates = false` turns it off
   ([`updates`](docs/xel_core/configuration/main.md#updates)).
