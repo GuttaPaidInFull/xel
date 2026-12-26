@@ -207,6 +207,10 @@ Config = {
 	-- With "native", on a platform build that can (`target.with_aim`): the right button of the mouse with empty hands does what the
 	-- targeting key does, on the server's people (`npc.create`) that have an action. false: the key only.
 	aimToAct = true,
+	-- With "native", on a platform build that says whom the player aims at (`peds.focus`), and with `block_lockon = false` in
+	-- server.toml: aim at a passer-by with empty hands, and the game's own buttons are there (greet, taunt). Never on a player. false:
+	-- nowhere.
+	passersBy = true,
 
 	-- The game's own buttons nobody sees, on a platform build that can hide them (`interaction.hide_prompts`); elsewhere they
 	-- stay. "tactical_rifles", "assault_rifles", "hunting_rifles", "sniper_rifles": those racks of the gun shops. "gun_finishes": their

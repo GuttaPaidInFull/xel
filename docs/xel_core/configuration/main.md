@@ -201,6 +201,8 @@ What `"native"` brings:
 
 - **Aiming** (`aimToAct`, `true` unless set): on builds that can, the mouse's right button with empty hands does what Left Alt does, on
   [the server's people](../interaction.md#aiming-to-act) only. `aimToAct = false` leaves Left Alt alone.
+- **The passers-by** (`passersBy`, `true` unless set): aimed at with empty hands, they have [the game's own buttons](../interaction.md#the-passers-by),
+  greet and taunt. Players never do. It needs `block_lockon = false` in `server.toml`; `passersBy = false` leaves it out.
 
 The other menus, such as the vehicles of a dealership, are XEL's page in any case.
 

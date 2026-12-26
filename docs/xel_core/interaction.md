@@ -65,9 +65,29 @@ The second prompt needs a platform with `interaction.body_search`; elsewhere XEL
 
 On a platform whose `target.with_aim` takes kinds, the mouse's right button does what the targeting key does while the player's
 hands are empty, on the people the server puts in the world (`npc.create`) and that have an action (`target = "npc"`): aim at
-one and the list is there; let go and it is gone. Players are not part of it, as they have the button above, nor are the
-passers-by of the game. Cars, objects and zones keep the key. With a weapon in hand the button aims, as ever.
+one and the list is there; let go and it is gone. Players are not part of it, as they have the button above, and the
+passers-by have [the game's own buttons](#the-passers-by). Cars, objects and zones keep the key. With a weapon in hand the button aims, as ever.
 [`aimToAct = false`](configuration/main.md#interaction) leaves the key alone.
+
+### The passers-by
+
+Aim at one of the game's own people with empty hands, and the game's own buttons are there: greet or taunt, then calm down or provoke
+when they are angry, and give or refuse when they beg. What is given leaves the character's cash, as anything the game spends.
+
+| Aimed at | What shows |
+|---|---|
+| A passer-by | The game's buttons |
+| A player | Nothing more than the button above |
+| One of the server's people | XEL's list, if they have an action |
+| Anyone, with a weapon in hand, down or in handcuffs | Nothing |
+
+It needs two things, and without either of them nothing shows:
+
+- a platform that says whom the player aims at (`peds.focus`);
+- `block_lockon = false` under `[empty_world_parts]` in `server.toml`, then a restart of the server.
+
+Robbing someone at gunpoint and selling a car to a fence stay off: they pay the game's own money.
+[`passersBy = false`](configuration/main.md#interaction) leaves all of it out.
 
 The menu needs a build of the platform with the button and the list (after build 198); elsewhere the
 targeting keeps the players. Where the platform has a button of its own on players, turn that one off, or there are two.
@@ -187,4 +207,4 @@ take either away:
   them (the platform's **Settings > General > Let players ask me for gestures**), and that's all.
 - **The game's lock-on interactions** with people (talk, greet, threaten, rob). The platform after build 196 switches their
   controls off on an empty world with the part `block_lockon`, on unless `[empty_world_parts]` says `block_lockon = false`.
-  Keep it on. Build 196 doesn't have it.
+  Switch it off only for [the passers-by](#the-passers-by): xel_core then keeps them from players. Build 196 doesn't have it.

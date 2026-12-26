@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Aim at a passer-by with empty hands to greet or taunt them, with the game's own buttons, where the platform says whom one aims at. Never on a
+  player. It needs `block_lockon = false` under `[empty_world_parts]` in `server.toml`; `passersBy = false` leaves it out.
 - Aim to act: with empty hands, the mouse's right button on one of the server's people (`target = "npc"`) shows what can be done with them, where
   the platform can. Players keep the game's button. `aimToAct = false` leaves Left Alt alone.
 - A small shirt in the head of the inventory opens a line with a place for each thing one wears. Drag a thing there to put it on, drag it back to take it off.
