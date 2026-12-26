@@ -114,6 +114,7 @@ local Defaults = {
 	},
 	interaction = "native",
 	aimToAct = true,
+	passersBy = true,
 	hidePrompts = { "tactical_rifles", "assault_rifles", "hunting_rifles", "sniper_rifles", "gun_finishes", "clothes", "weapon_locker" },
 	keys = { inventory = "i", interact = "e", hud = "u", cancel = "x", actions = "f5", jobmenu = "f6" },
 	pad = { inventory = "rb+down", interact = "right" },
