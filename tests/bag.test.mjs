@@ -143,7 +143,7 @@ await test('on the ground: anyone can look into it or take it, and who has it op
 });
 
 // Whose bags are seen on them: {player: prop}.
-const hung = async () => Object.fromEntries([...(await s.run('t_hung', /t_hung: (.*)/))[1].matchAll(/(\d+)=(\d+):cc8b2ec5037e818d:(61625:0,0\.17,-0\.06|carried)/g)].map(m => [m[2], +m[1]]));
+const hung = async () => Object.fromEntries([...(await s.run('t_hung', /t_hung: (.*)/))[1].matchAll(/(\d+)=(\d+):cc8b2ec5037e818d:(61625:0,0\.12,0\.1|carried)/g)].map(m => [m[2], +m[1]]));
 const lies = (p, from) => p.events.slice(from).findLast(e => e.name === 'xel:client:drops' && e.args[0][0])?.args[0][0];
 
 await test('the bag is seen on who has it, and changes places when the hand of the gesture reaches it', async () => {
