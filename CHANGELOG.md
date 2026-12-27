@@ -341,6 +341,7 @@
   ([how](docs/dev/character-photos.md)).
 - A bat or a crowbar thrown with the game's own throw leaves the pockets with `weapons.wheel = false` too, the default: one could throw it again and
   again. The game's own key picks it up again.
+- Fixed: who sat in a vehicle beside something on the ground was offered to pick it up, and the key did nothing.
 
 ## 1.1.2 - 2026-12-22
 
