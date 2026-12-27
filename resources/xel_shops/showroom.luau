@@ -1,11 +1,12 @@
 -- XEL framework (https://github.com/xel-framework/xel). Copyright (c) the XEL authors. LGPL-3.0-or-later: see LICENSE.
 -- The showroom: someone at a dealership looks at a vehicle before they pay. It stands at the "showroom" place with the
 -- dealership's name, in a world of their own (a zone nobody else is in), so that several people can look at once and
--- nothing is in the way. It belongs to the server, locked, and goes when they are done: nobody can keep it.
+-- nothing is in the way. It follows the row they are on in the list. It belongs to the server, locked, and goes when they are done: nobody can keep it.
 
 local say = Shop.say
 local ZONE = 800000 -- plus the player's number: nobody else is in there
-local looking = {} -- source -> {car, zone}
+local PAUSE = 200 -- ms between two vehicles, at least
+local looking = {} -- source -> {car, zone, before, spot, name, want, busy}
 
 -- The place vehicles are shown at for this dealership, or nil: then there is nothing to offer.
 local function stand(place)
@@ -49,68 +50,61 @@ local function well(p): boolean
 	return not p.metadata.isDead and not p.metadata.cuffed
 end
 
--- Shows category.vehicles[first] and lets them go through the others. Waits. The number of the one
--- they want to buy, or nil.
-local function show(p, place, category, first: number): number?
+-- Opens the view for them, or keeps it. False: none here, or not now, and they buy from the list alone.
+local function start(p, place): boolean
 	local spot, source = stand(place), p.source
 	local who = source and player(source)
-	if not spot or not who or looking[source] then
-		return nil
+	if not spot or not who then
+		return false
+	elseif looking[source] then
+		return true
 	elseif not well(p) or who.car or who.zone ~= 0 then
-		p:notify(say("notNow"), "warning")
-		return nil
+		return false
 	end
-	local look = { zone = ZONE + source, before = who.zone }
-	looking[source] = look
-	set_zone(source, look.zone)
-	local heading = tonumber(spot.data.heading) or spot.heading or 0
-	local at, count, bought = first, #category.vehicles, nil
-	local shown = nil
-	while looking[source] == look do
-		local vehicle = category.vehicles[at]
-		if shown ~= at then
-			take_away(look)
-			local ok, car, why = pcall(world_car.create, { model = vehicle.model, x = spot.x, y = spot.y, z = spot.z, heading = heading, zone = look.zone })
-			if not ok or not car then
-				print(`showroom "{place.name}": {vehicle.label} {vehicle.model} not shown: {tostring(why or car)}`)
-				p:notify(say("notShown", { label = vehicle.label }), "error")
-				break
-			end
-			look.car, shown = car, at
-			if type(car_lock) == "function" then
-				car_lock(car, true)
-			end
-			net.emit(source, "xel_shops:showroom", { x = spot.x, y = spot.y, z = spot.z, heading = heading })
-		end
-		local choice = p:menu({
-			title = say("showroom"), -- one menu, whatever stands there: a step back leads to the list
-			subtitle = `{vehicle.label}, {XEL.money(vehicle.price)}`,
-			at = look.row or 1,
-			timeout = Config.dealership.showroomTime,
-			items = {
-				{ label = say("nextVehicle"), right = `{at} / {count}`, icon = "right", value = "next", disabled = count < 2 },
-				{ label = say("previousVehicle"), icon = "left", value = "previous", disabled = count < 2 },
-				{ label = say("buyVehicle"), right = XEL.money(vehicle.price), icon = "cash", value = "buy" },
-			},
-		})
-		if looking[source] ~= look or not Shop.near(p, place) or not well(p) then
-			break
-		elseif choice == "next" then
-			at, look.row = at % count + 1, 1
-		elseif choice == "previous" then
-			at, look.row = (at - 2) % count + 1, 2
-		else
-			bought = choice == "buy" and at or nil
-			break
-		end
-	end
-	if looking[source] == look then
-		finish(source)
-	end
-	return bought
+	looking[source] = { zone = ZONE + source, before = who.zone, spot = spot, name = place.name }
+	set_zone(source, ZONE + source)
+	return true
 end
 
-Shop.showroom = { at = stand, show = show }
+-- Puts this vehicle there in place of the one before. They may go down a list fast: one at a time, and the last one asked.
+local function see(p, vehicle)
+	local source = p.source
+	local look = source and looking[source]
+	if not look or not vehicle or look.want == vehicle then
+		return
+	end
+	look.want = vehicle
+	if look.busy then
+		return
+	end
+	look.busy = true
+	XEL.thread(function()
+		local shown = nil
+		while looking[source] == look and shown ~= look.want do
+			shown = look.want
+			take_away(look)
+			local spot = look.spot
+			local heading = tonumber(spot.data.heading) or spot.heading or 0
+			local ok, car, why = pcall(world_car.create, { model = shown.model, x = spot.x, y = spot.y, z = spot.z, heading = heading, zone = look.zone })
+			if ok and car then
+				look.car = car
+				if type(car_lock) == "function" then
+					car_lock(car, true)
+				end
+				net.emit(source, "xel_shops:showroom", { x = spot.x, y = spot.y, z = spot.z, heading = heading })
+			else
+				print(`showroom "{look.name}": {shown.label} {shown.model} not shown: {tostring(why or car)}`)
+				p:notify(say("notShown", { label = shown.label }), "error")
+			end
+			XEL.wait(PAUSE)
+		end
+		look.busy = false
+	end)
+end
+
+Shop.showroom = { start = start, see = see, stop = finish, open = function(source: number): boolean
+	return looking[source] ~= nil
+end }
 
 -- Whoever goes down, is taken away or walks off while they look is done with it at once.
 set_interval(1000, function()
