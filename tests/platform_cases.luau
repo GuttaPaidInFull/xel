@@ -53,6 +53,13 @@ test("one function short of a feature is without it", function()
 	env.ui.list_menu_pressed = nil
 	same(table.concat(p.missing(), ","), "menus", "missing")
 end)
+test("a bag worn by either name", function()
+	local p = world(false, true)
+	env.props = { wear = none }
+	same(#p.missing(), 0, "missing")
+	env.props = {}
+	same(table.concat(p.missing(), ","), "bag", "missing")
+end)
 test("what a game says is told once, and again only when it differs", function()
 	local p = world(false, true)
 	p.heard({ "menus", "cuffs" })

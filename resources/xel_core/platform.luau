@@ -33,7 +33,7 @@ local GAME = {
 	{ "machines", "one's own movements in the cash machines", "the game's list", function() return has(atm, "movements") end },
 }
 local SERVER = {
-	{ "bag", "a bag carried the game's way", "hung on the back, without its strap", function() return has(props, "carry") end },
+	{ "bag", "a bag carried the game's way", "hung on the back, without its strap", function() return has(props, "wear") or has(props, "carry") end },
 	{ "parts", "parts of a gun seen by the others", "only their owner sees them", function() return type(set_weapon_parts) == "function" end },
 	{ "holds", "handcuffs put on by the server", "the player's own game holds them still", function() return type(cuff) == "function" end },
 	{ "attach", "someone carried or led along", "led step by step, not carried", function() return type(attach_player) == "function" and type(detach_player) == "function" end },

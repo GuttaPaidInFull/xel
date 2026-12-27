@@ -33,6 +33,11 @@ register_command("t_carry", function()
 		return last
 	end
 end)
+-- Another platform calls it wear; its carry is about something else.
+register_command("t_wear", function()
+	props.wear = props.carry
+	props.carry = function() error("not this one") end
+end)
 register_command("t_hung", function()
 	local all = {}
 	for prop, what in hung do
@@ -167,6 +172,10 @@ await test('where the platform has the game carry it, the game does', async () =
   const pile = await until('on the ground', () => lies(ann, from)); await until('off her', async () => !(await hung())[ann.id]);
   ann.emit('xel:drop:take', pile.id); await ann.choose('Take the bag');
   await until('carried', async () => /:carried/.test(await has()) && (await hung())[ann.id]);
+  await s.run('t_wear'); const again = await open(ann, 'Duffel bag'), then = ann.events.length; ann.emit('xel:inv:drop', slot(again.player, 'duffelbag'), 1);
+  const other = await until('on the ground again', () => lies(ann, then)); await until('off her again', async () => !(await hung())[ann.id]);
+  ann.emit('xel:drop:take', other.id); await ann.choose('Take the bag');
+  await until('worn', async () => /:carried/.test(await has()) && (await hung())[ann.id]);
 });
 
 await test('put down with the game\'s own wheel: it lies where the game says, without a gesture; not on another\'s word', async () => {
