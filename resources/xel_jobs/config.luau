@@ -145,9 +145,10 @@ Config = {
 		},
 		-- Crimes the game's own people see, as in the game: not everybody calls, and stopping the one who calls stops
 		-- the call. Needs a platform with the `crime` event, and in server.toml `wanted = true`, `max_wanted = 1` and
-		-- `cops = false` (no officers of the game's). Without them nothing is ever reported.
+		-- `cops = false` (no officers of the game's). Without them nothing is ever reported. No released build has the
+		-- event yet, so it is off: then the game gives no star at all, for a crime or for a stolen car's tracker.
 		crimes = {
-			on = true,
+			on = false,
 			heard = false, -- shots nobody saw too
 			stars = false, -- true: the game's own wanted star stays, for a server where its officers are on too
 			jobs = { "law" }, -- job types told; nobody of them on duty: nothing

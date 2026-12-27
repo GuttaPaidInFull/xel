@@ -6,6 +6,9 @@
 local say = Shop.say
 local ZONE = 800000 -- plus the player's number: nobody else is in there
 local PAUSE = 200 -- ms between two vehicles, at least
+-- Four spots round the place, taken in turn: a game keeps the vehicle taken away for two seconds, out of sight, and a new
+-- one less than 3 m from it waits until it is gone (2.3 s seen, against 0.1 s). Metres ahead and to the side.
+local SPOTS = { { 1.5, 1.5 }, { -1.5, -1.5 }, { 1.5, -1.5 }, { -1.5, 1.5 } }
 local looking = {} -- source -> {car, zone, before, spot, name, want, busy}
 
 -- The place vehicles are shown at for this dealership, or nil: then there is nothing to offer.
@@ -23,9 +26,30 @@ end
 
 local function take_away(look)
 	if look.car then
-		world_car.remove(look.car)
+		remove_object(look.car)
 		look.car = nil
 	end
+end
+
+-- The vehicle at the next spot: its id and where it is, or nil and why. `spawn_car` makes it at once; the server's own
+-- cars are looked at once a second, so they are for when it can't.
+local function put(source: number, look, model: string)
+	look.turn = (look.turn or 0) % #SPOTS + 1
+	local place, side = look.spot, SPOTS[look.turn]
+	local heading = tonumber(place.data.heading) or place.heading or 0
+	local a = math.rad(heading)
+	local x = place.x - math.sin(a) * side[1] + math.cos(a) * side[2]
+	local y = place.y + math.cos(a) * side[1] + math.sin(a) * side[2]
+	local at = { x = x, y = y, z = place.z, heading = heading }
+	local ok, car = pcall(spawn_car, source, model, { at = { x, y, place.z }, heading = heading })
+	if ok and car then
+		return car, at
+	end
+	local made, own, why = pcall(world_car.create, { model = model, x = x, y = y, z = place.z, heading = heading, zone = look.zone })
+	if made and own then
+		return own, at
+	end
+	return nil, why or own
 end
 
 -- Back among the others, the vehicle gone. Their zone is left alone when something else (jail, the
@@ -67,13 +91,21 @@ local function start(p, place): boolean
 end
 
 -- Puts this vehicle there in place of the one before. They may go down a list fast: one at a time, and the last one asked.
-local function see(p, vehicle)
+-- `soon`: the vehicles they may look at next. Their game loads those models now, so that each is there at once.
+local function see(p, vehicle, soon)
 	local source = p.source
 	local look = source and looking[source]
 	if not look or not vehicle or look.want == vehicle then
 		return
 	end
 	look.want = vehicle
+	local models = {}
+	for _, v in soon or {} do
+		table.insert(models, v.model)
+	end
+	if #models > 0 then
+		net.emit(source, "xel_shops:soon", models)
+	end
 	if look.busy then
 		return
 	end
@@ -83,17 +115,15 @@ local function see(p, vehicle)
 		while looking[source] == look and shown ~= look.want do
 			shown = look.want
 			take_away(look)
-			local spot = look.spot
-			local heading = tonumber(spot.data.heading) or spot.heading or 0
-			local ok, car, why = pcall(world_car.create, { model = shown.model, x = spot.x, y = spot.y, z = spot.z, heading = heading, zone = look.zone })
-			if ok and car then
+			local car, at = put(source, look, shown.model)
+			if car then
 				look.car = car
 				if type(car_lock) == "function" then
 					car_lock(car, true)
 				end
-				net.emit(source, "xel_shops:showroom", { x = spot.x, y = spot.y, z = spot.z, heading = heading })
+				net.emit(source, "xel_shops:showroom", at)
 			else
-				print(`showroom "{look.name}": {shown.label} {shown.model} not shown: {tostring(why or car)}`)
+				print(`showroom "{look.name}": {shown.label} {shown.model} not shown: {tostring(at)}`)
 				p:notify(say("notShown", { label = shown.label }), "error")
 			end
 			XEL.wait(PAUSE)

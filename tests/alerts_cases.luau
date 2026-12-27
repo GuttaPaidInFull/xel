@@ -32,6 +32,13 @@ map.marks = function(list)
 end
 map.waypoint = function(x, y, z) HOST.waypoint = { x = x, y = y, z = z } return true, 1 end
 
+local cap, stars, cleared = "never", 0, 0
+wanted = {
+	set_max = function(level) cap = level end,
+	get = function() return stars end,
+	clear = function() stars = 0 cleared += 1 end,
+}
+
 LOAD()
 emit("resource_started", "xel_jobs")
 HOST.server("xel:client:load", { source = 7, citizenid = "A", job = { name = "police", type = "law", onDuty = true }, items = {}, money = {}, metadata = {} },
@@ -218,6 +225,21 @@ case("a crime the game's people saw: only the word goes to the server, and a sta
 	emit("crime", nil) emit("crime", { stage = 5 })
 	eq(#HOST.sent, before + 2, "words sent")
 	eq(HOST.sent[#HOST.sent].args[1], "reported")
+end)
+
+case("the game's stars: none at all with nobody listening for crimes, taken off when somebody does, left alone if the server says so", function()
+	HOST.server("xel_jobs:stars", false, false)
+	eq(cap, 0, "capped")
+	HOST.server("xel_jobs:stars", false, true)
+	eq(cap, nil, "the game may think about crimes again")
+	stars = 1
+	HOST.wait(0.6)
+	eq(cleared, 1, "taken off")
+	HOST.server("xel_jobs:stars", true, false)
+	stars = 1
+	HOST.wait(0.6)
+	eq(stars, 1, "left")
+	eq(cap, nil, "not capped")
 end)
 
 HOST.print(`\n{passed} passed, {failed} failed`)
