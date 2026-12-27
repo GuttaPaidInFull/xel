@@ -567,6 +567,38 @@ await test('weapons.loose: a thing without an item stays in the hand and hits; b
   await p.leave(); await q.leave();
 });
 
+await test('without the wheel, the default: a bat thrown leaves the pockets too, and only who may pick it up has the game\'s own key', async () => {
+  appendFileSync(s.dir + '/resources/xel_core/config/config.luau', '\nConfig.weapons.wheel = false\nConfig.weapons.loose = false\n'); await restart();
+  const p = await arrive('oda', 'Oda', [1100, 0, 10]), far = await arrive('pia', 'Pia', [1400, 0, 10]); const came = Date.now();
+  await s.run(`giveitem ${p.id} bat 1`, /./); await s.run(`giveitem ${p.id} pistol 1`, /./);
+  await sleep(Math.max(0, came + 16000 - Date.now())); // after the sweeps of a new character
+  const bats = async () => list((await open(p)).player).filter(i => i.name === 'bat');
+  const use = async (name) => p.emit('xel:inv:use', slot((await open(p)).player, name));
+  const hand = (w) => { p.holds = w; p.order({ do: 'hold', weapon: w }); };
+  const may = (who) => who.events.findLast(e => e.name === 'xel:body:pickup')?.args[0] === true;
+  await use('bat'); await until('the bat in the hand', () => p.holds === BAT); await sleep(700);
+  if (may(p)) throw new Error('may pick weapons up before any was thrown');
+  let from = p.events.length; p.given.length = 0; hand(BARE);
+  await p.told(/left your hands. Pick it up again/, from);
+  if ((await bats()).length) throw new Error('the bat is still in the pockets');
+  await until('the key given back to the thrower', () => may(p)); if (may(far)) throw new Error('given to who is far away');
+  // A pistol out meanwhile: the bat picked up is the one out, and the pistol goes back to the pockets.
+  await use('pistol'); await until('the pistol in the hand', () => p.holds === PISTOL); await sleep(700);
+  from = p.events.length; hand(BAT); await p.told(/Picked up/, from);
+  let mine = list((await open(p)).player).filter(i => i.drawn).map(i => i.name).join();
+  if (mine !== 'bat' || (await bats()).length !== 1) throw new Error('not one bat, alone out: ' + mine);
+  await until('the key taken away again', () => !may(p)); if (p.given.includes(BAT)) throw new Error('a second bat was given');
+  await sleep(700); if (p.holds !== BAT) throw new Error('taken off the hand');
+  // Put away by XEL: it stays in the pockets.
+  await use('bat'); await until('put away', () => p.holds === BARE); await sleep(1500); if ((await bats()).length !== 1) throw new Error('put away, and gone');
+  // Thrown, and another weapon used before the server looked: it doesn't come back.
+  const pistol = slot((await open(p)).player, 'pistol');
+  await use('bat'); await until('the bat again', () => p.holds === BAT); await sleep(700);
+  hand(BARE); await sleep(120); p.emit('xel:inv:use', pistol); await until('the pistol', () => p.holds === PISTOL); await sleep(1500);
+  if ((await bats()).length) throw new Error('back in the pockets as another weapon came');
+  await p.leave(); await far.leave();
+});
+
 await test('no script error in all of this', async () => {
   const bad = s.lines.filter(l => /error:|stack|attempt to/i.test(l)); if (bad.length) throw new Error(bad.slice(0, 5).join('\n'));
 });

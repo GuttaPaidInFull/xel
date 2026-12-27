@@ -339,6 +339,8 @@
 - Fixed: someone who left while down and came back was down only once their own game said so. The server decides.
 - `tools/character-photos.mjs`: takes the pictures of the character screen in the game, for new clothes and hairstyles
   ([how](docs/dev/character-photos.md)).
+- A bat or a crowbar thrown with the game's own throw leaves the pockets with `weapons.wheel = false` too, the default: one could throw it again and
+  again. The game's own key picks it up again.
 
 ## 1.1.2 - 2026-12-22
 

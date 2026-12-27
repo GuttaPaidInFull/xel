@@ -730,6 +730,9 @@ case("one action of a preset given back to a script, for as long as one needs it
 	eq(held.aaaaaaaa, nil, "not one the server switched off")
 	free("a", "aaaaaaaa", false)
 	eq(free("a", "pickup", true), false, "one action, never a whole preset") eq(free(nil, "cbea2bf0", true), false)
+	-- A bat somebody threw lies near: the one that picks a weapon up, until the server says it is over.
+	HOST.server("xel:body:pickup", true) eq(held["35bf351f"], false, "the game's own pickup, for the bat")
+	HOST.server("xel:body:pickup", false) eq(held["35bf351f"], true, "off again")
 	HOST.server("xel:client:init", INIT)
 	interaction = nil
 end)
