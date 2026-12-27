@@ -206,6 +206,47 @@ case("places: up to blips.max on the map, nearest first, the 12 nearest listed; 
 	HOST.wait(2.5)
 end)
 
+case("places: the list beside the map has the nearest of each kind first, then the nearest of the rest", function()
+	local settings = table.clone(INIT)
+	settings.blips = { enabled = true, max = 70, style = "icon", listed = true }
+	HOST.server("xel:client:init", settings)
+	HOST.pos = { x = 0, y = 0, z = 10 }
+	local list = {}
+	local function at(x, label)
+		table.insert(list, { id = #list + 1, type = "x", label = label, prompt = "x", x = x, y = 0, z = 10, radius = 1, blip = true })
+	end
+	for n = 1, 20 do at(n * 10, "Clothes") end
+	at(900, "Police") at(500, "Bank") at(700, "Bank")
+	local function rows()
+		HOST.server("xel:client:places", list) HOST.wait(2.5)
+		local got = {}
+		for _, m in HOST.marks do
+			if m.listed then table.insert(got, m.label .. m.x) end
+		end
+		table.sort(got)
+		return got
+	end
+	local got = rows()
+	eq(#got, 12, "rows")
+	assert(table.find(got, "Police900"), "the only one of its kind, far away")
+	assert(table.find(got, "Bank500") and not table.find(got, "Bank700"), "the nearest bank alone")
+	assert(table.find(got, "Clothes100") and not table.find(got, "Clothes110"), "the rest go to the nearest")
+	HOST.pos = { x = 1000, y = 0, z = 10 }
+	HOST.wait(2.5)
+	local there = {}
+	for _, m in HOST.marks do
+		if m.listed then there[m.label .. m.x] = true end
+	end
+	assert(there.Police900 and there.Clothes200 and not there.Clothes10, "the rows follow the player")
+	HOST.pos = { x = 0, y = 0, z = 10 }
+	for n = 1, 15 do at(20 + n * 10 + 1, "Kind" .. n) end
+	got = rows()
+	eq(#got, 12, "more kinds than rows")
+	assert(table.find(got, "Clothes10") and not table.find(got, "Clothes20"), "one of each")
+	assert(table.find(got, "Kind11131") and not table.find(got, "Kind12141") and not table.find(got, "Police900"), "the nearest kinds")
+	HOST.server("xel:client:init", INIT) HOST.server("xel:client:places", {}) HOST.wait(2.5)
+end)
+
 case("places all over a big map: as many as the server allows, and the nearest 100 where it doesn't", function()
 	local settings = table.clone(INIT)
 	settings.blips = { enabled = true, max = 300, style = "icon" }

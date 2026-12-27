@@ -249,7 +249,7 @@ Avoid those the platform uses: `T`, `F3`, `F8`, `F9`, `F11` and the key under Es
 |---|---|---|---|
 | `blips.enabled` | boolean | `true` | The places near the player are marked on the map. [Blips](../blips.md#blips-made-in-game) made in `/admin` show either way |
 | `blips.style` | string | `"icon"` | `"icon"`: the game's own [icon](../blips.md) for each kind of place (a plain point on build 192). `"dot"`: always a plain point. `"race"`: the race flag, with a ring on the ground. Blips made in `/admin` always show their icon |
-| `blips.listed` | boolean | `true` | The 12 nearest marks, places or blips, also have a row in the list beside the game's map, from where a player goes to them. After build 194 of the platform |
+| `blips.listed` | boolean | `true` | 12 marks, places or blips, also have a row in the list beside the game's map, from where a player goes to them: the nearest of each kind, then the nearest of the rest. After build 194 of the platform |
 | `blips.game` | boolean | `true` | `false`: the game's own icons come off the map, where the platform has it (`map.hide_game_icons`). All of them or none: its shops, and its gangs and strangers too. XEL's stay. A server with `empty_world` hides them already, unless its `hide_map_icons` is off. See [Two icons at one shop](../blips.md#two-icons-at-one-shop) |
 | `blips.max` | number | `400` | How many places are on the map: the nearest ones. Blips made in `/admin` come first, then these; 400 at most in all on a platform whose `map.blips` has `tint`. Another takes 100, or `map_marks_per_resource` in `server.toml`, and 20 before build 194 |
 
