@@ -95,7 +95,8 @@ local function only(source: number, weapon: string): boolean
 	local c = s and s.character
 	local others, melee = {}, false
 	for other in c and type(c.metadata.weapons) == "table" and c.metadata.weapons or {} do
-		if other ~= weapon then
+		-- One thrown a moment ago doesn't come back to the pockets: `slipped` takes it out of them.
+		if other ~= weapon and not Weapons.slipped(source, other) then
 			others[other] = true
 			melee = melee or is_melee(other)
 		end
@@ -615,9 +616,9 @@ end
 -- A melee weapon that left the hand by itself
 ---------------------------------------------------------------------------
 
--- With the wheel, XEL's own mark says a melee weapon is out (`held`), whatever their game says. But the game lets a player
--- throw one (aim, then attack; blocking aim doesn't stop it, p11.202), and drops one when another weapon comes to the hand
--- from its wheel: it then lies on the ground as the game's own pickup, while the mark still says it is in the hand. Put
+-- XEL's own mark says a melee weapon is out (`held`), whatever their game says. But the game lets a player throw one (aim,
+-- then attack; blocking aim doesn't stop it, p11.202), and drops one when another weapon comes to the hand from its wheel, or
+-- its holster key is tapped (seen in the game, 2026-12-27: it never goes anywhere else, with or without the wheel): it then lies on the ground as the game's own pickup, while the mark still says it is in the hand. Put
 -- away and used again, a second one came: the same bat twice. So one seen in the hand, then not in it while XEL didn't take
 -- it, leaves the pockets, and its item is kept aside where it went (a "thrown" mark). Whoever picks the game's one up
 -- there gets the item with it (`claim`); if nobody does in time, the item lies there as an XEL pile (`expire`).
@@ -684,6 +685,32 @@ local function lost(source: number, s, c, weapon: string)
 	print(`weapons: {c.citizenid}'s {weapon} left the hand by itself (thrown or dropped in their game): its item waits where it went`)
 end
 
+-- Asked to put it away, or to take another out: whether it had just left the hand by itself, before `strays` saw it. It is
+-- out of the pockets then, and doesn't come back.
+function Weapons.slipped(source: number, weapon: string): boolean
+	local s = Core.sessions[source]
+	local c = s and s.character
+	if not c or not is_melee(weapon) or filling[source] or not able(source, c) or not left_hand(source, s, weapon) then
+		return false
+	end
+	lost(source, s, c, weapon)
+	return true
+end
+
+-- Whether they may use the game's own way to pick a weapon up: `weapons.gameActions` keeps it from everyone, but for who is
+-- near a thrown one, or threw one that still waits. Said to their game when it changes.
+local function may_pick(source: number, s, c)
+	local p = c and thrown_marks[1] and able(source, c) and player(source)
+	local may = false
+	for _, m in p and p.pos and thrown_marks or {} do
+		may = may or m.by == c.citizenid or (m.zone == p.zone and XEL.distance(m, p.pos) <= NEAR)
+	end
+	if may ~= (s.mayPick == true) then
+		s.mayPick = may
+		net.emit(source, "xel:body:pickup", may)
+	end
+end
+
 -- A melee weapon in their hand that XEL didn't give them: the game's own one, picked up. One thrown near here, not
 -- claimed yet, comes back with its item to whoever picked it up (the thrower, or anyone else: the item moves, it is never
 -- two). One claim each: the mark goes with it.
@@ -727,6 +754,9 @@ local function claim(source: number, s, c)
 	end
 	if s.left then
 		s.left[weapon] = nil
+	end
+	if not wheel() then
+		only(source, weapon) -- one weapon out at a time: the gun in the hand before goes back to the pockets
 	end
 	mark(c, weapon, true)
 	s.seenMelee = s.seenMelee or {}
@@ -881,12 +911,11 @@ local function strays()
 				claim(source, s, c)
 			end
 			found(source, s, c)
-			if wheel() then
-				watch_melee(source, s, c)
-			end
+			watch_melee(source, s, c)
 		elseif s.seenMelee then
 			s.seenMelee = nil -- in a car, down, cuffed, being handed weapons: to be seen in the hand again first
 		end
+		may_pick(source, s, c)
 	end
 	for source, s in Core.sessions do
 		local c = s.character
@@ -1051,9 +1080,8 @@ function Weapons.putAway(source: number, weapon: string)
 	local c = s and s.character
 	if not c or not Weapons.drawn(c, weapon) then
 		return
-	elseif wheel() and is_melee(weapon) and not filling[source] and able(source, c) and left_hand(source, s, weapon) then
-		-- Thrown a moment ago, and put away before `strays` saw it: it doesn't come back to the pockets.
-		return lost(source, s, c, weapon)
+	elseif Weapons.slipped(source, weapon) then
+		return -- thrown a moment ago: there is nothing to put away
 	elseif wheel() and not is_melee(weapon) then
 		return Weapons.emptyHand(source) -- it stays in the wheel
 	end

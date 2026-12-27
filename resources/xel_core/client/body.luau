@@ -1232,22 +1232,30 @@ local function free(id: string, on_: boolean)
 		end
 	end
 end
+local function give_back(owner: string, id: string, on_: boolean)
+	local had = freed[id] ~= nil
+	local by = freed[id] or {}
+	by[owner] = on_ and true or nil
+	freed[id] = next(by) and by or nil
+	if had ~= (freed[id] ~= nil) then
+		free(id, not had)
+	end
+end
 -- call("xel_core", "freeAction", "my_resource", "cbea2bf0", true), and false when it is done.
 if type(provide) == "function" then
 	provide("freeAction", function(owner, id, on_)
 		if type(owner) ~= "string" or type(id) ~= "string" or not string.match(id, "^%x%x%x%x%x%x%x%x$") then
 			return false
 		end
-		local had = freed[id] ~= nil
-		local by = freed[id] or {}
-		by[owner] = on_ and true or nil
-		freed[id] = next(by) and by or nil
-		if had ~= (freed[id] ~= nil) then
-			free(id, not had)
-		end
+		give_back(owner, id, on_ and true or false)
 		return true
 	end)
 end
+-- A melee weapon somebody threw lies near, or one of theirs does: the game's own way to pick a weapon up, the one of the
+-- five that does it (seen in the game, 2026-12-27).
+net.on("xel:body:pickup", function(on_)
+	give_back("xel_core", "35bf351f", on_ == true)
+end)
 on("resource_stopped", function(name)
 	for id, by in table.clone(freed) do
 		if by[name] then
