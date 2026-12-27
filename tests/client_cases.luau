@@ -358,6 +358,8 @@ case("what lies on the ground: a prompt next to it, and nothing in the world", f
 	eq(HOST.shown("prompt").visible, false, "from too far")
 	HOST.pos = { x = 102, y = 50, z = 10 } HOST.wait(0.6)
 	eq(HOST.shown("prompt").text, "Look through 2 things")
+	HOST.car = { model = "aa" } HOST.wait(0.6) eq(HOST.shown("prompt").visible, false, "from the seat of a car")
+	HOST.car = nil HOST.wait(0.6) eq(HOST.shown("prompt").text, "Look through 2 things", "out of it again")
 	HOST.server("xel:client:drops", "x") HOST.wait(0.6) eq(HOST.shown("prompt").visible, false)
 end)
 
