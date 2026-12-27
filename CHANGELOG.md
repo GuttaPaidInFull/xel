@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The list beside the game's map has the nearest place of each kind first, then the nearest of the rest: no more five clothes shops and no bank.
+  And it follows the player: it stayed the one of where they came in as long as the marks on the map were the same.
 - A bat thrown or dropped lies there for everyone as soon as it is still, and anybody can pick it up. Before, the others saw it 10 minutes later.
 - Aim at a passer-by with empty hands to greet or taunt them, with the game's own buttons, where the platform says whom one aims at. Never on a
   player. It needs `block_lockon = false` under `[empty_world_parts]` in `server.toml`; `passersBy = false` leaves it out.
