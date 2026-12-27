@@ -775,19 +775,56 @@ local function claim(source: number, s, c)
 end
 
 -- The thrower's game: where the one they threw came to rest. An XEL pile there, for everyone, and their game puts its own
--- one out of sight. No further than a throw goes, once for each, and only while it waits.
+-- one out of sight. No further than a throw goes, once for each, and only while it waits. The pile lies some steps nearer to
+-- them: the platform shows no object within two metres of another of the same model, and the game's own is still one,
+-- out of sight (seen in the game, 2026-12-27: whoever threw it had nothing to see or to pick up, the others had). So it
+-- keeps that far from all those they threw before too. A pile right there already is what their game took for it.
+-- Without a place their game didn't find it: it lies where it left the hand.
+local ASIDE = 2.2
+local MOST_LAIN = 40 -- places kept for each player, as many as their game keeps out of sight
+local function aside(at, feet, lain)
+	local dx, dy = feet.x - at.x, feet.y - at.y
+	local far = math.sqrt(dx * dx + dy * dy)
+	local towards = if far < 0.01 then 0 else math.atan2(dy, dx)
+	-- The ground goes up or down evenly between there and them.
+	local z = at.z + (feet.z - at.z) * math.min(1, ASIDE / math.max(far, ASIDE))
+	for _, turn in { 0, 45, -45, 90, -90, 135, -135, 180 } do
+		local a = towards + math.rad(turn)
+		local spot = { x = at.x + math.cos(a) * ASIDE, y = at.y + math.sin(a) * ASIDE, z = if turn == 0 then z else at.z }
+		local free = true
+		for _, o in lain do
+			local ox, oy = o.x - spot.x, o.y - spot.y
+			free = free and ox * ox + oy * oy > 2.1 * 2.1
+		end
+		if free then
+			return spot
+		end
+	end
+	return { x = at.x + math.cos(towards) * ASIDE, y = at.y + math.sin(towards) * ASIDE, z = z }
+end
 net.on("xel:body:lies", function(source, id, x, y, z)
 	local s = Core.sessions[source]
 	local c = s and s.character
-	local at = c and Core.point({ x = x, y = y, z = z })
-	for i, m in at and thrown_marks or {} do
+	local at = c and x ~= nil and Core.point({ x = x, y = y, z = z })
+	for i, m in (at or c and x == nil) and thrown_marks or {} do
 		if m.id == id and m.by == c.citizenid then
-			local p = player(source)
-			at.z += ABOVE
-			if not p or p.zone ~= m.zone or XEL.distance(m, at) > NEAR then
+			if not at then
+				if Core.drops.place(aside(m, m, s.lain or {}), m.zone, m.by, m.item.name, m.item.metadata) then
+					table.remove(thrown_marks, i)
+				end
 				return
 			end
-			if Core.drops.place(at, m.zone, m.by, m.item.name, m.item.metadata) then
+			local p = player(source)
+			at.z += ABOVE
+			if not p or p.zone ~= m.zone or XEL.distance(m, at) > NEAR or Core.drops.at(at, m.zone, 0.4, m.item.name) then
+				return
+			end
+			s.lain = s.lain or {}
+			table.insert(s.lain, at)
+			if #s.lain > MOST_LAIN then
+				table.remove(s.lain, 1)
+			end
+			if Core.drops.place(aside(at, p.pos, s.lain), m.zone, m.by, m.item.name, m.item.metadata) then
 				table.remove(thrown_marks, i)
 				net.emit(source, "xel:body:hidden", id)
 			end

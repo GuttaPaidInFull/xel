@@ -35,9 +35,15 @@ net.on("xel_emotes:play", function(dict, clip, ms, walks)
 		local how = { mode = if once then "once" else "loop", duration = if once then ms else nil, cancel_on_move = true }
 		walking = walks == true and has_upper(dict, clip, how)
 		if walking then
-			how.upper, how.cancel_on_move = true, nil
+			-- The arms alone: the back and the head go with the walk. A build that has only `true` moves all from the waist up.
+			how.upper, how.cancel_on_move = "arms", nil
+			if not pcall(anim.play, dict, clip, how) then
+				how.upper = true
+				anim.play(dict, clip, how)
+			end
+		else
+			anim.play(dict, clip, how)
 		end
-		anim.play(dict, clip, how)
 		playing = true
 	end
 end)

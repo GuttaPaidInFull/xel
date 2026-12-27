@@ -50,8 +50,8 @@ Plays one by its name, which the menu shows under each label and the [list](xel_
 **G** puts the hands up, and down again (`handsKey`). It is `/e handsup`, and [`xel_bag`](xel_bag.md) sees it.
 
 One **walks with the hands up**, runs and turns, until **G** again or `stopKey`. Getting into a vehicle, being handcuffed or going down
-brings them down too. This needs a platform whose `anim.play` takes `upper`: with build 198 the gesture takes the whole body, and
-walking ends it.
+brings them down too. The arms alone hold the gesture where `anim.play` of the platform takes `upper = "arms"`; where it only takes
+`true`, the back stays stiff; with build 198 it takes the whole body, and walking ends it.
 
 Other gestures of the arms can be walked with too: put their names in `walking`. What moves the legs, such as a dance or a seat, looks
 wrong there.

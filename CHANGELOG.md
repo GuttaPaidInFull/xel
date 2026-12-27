@@ -2,9 +2,23 @@
 
 ## Unreleased
 
+- The game's button stands on the mark of a place, and no longer follows the player around it.
+- Any garage gives any of one's vehicles (`anyGarage` of `xel_garage`, on by default now). `false` keeps each in the garage it was put away in.
+- Food and drink fill the bars a little with each bite or sip, and with the rest once finished.
+- Clothes folded under a name (`/fold beach`) carry it in the pockets.
+- A fine somebody won't pay goes to their bills (`xel_bills`).
+- A part comes off a gun from the inventory: "Take a part off", on the gun in the hand.
+- The impound no longer brings a vehicle out at a spot across the map that only has the same number.
+- `/goto` does the same as `/tpto`.
+- The dealership shows the vehicle of the row one is on, from the first list on, before anything is picked.
+- `player:menu` takes `moved`: called with the row the player stops on, before they choose.
+- Hands up are the game's own arrest pose, on the arms alone: the back and the head follow the walk. Where the platform can't keep to the
+  arms, it takes the upper body or, as before, the whole of it.
+- The game's wanted star goes as soon as it is there. `dispatch.crimes.stars = true` in `xel_jobs` leaves it.
 - The list beside the game's map has the nearest place of each kind first, then the nearest of the rest: no more five clothes shops and no bank.
   And it follows the player: it stayed the one of where they came in as long as the marks on the map were the same.
 - A bat thrown or dropped lies there for everyone as soon as it is still, and anybody can pick it up. Before, the others saw it 10 minutes later.
+  It is laid 2 m from where it fell: the platform doesn't show a thing closer than that to another of the same model.
 - Aim at a passer-by with empty hands to greet or taunt them, with the game's own buttons, where the platform says whom one aims at. Never on a
   player. It needs `block_lockon = false` under `[empty_world_parts]` in `server.toml`; `passersBy = false` leaves it out.
 - Aim to act: with empty hands, the mouse's right button on one of the server's people (`target = "npc"`) shows what can be done with them, where
