@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- A bat thrown or dropped lies there for everyone as soon as it is still, and anybody can pick it up. Before, the others saw it 10 minutes later.
 - Aim at a passer-by with empty hands to greet or taunt them, with the game's own buttons, where the platform says whom one aims at. Never on a
   player. It needs `block_lockon = false` under `[empty_world_parts]` in `server.toml`; `passersBy = false` leaves it out.
 - Aim to act: with empty hands, the mouse's right button on one of the server's people (`target = "npc"`) shows what can be done with them, where

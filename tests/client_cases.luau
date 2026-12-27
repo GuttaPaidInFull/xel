@@ -739,6 +739,31 @@ case("one action of a preset given back to a script, for as long as one needs it
 	interaction = nil
 end)
 
+case("a bat thrown: its place is told once it lies still, and the game's own one is hidden on the server's word", function()
+	local model, x, hid = "1b2f3b04d7780028", 5, nil
+	local was = ped
+	ped = setmetatable({ weapon_model = function() return model end, weapon = function() return "29e48687" end }, { __index = was })
+	objects = {
+		nearest = function(list, radius) eq(list[1], "1b2f3b04d7780028") return x, 2, 3 end,
+		hide = function(list) hid = list return true end,
+	}
+	HOST.wait(0.6)
+	model = nil
+	local n = HOST.count("xel:body:lies")
+	HOST.server("xel:body:slipped", 7, "29e48687")
+	HOST.wait(0.6) x = 9 HOST.wait(0.5)
+	eq(HOST.count("xel:body:lies"), n, "still in the air")
+	HOST.wait(0.6)
+	eq(HOST.count("xel:body:lies"), n + 1)
+	local e = HOST.last("xel:body:lies")
+	eq(e and e[1], 7) eq(e and e[2], 9) eq(hid, nil, "not before the server's word")
+	HOST.server("xel:body:hidden", 7)
+	eq(hid and hid[1].x, 9) eq(hid and hid[1].model, "1b2f3b04d7780028")
+	HOST.server("xel:body:hidden", 8) eq(#hid, 1, "one nobody told of")
+	objects = nil
+	ped = was
+end)
+
 case("the game's buttons the server hides: asked of the platform where it can, nothing elsewhere", function()
 	local asked
 	interaction = { hide_prompts = function(list) asked = list return true end }

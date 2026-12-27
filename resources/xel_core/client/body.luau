@@ -1256,6 +1256,57 @@ end
 net.on("xel:body:pickup", function(on_)
 	give_back("xel_core", "35bf351f", on_ == true)
 end)
+-- The melee weapon somebody throws or drops is an object of their own game alone. Theirs says where it came to rest, the
+-- server lays an XEL pile there for everyone, and the game's one is put out of sight, with its button.
+local MOST_HIDDEN = 40 -- the platform hides 100 at most
+local STILL = 0.03 -- metres it may move in half a second and count as lying there
+local looks = {} -- weapon -> the model of the object it was in the hand
+local hidden, lying = {}, {} -- what is out of sight; what was told to the server and waits for its word
+local function finds(): boolean
+	return type(objects) == "table" and type(objects.nearest) == "function" and type(objects.hide) == "function"
+		and type(ped) == "table" and type(ped.weapon_model) == "function"
+end
+set_interval(500, function()
+	if finds() then
+		local weapon, model = ped.weapon(), ped.weapon_model()
+		if weapon and model then
+			looks[weapon] = model
+		end
+	end
+end)
+net.on("xel:body:slipped", function(id, weapon)
+	local model = looks[weapon]
+	if not finds() or not model then
+		return
+	end
+	local before, tries = nil, 0
+	local timer
+	timer = set_interval(500, function()
+		tries += 1
+		if tries > 20 or ped.weapon_model() == model then -- it never lay still, or it is in the hand again
+			return clear_timer(timer)
+		end
+		local x, y, z = objects.nearest({ model }, 60)
+		if x and before and math.abs(x - before.x) + math.abs(y - before.y) + math.abs(z - before.z) < STILL then
+			clear_timer(timer)
+			lying[id] = before
+			net.emit("xel:body:lies", id, x, y, z)
+			return
+		end
+		before = x and { model = model, x = x, y = y, z = z } or nil
+	end)
+end)
+net.on("xel:body:hidden", function(id)
+	local o = lying[id]
+	lying[id] = nil
+	if o then
+		table.insert(hidden, o)
+		if #hidden > MOST_HIDDEN then
+			table.remove(hidden, 1)
+		end
+		objects.hide(hidden)
+	end
+end)
 on("resource_stopped", function(name)
 	for id, by in table.clone(freed) do
 		if by[name] then

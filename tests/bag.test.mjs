@@ -437,6 +437,21 @@ await test('a bat thrown with the game\'s own throw is never had twice: whoever 
   await q.told(/left your hands/, from);
   const pile = await until('the bat on the ground at last', () => piles(q, from).at(-1)?.args[0].find(x => /Baseball bat/.test(x.prompt)), 45000);
   q.emit('xel:drop:take', pile.id); await until('the bat back', async () => (await has(q)).length === 1, 8000);
+  // A game that can tell where it came to rest: an XEL pile there for everyone, once. Not further than a throw, not somebody else's.
+  await sleep(1200); inv = await open(q); q.emit('xel:inv:use', slot(inv.player, 'bat')); await until('the bat in the hand', () => q.holds === BAT); await sleep(1700);
+  from = q.events.length; const seen = p.events.length; toss(q);
+  const said = await until('asked where it lies', () => q.events.slice(from).find(e => e.name === 'xel:body:slipped'));
+  if (said.args[1] !== BAT) throw new Error('not the bat: ' + JSON.stringify(said.args));
+  const at = q.at ?? [505, 0, 10]; const id = said.args[0];
+  p.emit('xel:body:lies', id, at[0] + 3, at[1], 9); q.emit('xel:body:lies', id, at[0] + 400, at[1], 9); q.emit('xel:body:lies', id, 'x', 0, 9); await sleep(1200);
+  if (piles(p, seen).length || piles(q, from).length) throw new Error('a pile by a wrong word');
+  q.emit('xel:body:lies', id, at[0] + 3, at[1], 9); q.emit('xel:body:lies', id, at[0] + 3, at[1], 9);
+  await until('out of sight in their game', () => q.events.slice(from).some(e => e.name === 'xel:body:hidden' && e.args[0] === id));
+  const there = await until('the other sees it', () => piles(p, seen).at(-1)?.args[0].find(x => /Baseball bat/.test(x.prompt)));
+  if (/×/.test(there.prompt)) throw new Error('two bats: ' + there.prompt);
+  p.move([at[0] + 3, at[1], 10]); await sleep(700);
+  p.emit('xel:drop:take', there.id); await until('the other has it', async () => (await has(p)).length === 1, 8000);
+  if ((await has(q)).length) throw new Error('the thrower has one too');
   await p.leave(); await q.leave();
 });
 

@@ -621,13 +621,17 @@ end
 -- its holster key is tapped (seen in the game, 2026-12-27: it never goes anywhere else, with or without the wheel): it then lies on the ground as the game's own pickup, while the mark still says it is in the hand. Put
 -- away and used again, a second one came: the same bat twice. So one seen in the hand, then not in it while XEL didn't take
 -- it, leaves the pockets, and its item is kept aside where it went (a "thrown" mark). Whoever picks the game's one up
--- there gets the item with it (`claim`); if nobody does in time, the item lies there as an XEL pile (`expire`).
+-- there gets the item with it (`claim`); if nobody does in time, the item lies there as an XEL pile (`expire`). The game's
+-- one is only in the thrower's own game (seen with two, 2026-12-27): where that game can tell where it came to rest, it is
+-- an XEL pile from then on, which everyone sees (`xel:body:lies`).
 local AWAY = 1 -- seconds their game must say another thing is in the hand: one report could come between two
 -- Metres from where it left the hand, for the game's one picked up by someone else to be that one: a thrown bat flies a
 -- good way. The thrower's own comes back to them from anywhere, within the time.
 local NEAR = 50
 
-local thrown_marks = {} -- {weapon, item = {name, metadata}, x, y, z, zone, at, by}
+local thrown_marks = {} -- {id, weapon, item = {name, metadata}, x, y, z, zone, at, by}
+local last_mark = 0
+local ABOVE = 0.95 -- metres: a pile's place is that of whoever put it there, as high above the ground as their middle
 
 -- Where it left the hand, the moment it did: kept until it is in the hand again or found gone (`lost`).
 local function left_at(source: number, s, c, weapon: string)
@@ -674,10 +678,14 @@ local function lost(source: number, s, c, weapon: string)
 	if item and Core.inventory.remove(c.inventory, item.name, 1, slot) then
 		spot = spot or (p and p.pos and { x = p.pos.x, y = p.pos.y, z = p.pos.z, zone = p.zone })
 		if spot then
+			last_mark += 1
 			table.insert(thrown_marks, {
-				weapon = weapon, item = { name = item.name, metadata = item.metadata and table.clone(item.metadata) or nil },
+				id = last_mark, weapon = weapon, item = { name = item.name, metadata = item.metadata and table.clone(item.metadata) or nil },
 				x = spot.x, y = spot.y, z = spot.z, zone = spot.zone, at = now(), by = c.citizenid,
 			})
+			if Core.drops.enabled() then
+				net.emit(source, "xel:body:slipped", last_mark, Config.weaponHashes[weapon].hash)
+			end
 		end
 	end
 	Core.inventory.refresh(c.inventory)
@@ -765,6 +773,28 @@ local function claim(source: number, s, c)
 	Core.tell(source, "weapon.picked", nil, "success")
 	print(`weapons: {c.citizenid} picked up the {weapon} {m.by} threw: its item is theirs`)
 end
+
+-- The thrower's game: where the one they threw came to rest. An XEL pile there, for everyone, and their game puts its own
+-- one out of sight. No further than a throw goes, once for each, and only while it waits.
+net.on("xel:body:lies", function(source, id, x, y, z)
+	local s = Core.sessions[source]
+	local c = s and s.character
+	local at = c and Core.point({ x = x, y = y, z = z })
+	for i, m in at and thrown_marks or {} do
+		if m.id == id and m.by == c.citizenid then
+			local p = player(source)
+			at.z += ABOVE
+			if not p or p.zone ~= m.zone or XEL.distance(m, at) > NEAR then
+				return
+			end
+			if Core.drops.place(at, m.zone, m.by, m.item.name, m.item.metadata) then
+				table.remove(thrown_marks, i)
+				net.emit(source, "xel:body:hidden", id)
+			end
+			return
+		end
+	end
+end)
 
 -- Once a second: a thrown one nobody picked up in time lies where it went, as an XEL pile.
 local function expire()
