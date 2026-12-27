@@ -22,6 +22,21 @@ being worked on there. This page is about build 197 (release p11.202), the oldes
 | **The made body and face of a character, seen by the others** | On p11.202, a look made to measure (the character creator) shows only in its own player's game. The others see the plain body and face of the model, and some of the clothes may stay the model's own. It is the platform's to fix: the clothes are corrected in its code since, not released yet; the body and face are being worked on |
 | **Names of characters** over heads and in the player list | Those are the platform's and show the name people have there. XEL shows the character's name in its chat, menus and messages |
 
+## What yours does without
+
+There are several platforms that take the same scripts, and builds of each. XEL never asks for a name or a number: each
+script looks whether a function is there, and has another way where it isn't. The console says which ones are missing, for the server when it
+starts and for the players' game when the first of them comes in:
+
+```text
+The players' game does without some of it. XEL has another way for each:
+  no the game's own button and lists: XEL's prompts and menus
+  no the game's stance in handcuffs: a gesture
+```
+
+`/xel` says it again. Nothing to set: with a newer platform, the game's own way comes back by itself. A platform that doesn't take
+Luau resources can't run XEL.
+
 ## Limits worth knowing as an author
 
 | | |

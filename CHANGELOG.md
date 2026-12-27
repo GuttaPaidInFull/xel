@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- XEL runs on more than one platform, and says so: the console tells at the start, and once a player is in, what theirs does without, and what
+  players get instead. `/xel` says it again. It goes by what is there, never by the name or the number of a platform.
 - The list beside the game's map has the nearest place of each kind first, then the nearest of the rest: no more five clothes shops and no bank.
   And it follows the player: it stayed the one of where they came in as long as the marks on the map were the same.
 - A bat thrown or dropped lies there for everyone as soon as it is still, and anybody can pick it up. Before, the others saw it 10 minutes later.

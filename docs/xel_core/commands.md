@@ -666,7 +666,8 @@ camera again.
 /xel
 ```
 
-How many play, whether the database is saving, how many changes wait, which types of places exist.
+How many play, whether the database is saving, how many changes wait, which types of places exist, and
+[what the platform does without](../limits.md#what-yours-does-without).
 
 **Who may:** admin
 
