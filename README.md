@@ -179,7 +179,7 @@ as your own work. What that means in plain words is in [NOTICE](NOTICE).
 - The hashes of vehicles and people come from [Kerosene](https://github.com/ACDevkit/Kerosene) (MIT).
 - The positions of `xel_landmarks` come from a map its community fills in (CC BY 4.0), by way of Kerosene, whose
   [file](https://github.com/ACDevkit/Kerosene/blob/main/data/locations.txt) names its authors.
-- The names of the clothes come from the community hash database of [NotHGM](https://github.com/NotHGM) (MIT).
+- The names of the clothes and of the animations come from the community hash database of [NotHGM](https://github.com/NotHGM) (MIT).
 - The interface uses the fonts [Figtree](https://github.com/erikdkennedy/figtree),
   [Bungee](https://github.com/djrrb/Bungee) and [Barlow Condensed](https://github.com/jpt/barlow), under the SIL Open Font
   License. Their licences are next to them, in `resources/xel_core/ui/fonts`.

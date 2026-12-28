@@ -7,7 +7,7 @@ The game has some of them for men or for women only: **M** or **F**. Everyone ca
 `_a` or `_b` is one half of something two people do, each facing the other. `_2`, `_3`: another way of the same.
 
 ::: warning
-The names come from a public list. Some 390 were tried in the game.
+They were read in the game: see all its [animations](../xel_core/animations.md). Some 390 were tried in the game.
 :::
 
 | Group | In French | How many |
@@ -164,9 +164,9 @@ In French: Façons de se tenir. 17 of them.
 | `/e stance_homeless_6` | Homeless 6 | Sans-abri 6 | F |
 | `/e stance_homeless_7` | Homeless 7 | Sans-abri 7 | M |
 | `/e stance_nervous` | Nervous | Nerveux |  |
-| `/e stance_police` | Police | Police | F |
-| `/e stance_police_2` | Police 2 | Police 2 | F |
-| `/e stance_police_3` | Police 3 | Police 3 | F |
+| `/e stance_police` | Police | Police |  |
+| `/e stance_police_2` | Police 2 | Police 2 |  |
+| `/e stance_police_3` | Police 3 | Police 3 |  |
 | `/e stance_stoner` | Stoned | Planant |  |
 | `/e stance_street` | Street | Rue |  |
 | `/e stance_street_2` | Street 2 | Rue 2 |  |
