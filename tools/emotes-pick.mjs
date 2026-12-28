@@ -264,7 +264,7 @@ for (const c of 'abc') add('seat_hot', 'seat/other', `${ITEM}seated@hot@both_arm
 
 // ------------------------------------------------------------------ 5. scared, held up
 const PED = 'gameplay@interaction_ped@';
-add('handsup', 'fear/held', `${PED}surrender@idle`, 'idle', 'handsup');
+add('handsup', 'fear/held', 'gameplay@locomotion@{sex}_type@arrest@handsup@unarmed@normal', 'loop', 'handsup');
 for (const [from, name, w] of [['on_foot', 'heldup', 'heldup'], ['on_knees', 'heldup_knees', 'heldup kneel'], ['on_ass', 'heldup_ground', 'heldup sitting'], ['on_foot_tough', 'heldup_tough', 'heldup tough'], ['on_knees_tough', 'heldup_knees_tough', 'heldup kneel tough'], ['on_ass_tough', 'heldup_ground_tough', 'heldup sitting tough']])
   ['idle', 'idle@variations@idle_a', 'idle@variations@idle_b', 'idle@variations@var_a', 'idle@variations@var_b', 'idle_hostage@var_a', 'idle_hostage@var_b']
     .filter(v => there(`${PED}intimidation@${from}@${v}`, 'idle', 'm')).slice(0, 3).forEach(v => add(name, 'fear/held', `${PED}intimidation@${from}@${v}`, 'idle', w));

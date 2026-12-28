@@ -1973,7 +1973,7 @@ Emotes = {
 	{ "afraid_ground_4", "fear/cower", "gameplay@interaction_ped@cower@ground@pose_b@idle:idle", "afraid ground" },
 	{ "afraid_ground_5", "fear/cower", "gameplay@interaction_ped@cower@ground@pose_b@idle@variation@idle_a:idle", "afraid ground" },
 	{ "afraid_ground_6", "fear/cower", "gameplay@interaction_ped@cower@ground@pose_b@idle@variation@idle_b:idle", "afraid ground" },
-	{ "handsup", "fear/held", "gameplay@interaction_ped@surrender@idle:idle", "handsup" },
+	{ "handsup", "fear/held", "gameplay@locomotion@{sex}_type@arrest@handsup@unarmed@normal:loop", "handsup" },
 	{ "heldup", "fear/held", "gameplay@interaction_ped@intimidation@on_foot@idle:idle", "heldup" },
 	{ "heldup_2", "fear/held", "gameplay@interaction_ped@intimidation@on_foot@idle@variations@idle_a:idle", "heldup" },
 	{ "heldup_3", "fear/held", "gameplay@interaction_ped@intimidation@on_foot@idle@variations@idle_b:idle", "heldup" },

@@ -1259,9 +1259,23 @@ end)
 -- The melee weapon somebody throws or drops is an object of their own game alone. Theirs says where it came to rest, the
 -- server lays an XEL pile there for everyone, and the game's one is put out of sight, with its button.
 local MOST_HIDDEN = 40 -- the platform hides 100 at most
-local STILL = 0.03 -- metres it may move in half a second and count as lying there
+local STILL = 0.03 -- metres it may move and count as lying there
+local LIES = 3 -- looks, half a second apart, it must have lain there: it rolls on for a good while
+local TRIES = 60 -- looks at most: then it is laid where it left the hand
+local SAME = 0.3 -- metres around its place in which the platform hides what looks like it
 local looks = {} -- weapon -> the model of the object it was in the hand
-local hidden, lying = {}, {} -- what is out of sight; what was told to the server and waits for its word
+local hidden, lying, done = {}, {}, {} -- what is out of sight; what was told to the server and waits for its word; what has it
+local function apart(a, b): number
+	return math.max(math.abs(a.x - b.x), math.abs(a.y - b.y), math.abs(a.z - b.z))
+end
+local function out_of_sight(o): boolean
+	for _, h in hidden do
+		if h.model == o.model and apart(o, h) < SAME then
+			return true
+		end
+	end
+	return false
+end
 local function finds(): boolean
 	return type(objects) == "table" and type(objects.nearest) == "function" and type(objects.hide) == "function"
 		and type(ped) == "table" and type(ped.weapon_model) == "function"
@@ -1279,27 +1293,38 @@ net.on("xel:body:slipped", function(id, weapon)
 	if not finds() or not model then
 		return
 	end
-	local before, tries = nil, 0
+	local before, still, tries = nil, 0, 0
 	local timer
 	timer = set_interval(500, function()
 		tries += 1
-		if tries > 20 or ped.weapon_model() == model then -- it never lay still, or it is in the hand again
-			return clear_timer(timer)
-		end
-		local x, y, z = objects.nearest({ model }, 60)
-		if x and before and math.abs(x - before.x) + math.abs(y - before.y) + math.abs(z - before.z) < STILL then
+		local over = done[id] or ped.weapon_model() == model -- it is dealt with, or in the hand again
+		if over or tries > TRIES then
+			done[id] = nil
 			clear_timer(timer)
-			lying[id] = before
-			net.emit("xel:body:lies", id, x, y, z)
+			if not over then -- it never lay still, or lies right where one thrown before does
+				net.emit("xel:body:lies", id)
+			end
 			return
 		end
-		before = x and { model = model, x = x, y = y, z = z } or nil
+		local x, y, z = objects.nearest({ model }, 60)
+		local o = x and { model = model, x = x, y = y, z = z } or nil
+		if o and out_of_sight(o) then
+			o = nil -- one thrown before: the new one is further off. They may still walk up to it
+		end
+		still = if o and before and apart(o, before) < STILL then still + 1 else 0
+		if still == 0 then
+			before = o -- the place it is measured from: a bat that rolls slowly is not one that lies there
+		elseif still % LIES == 0 then
+			lying[id] = o
+			net.emit("xel:body:lies", id, x, y, z)
+		end
 	end)
 end)
 net.on("xel:body:hidden", function(id)
 	local o = lying[id]
 	lying[id] = nil
 	if o then
+		done[id] = true
 		table.insert(hidden, o)
 		if #hidden > MOST_HIDDEN then
 			table.remove(hidden, 1)

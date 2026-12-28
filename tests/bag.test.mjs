@@ -457,10 +457,20 @@ await test('a bat thrown with the game\'s own throw is never had twice: whoever 
   q.emit('xel:body:lies', id, at[0] + 3, at[1], 9); q.emit('xel:body:lies', id, at[0] + 3, at[1], 9);
   await until('out of sight in their game', () => q.events.slice(from).some(e => e.name === 'xel:body:hidden' && e.args[0] === id));
   const there = await until('the other sees it', () => piles(p, seen).at(-1)?.args[0].find(x => /Baseball bat/.test(x.prompt)));
+  // Some steps aside: the platform shows nothing within two metres of the game's own one.
+  const off = Math.hypot(there.x - at[0] - 3, there.y - at[1]);
+  if (!(off > 2.1 && off < 2.3)) throw new Error('not some steps aside: ' + off);
   if (/×/.test(there.prompt)) throw new Error('two bats: ' + there.prompt);
   p.move([at[0] + 3, at[1], 10]); await sleep(700);
   p.emit('xel:drop:take', there.id); await until('the other has it', async () => (await has(p)).length === 1, 8000);
   if ((await has(q)).length) throw new Error('the thrower has one too');
+  // Their game didn't find it: it lies near where it left the hand.
+  await sleep(1200); inv = await open(p); p.emit('xel:inv:use', slot(inv.player, 'bat')); await until('the bat in the hand', () => p.holds === BAT); await sleep(1700);
+  from = p.events.length; toss(p);
+  const gone = await until('asked where it lies', () => p.events.slice(from).find(e => e.name === 'xel:body:slipped'));
+  p.emit('xel:body:lies', gone.args[0]);
+  const back = await until('the bat near them', () => piles(p, from).at(-1)?.args[0].find(x => /Baseball bat/.test(x.prompt)));
+  p.emit('xel:drop:take', back.id); await until('the bat back again', async () => (await has(p)).length === 1, 8000);
   await p.leave(); await q.leave();
 });
 

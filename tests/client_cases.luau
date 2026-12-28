@@ -795,12 +795,26 @@ case("a bat thrown: its place is told once it lies still, and the game's own one
 	HOST.wait(0.6) x = 9 HOST.wait(0.5)
 	eq(HOST.count("xel:body:lies"), n, "still in the air")
 	HOST.wait(0.6)
+	eq(HOST.count("xel:body:lies"), n, "it may roll on yet")
+	x = 9.02 HOST.wait(0.5) x = 9.05 HOST.wait(1)
+	eq(HOST.count("xel:body:lies"), n, "slowly, but it rolls")
+	x = 9 HOST.wait(2.1)
 	eq(HOST.count("xel:body:lies"), n + 1)
 	local e = HOST.last("xel:body:lies")
 	eq(e and e[1], 7) eq(e and e[2], 9) eq(hid, nil, "not before the server's word")
 	HOST.server("xel:body:hidden", 7)
 	eq(hid and hid[1].x, 9) eq(hid and hid[1].model, "1b2f3b04d7780028")
 	HOST.server("xel:body:hidden", 8) eq(#hid, 1, "one nobody told of")
+	HOST.wait(3) eq(HOST.count("xel:body:lies"), n + 1, "told once")
+	-- Thrown again: the first one, out of sight, is still what their game finds until they come nearer to the new one.
+	HOST.server("xel:body:slipped", 9, "29e48687")
+	HOST.wait(5) eq(HOST.count("xel:body:lies"), n + 1, "not the one thrown before")
+	x = 20 HOST.wait(2.6) eq(HOST.count("xel:body:lies"), n + 2) eq(HOST.last("xel:body:lies")[2], 20)
+	HOST.server("xel:body:hidden", 9) eq(#hid, 2) HOST.wait(1)
+	-- Right on one thrown before: never found, so the server is told that, once.
+	HOST.server("xel:body:slipped", 10, "29e48687")
+	HOST.wait(29) eq(HOST.count("xel:body:lies"), n + 2)
+	HOST.wait(5) eq(HOST.count("xel:body:lies"), n + 3) eq(HOST.last("xel:body:lies")[1], 10) eq(HOST.last("xel:body:lies")[2], nil)
 	objects = nil
 	ped = was
 end)
