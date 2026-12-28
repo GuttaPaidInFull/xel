@@ -88,6 +88,27 @@ if GAME and not OFF then
 		eq(HOST.provided.menuOpen(), false, "menuOpen")
 	end)
 
+	case("where the game says which row is lit, it is never told one: no flicker, and that row is chosen", function()
+		local sent, highlight = 0, ui.list_menu_highlight
+		ui.list_menu_highlight = function(row) sent += 1 return highlight(row) end
+		ui.list_menu_row = function() return list and list.lit end
+		ask("r", SHORT)
+		HOST.held_keys = { s = true }
+		list.lit = 2
+		HOST.frame()
+		list.lit = 3
+		HOST.frame()
+		HOST.held_keys = nil
+		HOST.wait(0.5)
+		arrow("down") arrow("down")
+		eq(list.lit, 2, "round, and one more")
+		eq(sent, 0, "told")
+		key("accept")
+		ui.list_menu_highlight, ui.list_menu_row = highlight, nil
+		eq(select(2, told()), 2)
+		HOST.wait(0.5)
+	end)
+
 	case("S, or a controller's stick, moves the game's row unheard: what is lit is what is chosen", function()
 		ask("s", SHORT)
 		HOST.held_keys = { s = true }

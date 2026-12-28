@@ -10,11 +10,15 @@
 - A part comes off a gun from the inventory: "Take a part off", on the gun in the hand.
 - The impound no longer brings a vehicle out at a spot across the map that only has the same number.
 - `/goto` does the same as `/tpto`.
-- The dealership shows the vehicle of the row one is on, from the first list on, before anything is picked.
+- The dealership shows the vehicle of the row one is on, from the first list on, before anything is picked, and each is there in about 0.1 second.
+- "The city's shops" puts stores, barbers, tattoo parlours and gun shops inside, at the counter, and no longer at the door. For those already put
+  down: **Remove those put down from here**, then **Put down the missing**.
+- The row lit in the game's own lists no longer blinks when one goes down them with W and S.
 - `player:menu` takes `moved`: called with the row the player stops on, before they choose.
 - Hands up are the game's own arrest pose, on the arms alone: the back and the head follow the walk. Where the platform can't keep to the
   arms, it takes the upper body or, as before, the whole of it.
-- The game's wanted star goes as soon as it is there. `dispatch.crimes.stars = true` in `xel_jobs` leaves it.
+- The game gives no wanted star any more, for a crime or for the tracker of a stolen car, and its map no longer turns red.
+  `dispatch.crimes.stars = true` in `xel_jobs` leaves the game's stars alone.
 - The list beside the game's map has the nearest place of each kind first, then the nearest of the rest: no more five clothes shops and no bank.
   And it follows the player: it stayed the one of where they came in as long as the marks on the map were the same.
 - A bat thrown or dropped lies there for everyone as soon as it is still, and anybody can pick it up. Before, the others saw it 10 minutes later.
@@ -34,7 +38,8 @@
   `shops.tattoo.tattooface` is its price. Their pictures are in a new resource, `xel_tattoos`: without it, the screen shows an icon for them.
 - Pictures for the clothes of the street people (`street = true` in `xel_character`), in a new resource, `xel_streetwear`.
 - Crimes the game's own people see: when one of them calls and nobody stops them, the police on duty get an alert about where it was. Only on a
-  platform with the `crime` event, with `wanted = true`, `max_wanted = 1` and `cops = false` in `server.toml`. `dispatch.crimes` in `xel_jobs`.
+  platform with the `crime` event, with `dispatch.crimes.on = true` in `xel_jobs`, and `wanted = true`, `max_wanted = 1` and `cops = false` in
+  `server.toml`.
 - The character screen, and the clothes shops that use it, can be used with a controller. It looks the same.
 - Up to 400 more marks on a player's map, where the platform's `map.blips` has `tint`: the staff's blips, the places and the city's shops of `xel_landmarks`
   no longer stop at 100 each. `blips.max` is 400 now. For scripts: `call("xel_core", "moreBlips", ...)`.

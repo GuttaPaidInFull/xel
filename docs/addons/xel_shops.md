@@ -45,10 +45,13 @@ way it should point, and type `/place add showroom dealer`. It goes to the neare
 `/place`, it is offered right after the dealership.
 
 They are alone there in a world of their own, with the vehicle and a camera that goes slowly round it, until they have paid or
-close the list. Several people can look at once. The vehicle is locked, belongs to the server and goes when they are done, walk
+close the list. Several people can look at once. The vehicle is locked and goes when they are done, walk
 off, are hurt or leave: nobody can keep it.
 
-Leave about 7 m free around the spot, for the camera. It can be the spot bought vehicles appear on. Without this place, or with
+From one row to the next the vehicle stands a little further along, about 2 m from the spot, on one of four sides: that is what lets each
+one show at once.
+
+Leave about 8 m free around the spot, for the camera. It can be the spot bought vehicles appear on. Without this place, or with
 `dealership.showroom = false`, there is the list alone. A car dealer on duty doesn't get it when he sells: his customer couldn't see it.
 
 ## Sales by a car dealer

@@ -13,7 +13,7 @@ go("t_place", function(w) return XEL.addPlace({ type = w[1], name = w[2], x = to
 go("t_cars", function(w) local list = XEL.getPlayer(tonumber(w[1])):getVehicles() local out = {} for _, v in list do table.insert(out, v.label .. "@" .. v.garage) end return #out .. " " .. table.concat(out, ",") end)
 go("t_states", function(w) local out = {} for _, v in XEL.getPlayer(tonumber(w[1])):getVehicles() do table.insert(out, v.state) end table.sort(out) return table.concat(out, ",") end)
 go("t_spots", function(w) local n = 0 for _, p in XEL.getPlaces("vehiclespawn") or {} do if p.name == w[1] or p.name == w[1] .. "-2" then n += 1 end end return n end)
-go("t_world", function(w) local out = {} for _, c in world_car.list(tonumber(w[1])) do table.insert(out, c.model .. "@" .. c.x .. "/" .. tostring(car_locked(c.id))) end return #out .. " " .. table.concat(out, " ") end)
+go("t_world", function(w) local out = {} for _, c in objects() do if c.zone == tonumber(w[1]) then local near = math.abs(c.pos.x - 20) < 3 and math.abs(c.pos.y - 900) < 3 table.insert(out, c.model .. "@" .. (near and "there" or "elsewhere") .. "/" .. tostring(car_locked(c.id))) end end return #out .. " " .. table.concat(out, " ") end)
 go("t_zone", function(w) return player(tonumber(w[1])).zone end)
 go("t_jail", function(w) return set_zone(tonumber(w[1]), 5) end)
 go("t_offduty", function(w) return XEL.getPlayer(tonumber(w[1])):setDuty(false) end)
@@ -318,10 +318,10 @@ await test('the showroom: from the first list on, the vehicle of the row they ar
 
   await open();
   const mine = 800000 + gus.id;
-  const seen = async (what, not) => until(what, async () => { const w = await world(mine); const m = /^1 ([0-9a-f]{16})@20\/true$/.exec(w); return m && m[1] !== not && m[1]; });
+  const seen = async (what, not) => until(what, async () => { const w = await world(mine); const m = /^1 ([0-9a-f]{16})@there\/true$/.exec(w); return m && m[1] !== not && m[1]; });
   const first = await seen('a vehicle with the first list');
   same(await zone(gus), mine, 'their own world');
-  same(gus.events.filter(e => e.name === 'xel_shops:showroom').at(-1).args[0].x, 20, 'the camera');
+  same(Math.abs(gus.events.filter(e => e.name === 'xel_shops:showroom').at(-1).args[0].x - 20) < 3, true, 'the camera');
   on(1); const second = await seen('that of the next category', first);
   // Down the list fast: the last one asked, and one at a time. What isn't a row changes nothing.
   for (let i = 0; i < gus.ui.def.items.length; i += 1) on(i);

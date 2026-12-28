@@ -345,12 +345,31 @@ end
 
 -- With a showroom they see the vehicle of the row they are on. Not a dealer at work: he is there for his customer, who
 -- stays in the world they are both in.
-local function view(player, place, vehicle): boolean
+local function view(player, place, vehicle, soon): boolean
 	if seller(player) or not Shop.showroom.start(player, place) then
 		return false
 	end
-	Shop.showroom.see(player, vehicle)
+	Shop.showroom.see(player, vehicle, soon)
 	return true
+end
+
+-- The vehicles around row `at`, those below first: people go down a list.
+local function around(vehicles, at: number)
+	local out = {}
+	for _, step in { 1, 2, 3, -1, -2 } do
+		table.insert(out, vehicles[at + step])
+	end
+	return out
+end
+
+-- The first of each category around this one, then what comes next in it.
+local function around_category(at: number)
+	local out = {}
+	for _, step in { 1, 2, -1 } do
+		local category = Config.vehicles[at + step]
+		table.insert(out, category and category.vehicles[1])
+	end
+	return table.move(around(Config.vehicles[at].vehicles, 1), 1, 3, #out + 1, out)
 end
 
 -- True when a sale ended it all.
@@ -361,12 +380,12 @@ local function browse(player, place, category): boolean?
 		for i, vehicle in category.vehicles do
 			items[i] = { label = vehicle.label, right = XEL.money(vehicle.price), value = i }
 		end
-		local seen = view(player, place, category.vehicles[at])
+		local seen = view(player, place, category.vehicles[at], around(category.vehicles, at))
 		local choice = player:menu({
 			title = Shop.name("categories", category.id), subtitle = Shop.purse(player), items = items, at = at,
 			timeout = seen and Config.dealership.showroomTime or nil,
 			moved = seen and function(i)
-				Shop.showroom.see(player, category.vehicles[i])
+				Shop.showroom.see(player, category.vehicles[i], around(category.vehicles, i))
 			end or nil,
 		})
 		if not choice or not Shop.here(player, place) then
@@ -397,12 +416,12 @@ local function catalogue(player, place)
 	local at = 1
 	while Shop.near(player, place) do
 		-- The first vehicle of the category they are on.
-		local seen = view(player, place, Config.vehicles[at].vehicles[1])
+		local seen = view(player, place, Config.vehicles[at].vehicles[1], around_category(at))
 		local choice = player:menu({
 			title = place.label, subtitle = Shop.purse(player), items = items, at = at,
 			timeout = seen and Config.dealership.showroomTime or nil,
 			moved = seen and function(i)
-				Shop.showroom.see(player, Config.vehicles[i].vehicles[1])
+				Shop.showroom.see(player, Config.vehicles[i].vehicles[1], around_category(i))
 			end or nil,
 		})
 		if not choice or not Shop.here(player, place) then
