@@ -2,8 +2,7 @@
 
 ## Unreleased
 
-- The docs have a page with the animations of the game, more than 400,000, to search by words. A click copies the command that plays one on
-  oneself: `/dev anim <dictionary> <clip>`, new in `xel_dev`.
+- `/dev anim <dictionary> <clip>`, new in `xel_dev`, plays any animation of the game on oneself.
 - 17 gestures of `xel_emotes` never started, as the game doesn't load theirs: the police stances, most of the drunk ones and `hurt_badly`. They have
   others now, under the same names.
 - XEL runs on more than one platform, and says so: the console tells at the start, and once a player is in, what theirs does without, and what

@@ -53,8 +53,8 @@ can't: what you gave away stays with who has it, and you have yours again. Vehic
 ```
 
 Opens the dev menu. `panel`, `errors` and `watch` switch those three on and off, and `restart` restarts a script.
-`anim` plays an animation of the game, with its menu to play it again, stop it or keep it: the page of the
-[animations](../xel_core/animations.md) copies this command for each of them.
+`anim` plays an animation of the game, with its menu to play it again, stop it or keep it. Its two names
+are the game's own, or their numbers: `/dev anim ambient@scenarios@stand@police@guard@male_a@average@base base`.
 
 **Who may:** the permission `dev`
 
