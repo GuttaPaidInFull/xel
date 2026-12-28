@@ -8,7 +8,7 @@
 -- An item chooses one with `use = { anim = "burger" }` in config/items.luau; without it,
 -- food takes `eat` and a drink takes `drink`. The menu of gestures is xel_emotes.
 --
--- The clips are on the animations page of the docs, read in the game itself.
+-- The clips were read in the game itself.
 
 local HAND = 371 -- the bone of the right hand
 

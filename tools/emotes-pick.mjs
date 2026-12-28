@@ -1,6 +1,7 @@
 /* XEL framework (https://github.com/xel-framework/xel). Copyright (c) the XEL authors. LGPL-3.0-or-later: see LICENSE. */
-// Adds gestures to resources/xel_emotes/emotes.luau from the list of the game's animations, docs/public/animations.txt.gz.
-// `node tools/emotes-pick.mjs`; with --check it writes nothing, and fails when a gesture of the file isn't in the list.
+// Adds gestures to resources/xel_emotes/emotes.luau from the list of the game's animations.
+// `node tools/emotes-pick.mjs path/to/animations.txt.gz` (a line for each dictionary: its name, a tab, where it was found, a tab, then
+// name,seconds of its clips with | between them). The list isn't in this repository. With --check after it, it writes nothing, and fails when a gesture of the file isn't in the list.
 //
 // What is in the file stays, under the same name: players know them. Only clips that aren't there yet are added,
 // by the rules below, so running it twice changes nothing. A word that EmoteWords lacks stops it.
@@ -12,8 +13,11 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const FILE = join(ROOT, 'resources/xel_emotes/emotes.luau');
 
+const list = process.argv[2];
+if (!list) { console.error('Usage: node tools/emotes-pick.mjs path/to/animations.txt.gz [--check]'); process.exit(2); }
+
 const clips = new Map(); // dictionary -> the clips in it
-for (const line of gunzipSync(readFileSync(join(ROOT, 'docs/public/animations.txt.gz'))).toString().trimEnd().split('\n')) {
+for (const line of gunzipSync(readFileSync(list)).toString().trimEnd().split('\n')) {
   const [dict, , names] = line.split('\t');
   clips.set(dict, new Set(names.split('|').map(c => c.split(',')[0])));
 }
@@ -45,7 +49,7 @@ const key = (dict, clip, s) => `${fill(dict, s)}:${fill(clip, s)}`;
 const used = new Set();
 for (const r of rows) { const [d, c] = full(r.place); for (const s of r.sex ? [r.sex] : ['m', 'f']) used.add(key(d, c, s)); }
 
-if (process.argv[2] === '--check') {
+if (process.argv[3] === '--check') {
   const lost = rows.filter(r => { const [d, c] = full(r.place); return !(r.sex ? [r.sex] : ['m', 'f']).every(s => there(d, c, s)); });
   for (const r of lost) console.error(`${r.name}: the game has no ${r.place}`);
   console.log(`${rows.length} gestures, ${lost.length} not in the list`);

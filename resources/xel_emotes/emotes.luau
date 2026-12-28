@@ -8,8 +8,8 @@
 -- sex: "m" or "f" when the game has it for one of them only: everyone may play it. "": no matter.
 -- seconds: for what is done one time, such as a wave: how long it may take. Without it, it goes on until one moves.
 --
--- They are what the people of the game do in the street. They were read in the game itself: the list is on the
--- animations page of the docs, and tools/emotes-pick.mjs has the rules that choose from it. Some 390 were tried in the game.
+-- They are what the people of the game do in the street. They were read in the game itself, and chosen by the
+-- rules of tools/emotes-pick.mjs. Some 390 were tried in the game.
 
 Emotes = {
 	{ "browse_armscrossed", "attitude/look", "stand@browse@armscrossed", "browse armscrossed" },
