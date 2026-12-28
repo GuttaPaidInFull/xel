@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- XEL runs on more than one platform, and says so: the console tells at the start, and once a player is in, what theirs does without, and what
+  players get instead. `/xel` says it again. It goes by what is there, never by the name or the number of a platform.
 - The game's button stands on the mark of a place, and no longer follows the player around it.
 - Any garage gives any of one's vehicles (`anyGarage` of `xel_garage`, on by default now). `false` keeps each in the garage it was put away in.
 - Food and drink fill the bars a little with each bite or sip, and with the rest once finished.

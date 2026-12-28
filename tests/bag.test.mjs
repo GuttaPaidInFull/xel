@@ -33,6 +33,11 @@ register_command("t_carry", function()
 		return last
 	end
 end)
+-- Another platform calls it wear; its carry is about something else.
+register_command("t_wear", function()
+	props.wear = props.carry
+	props.carry = function() error("not this one") end
+end)
 register_command("t_hung", function()
 	local all = {}
 	for prop, what in hung do
@@ -138,7 +143,7 @@ await test('on the ground: anyone can look into it or take it, and who has it op
 });
 
 // Whose bags are seen on them: {player: prop}.
-const hung = async () => Object.fromEntries([...(await s.run('t_hung', /t_hung: (.*)/))[1].matchAll(/(\d+)=(\d+):cc8b2ec5037e818d:(61625:0,0\.17,-0\.06|carried)/g)].map(m => [m[2], +m[1]]));
+const hung = async () => Object.fromEntries([...(await s.run('t_hung', /t_hung: (.*)/))[1].matchAll(/(\d+)=(\d+):cc8b2ec5037e818d:(61625:0,0\.12,0\.1|carried)/g)].map(m => [m[2], +m[1]]));
 const lies = (p, from) => p.events.slice(from).findLast(e => e.name === 'xel:client:drops' && e.args[0][0])?.args[0][0];
 
 await test('the bag is seen on who has it, and changes places when the hand of the gesture reaches it', async () => {
@@ -167,6 +172,10 @@ await test('where the platform has the game carry it, the game does', async () =
   const pile = await until('on the ground', () => lies(ann, from)); await until('off her', async () => !(await hung())[ann.id]);
   ann.emit('xel:drop:take', pile.id); await ann.choose('Take the bag');
   await until('carried', async () => /:carried/.test(await has()) && (await hung())[ann.id]);
+  await s.run('t_wear'); const again = await open(ann, 'Duffel bag'), then = ann.events.length; ann.emit('xel:inv:drop', slot(again.player, 'duffelbag'), 1);
+  const other = await until('on the ground again', () => lies(ann, then)); await until('off her again', async () => !(await hung())[ann.id]);
+  ann.emit('xel:drop:take', other.id); await ann.choose('Take the bag');
+  await until('worn', async () => /:carried/.test(await has()) && (await hung())[ann.id]);
 });
 
 await test('put down with the game\'s own wheel: it lies where the game says, without a gesture; not on another\'s word', async () => {

@@ -883,4 +883,7 @@ staff("xel", "The state of the framework", {}, function(ctx)
 	for _, line in Core.versions.news() do
 		ctx.reply(line)
 	end
+	for _, line in Platform.lines() do
+		ctx.reply(line)
+	end
 end)
