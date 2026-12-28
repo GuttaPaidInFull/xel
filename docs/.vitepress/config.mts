@@ -162,7 +162,7 @@ function forAssistants(out: string) {
   const docs = join(out, '../..')
   const pages: { text: string, link: string }[] = []
   const walk = (items: DefaultTheme.SidebarItem[]) => items.forEach((i) => {
-    if (i.link) pages.push({ text: i.text ?? '', link: i.link })
+    if (i.link?.startsWith('/')) pages.push({ text: i.text ?? '', link: i.link })
     if (i.items) walk(i.items)
   })
   walk(sidebar)
