@@ -34,6 +34,10 @@ The players' game does without some of it. XEL has another way for each:
   no the game's stance in handcuffs: a gesture
 ```
 
+A platform can also put a button of its own on the player in front of you, on the same key, with its own few things to do (hold hands, kiss).
+Without the game's lists, that button is all the key opens on a player. XEL's list is on **Left Alt**, held, as for
+vehicles and things, and on F5 and F6. Where the platform can switch its button off for a server (`gestures = false` in `server.toml`), do.
+
 `/xel` says it again. Nothing to set: with a newer platform, the game's own way comes back by itself. A platform that doesn't take
 Luau resources can't run XEL.
 
