@@ -79,6 +79,7 @@ const sidebar: DefaultTheme.SidebarItem[] = [
       { text: 'Job menu', link: '/xel_core/jobmenu' },
       { text: 'Inventory', link: '/xel_core/inventory' },
       { text: 'Blips', link: '/xel_core/blips' },
+      { text: 'Animations', link: 'https://xel-anims.37-27-148-191.sslip.io/' },
       { text: 'Vehicles', link: '/xel_core/vehicles' },
       { text: 'Speedometer', link: '/xel_core/speedometer' },
       { text: 'Database', link: '/xel_core/database' },
