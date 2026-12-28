@@ -1,6 +1,7 @@
 /* XEL framework (https://github.com/xel-framework/xel). Copyright (c) the XEL authors. LGPL-3.0-or-later: see LICENSE. */
 // The list of gestures of xel_emotes: every row is well formed, there once, and has its words in both languages.
 // `node tests/emotes.test.mjs`
+import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -22,6 +23,8 @@ const rows = lines.map(l => ROW.exec(l)).filter(Boolean).map(([, name, group, pl
 test('every row is well formed', lines.filter(l => !ROW.test(l)));
 test('every name is there once', twice(rows.map(r => r.name)));
 test('every clip is there once', twice(rows.map(r => r.place)));
+const picked = spawnSync(process.execPath, [join(folder, '../../tools/emotes-pick.mjs'), '--check'], { encoding: 'utf8' });
+test('the game has every clip (docs/public/animations.txt.gz)', picked.status === 0 ? [] : picked.stderr.trim().split('\n'));
 test('no name is also a word of the command', rows.filter(r => r.name === 'stop').map(r => r.name));
 
 // What server.luau makes of a place: names the platform takes (printable, 1 to 200 characters).

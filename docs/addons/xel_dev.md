@@ -49,9 +49,12 @@ can't: what you gave away stays with who has it, and you have yours again. Vehic
 
 ```text
 /dev [panel|errors|watch|restart] [script]
+/dev anim <dictionary> <clip>
 ```
 
 Opens the dev menu. `panel`, `errors` and `watch` switch those three on and off, and `restart` restarts a script.
+`anim` plays an animation of the game, with its menu to play it again, stop it or keep it: the page of the
+[animations](../xel_core/animations.md) copies this command for each of them.
 
 **Who may:** the permission `dev`
 
