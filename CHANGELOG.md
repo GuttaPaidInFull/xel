@@ -8,6 +8,8 @@
   others now, under the same names.
 - XEL runs on more than one platform, and says so: the console tells at the start, and once a player is in, what theirs does without, and what
   players get instead. `/xel` says it again. It goes by what is there, never by the name or the number of a platform.
+- Platforms that kept these functions under another prefix are known too: doors lock, story mode keeps its own chat, the game's shop robberies
+  count, the HUD stays loaded and a controller works in the menus.
 - The game's button stands on the mark of a place, and no longer follows the player around it.
 - Any garage gives any of one's vehicles (`anyGarage` of `xel_garage`, on by default now). `false` keeps each in the garage it was put away in.
 - Food and drink fill the bars a little with each bite or sip, and with the rest once finished.

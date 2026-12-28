@@ -126,6 +126,9 @@ case("threatening the game's own clerk: the server is asked, once for the site",
 	HOST.wait(15)
 	HOST.server("sixm:robbery", "site", 7, 200.5, 1, 10, {}, 5, {})
 	eq(sent("xel_robbery:site"), before + 2, "15 s later")
+	HOST.wait(16)
+	HOST.server("SINKSINK:robbery", "site", 7, 200.5, 1, 10, {}, 5, {})
+	eq(sent("xel_robbery:site"), before + 3, "from a platform with another prefix")
 end)
 
 -- The cash the game gives at the site of their robbery (the platform's `money_changed`): told to the server, and taken back

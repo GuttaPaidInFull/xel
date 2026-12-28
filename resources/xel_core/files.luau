@@ -4,10 +4,10 @@
 -- what reached a player's game against them (client/page.luau): one that came short, such
 -- as one a hosting panel cut at 1 MB, is named in the server's console.
 UiFiles = {
-	["ui/index.html"] = 1949,
+	["ui/index.html"] = 2002,
 	["ui/main.css"] = 80310,
 	["ui/icons.js"] = 37617,
-	["ui/main.js"] = 59305,
+	["ui/main.js"] = 59450,
 	["ui/drive.js"] = 9122,
 	["ui/characters.js"] = 27433,
 	["ui/inventory.js"] = 38630,

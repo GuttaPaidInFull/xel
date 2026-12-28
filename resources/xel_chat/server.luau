@@ -506,7 +506,7 @@ set_interval(2000, function()
 	end
 end)
 
-net.on("sixm:mode", function(source, on_story)
+local function on_mode(source, on_story)
 	local p = player(source)
 	if not p then
 		return
@@ -535,9 +535,9 @@ net.on("sixm:mode", function(source, on_story)
 			end
 		end)
 	end
-end)
+end
 
-net.on("sixm:scene", function(source, alone)
+local function on_scene(source, alone)
 	local p = player(source)
 	if not p or not in_story(source, p.zone) then
 		return
@@ -548,7 +548,13 @@ net.on("sixm:scene", function(source, alone)
 	elseif alone ~= true and p.zone == ALONE + source then
 		set_zone(source, STORY)
 	end
-end)
+end
+
+-- Every platform has these two, under a prefix of its own.
+for _, prefix in { "sixm", "SINKSINK" } do
+	net.on(`{prefix}:mode`, on_mode)
+	net.on(`{prefix}:scene`, on_scene)
+end
 
 ---------------------------------------------------------------------------
 

@@ -567,6 +567,9 @@ const UI = (() => {
     return focus(best);
   }
 
+  // The platform's controller helper, with its on-screen keyboard. Its name differs from one platform to another.
+  const padHelper = () => window.SixMPad ?? window.SINKSINKPad;
+
   // One action from any device. True when something took it.
   function act(action) {
     if (!front) return false;
@@ -577,8 +580,8 @@ const UI = (() => {
     const active = document.activeElement;
     const el = active !== front.el && front.el.contains(active) ? active : null;
     if (action === 'accept' && isTyping(el) && document.documentElement.dataset.input === 'pad'
-      && window.SixMPad?.openKeyboard) {
-      window.SixMPad.openKeyboard(el);
+      && padHelper()?.openKeyboard) {
+      padHelper().openKeyboard(el);
       return true;
     }
     if (el?.onAct?.(action)) return true;
@@ -1249,11 +1252,11 @@ const UI = (() => {
   function start() {
     applyTheme();
     buildHud();
-    const pad = window.SixMPad; // the platform's controller helper, with its on-screen keyboard
+    const pad = padHelper();
     if (pad?.bind) pad.bind(document.body, { handle: (action, _el, source) => { fromPad(action, source); return true; } });
     window.addEventListener('message', ({ data }) => {
       if (!data || typeof data !== 'object') return;
-      if (data.type === 'sixm-controller') {
+      if (data.type === 'sixm-controller' || data.type === 'SINKSINK-controller') {
         if (!pad?.bind) fromPad(data.action, data.input);
       } else if (typeof data.action === 'string' && Object.hasOwn(handlers, data.action)) handlers[data.action](data);
     });

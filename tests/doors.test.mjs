@@ -8,7 +8,7 @@ import { Server, test, finish, until, sleep } from './harness.mjs';
 const A = { id: '6812ab5a722ab8ad', x: 1, y: 0, z: 10 }, B = { id: '6812ab5a722ab8ae', x: 3, y: 0, z: 10 }, C = { id: '7000000000000001', x: 60, y: 0, z: 10 };
 const PROBE = `
 register_command("t_door", function(_, w)
-	local ok, on_ = pcall(SixM.IsDoorLocked, w[1])
+	local ok, on_ = pcall((SixM or SINKSINK).IsDoorLocked, w[1])
 	print("t_door:", ok and tostring(on_) or "off")
 end)
 register_command("t_set", function(_, w)
@@ -20,18 +20,21 @@ on("xel_doors:changed", function(id, name, locked, source) print("t_changed:", i
 `;
 const SPY = `
 do
-	local real = SixM
-	SixM = setmetatable({
+	local real = SixM or SINKSINK
+	local spy = setmetatable({
 		SetDoorOpen = real.SetDoorOpen and function(id, ratio) print("t_swing:", id, tostring(ratio)) return real.SetDoorOpen(id, ratio) end,
 		SetDoorLocked = real.SetDoorLocked and function(id, on_) print("t_lock:", id, tostring(on_)) return real.SetDoorLocked(id, on_) end,
 	}, { __index = real })
+	if SixM then SixM = spy else SINKSINK = spy end
 end
 `;
-const boot = async (empty = true) => {
+// The same functions under another platform's name for them.
+const RENAMED = 'if SixM then SINKSINK, SixM = SixM, nil end\n';
+const boot = async (empty = true, before = '') => {
   const s = new Server({ ours: ['xel_core', 'xel_doors'], config: 'Config.paycheck.minutes = 0' });
   if (empty) writeFileSync(join(s.dir, 'server.toml'), 'empty_world = true\n');
   // Before the rest of the script: what it asks the platform for, in order.
-  const file = join(s.dir, 'resources/xel_doors/server.luau'); writeFileSync(file, SPY + readFileSync(file, 'utf8'));
+  const file = join(s.dir, 'resources/xel_doors/server.luau'); writeFileSync(file, before + SPY + readFileSync(file, 'utf8'));
   appendFileSync(file, PROBE);
   appendFileSync(join(s.dir, 'resources/xel_doors/config.luau'), '\nConfig.code.wait = 2\n');
   await s.start(); await s.line(/XEL .* ready/);
@@ -187,6 +190,16 @@ s = await boot(false);
 await test('without empty_world: said, and nothing breaks', async () => {
   const cat = await s.play('cat', [0, 0, 10]); sees(cat, A); await s.run(`setgroup ${cat.id} admin`, /admin/);
   same(await s.locked(A), 'off', 'the platform'); cat.say('/door'); await cat.told(/empty_world/);
+  if (s.errors().length) throw new Error(s.errors().join('\n'));
+});
+await s.remove();
+
+s = await boot(true, RENAMED);
+await test('a platform with another name for its door functions: a door still locks and opens', async () => {
+  const dan = await s.play('dan', [0, 0, 10]); sees(dan, A); await s.run(`setgroup ${dan.id} admin`, /admin/);
+  dan.say('/door'); await form(dan); answer(dan, { name: 'Shed', both: false });
+  await until('locked', async () => await s.locked(A) === 'true');
+  await s.run('t_set Shed off', /t_set/); await until('open', async () => await s.locked(A) === 'false');
   if (s.errors().length) throw new Error(s.errors().join('\n'));
 });
 await s.remove();

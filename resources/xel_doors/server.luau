@@ -17,7 +17,8 @@ local function say(key: string, values): string
 	return (text:gsub("{(%w+)}", values or {}))
 end
 
-local api = type(SixM) == "table" and SixM or {}
+-- The table of these functions has a name of its own on each platform.
+local api = type(SixM) == "table" and SixM or type(SINKSINK) == "table" and SINKSINK or {}
 -- Without empty_world in server.toml the platform refuses every rule about doors.
 local works = type(api.SetDoorLocked) == "function" and pcall(api.IsDoorLocked, "0000000000000001")
 

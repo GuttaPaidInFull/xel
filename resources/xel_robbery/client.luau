@@ -131,7 +131,7 @@ end)
 local site_told, site_at = nil, -100
 local robbing = nil -- where ours robs one of the game's shops: {x, y, z, till}
 local robbed = {} -- the same by the shop's interior, as two next to each other can go on at once: its id -> until when
-net.on("sixm:robbery", function(kind, robber, x, y, z, _, room)
+local function on_robbery(kind, robber, x, y, z, _, room)
 	local self = me()
 	if kind ~= "site" or not self or robber ~= self.id or not settings then
 		return
@@ -152,7 +152,9 @@ net.on("sixm:robbery", function(kind, robber, x, y, z, _, room)
 	end
 	site_told, site_at = key, now()
 	net.emit("xel_robbery:site", x, y, z)
-end)
+end
+net.on("sixm:robbery", on_robbery)
+net.on("SINKSINK:robbery", on_robbery) -- the same, where the platform has another prefix
 
 -- The cash the game gives while ours robs one of its shops, and a little after: the server is told how much, and pays
 -- it (`native.pay`) if it holds. The game's own cash is taken back (the platform after p11.202: `wallet.add`), so that it
