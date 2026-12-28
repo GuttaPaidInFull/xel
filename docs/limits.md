@@ -34,6 +34,28 @@ The players' game does without some of it. XEL has another way for each:
   no the game's stance in handcuffs: a gesture
 ```
 
+All that XEL looks for:
+
+| With it | Without it |
+|---|---|
+| The game's own button and lists | XEL's prompts and menus |
+| The game's targeting | The menus on F5 and F6 |
+| A button on passers-by one aims at | Nothing on them |
+| The game's stance in handcuffs | A gesture |
+| Food held and eaten the game's way | A gesture |
+| Knowing at once who sits where | What the vehicle says |
+| One accessory off by itself | The whole look made again |
+| 400 more marks and areas on the map | The nearest 100, without areas |
+| Hiding buttons of the game | They stay in sight |
+| Hiding what the game's shops may not sell | It stays in sight |
+| Seeing at once what others throw | Seen by the others 10 minutes later |
+| One's own movements in the cash machines | The game's list |
+| A bag carried the game's way | Hung on the back, without its strap |
+| Parts of a gun seen by the others | Only their owner sees them |
+| Handcuffs put on by the server | The player's own game holds them still |
+| Someone carried or led along | Led step by step, not carried |
+| Vehicles that lock | No locks |
+
 A platform can also put a button of its own on the player in front of you, on the same key, with its own few things to do (hold hands, kiss).
 Without the game's lists, that button is all the key opens on a player. XEL's list is on **Left Alt**, held, as for
 vehicles and things, and on F5 and F6. Where the platform can switch its button off for a server (`gestures = false` in `server.toml`), do.
